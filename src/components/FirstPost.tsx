@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 type Cta = {
   label: string;
@@ -110,20 +110,47 @@ const CTA_BG: Record<Cta["variant"], string> = {
   blue: "linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 100%), #1972f5",
 };
 
+// How long each step stays on screen before the carousel moves to the next one.
+const STEP_DURATION_MS = 18000;
+
 const CTA_SHADOW =
   "drop-shadow(0px 15px 3px rgba(0,0,0,0.01)) drop-shadow(0px 9px 2.5px rgba(0,0,0,0.05)) drop-shadow(0px 4px 2px rgba(0,0,0,0.08)) drop-shadow(0px 1px 1px rgba(0,0,0,0.09))";
 
 export default function FirstPost() {
   const [active, setActive] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [inView, setInView] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const tablistRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const baseId = useId();
   const tab = TABS[active];
+  // The progress bar's CSS animation drives the timer, so pausing the bar pauses the carousel.
+  const paused = hovered || focused || !inView;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.3 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Keep the active tab visible in the horizontally scrolling tab row (mobile)
+  // without scrolling the page itself.
+  useEffect(() => {
+    const list = tablistRef.current;
+    const el = tabRefs.current[active];
+    if (!list || !el) return;
+    list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+  }, [active]);
+
+  const advance = () => setActive((i) => (i + 1) % TABS.length);
 
   const select = (index: number) => {
     setActive(index);
-    const el = tabRefs.current[index];
-    el?.focus();
-    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    tabRefs.current[index]?.focus();
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -137,7 +164,18 @@ export default function FirstPost() {
   };
 
   return (
-    <section aria-labelledby={`${baseId}-heading`} className="py-12 md:py-16">
+    <section
+      ref={sectionRef}
+      aria-labelledby={`${baseId}-heading`}
+      aria-roledescription="carousel"
+      className="py-12 md:py-16"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+      }}
+    >
       <div className="mx-auto max-w-[768px] px-4">
         <h2
           id={`${baseId}-heading`}
@@ -149,6 +187,7 @@ export default function FirstPost() {
 
       {/* Tabs */}
       <div
+        ref={tablistRef}
         role="tablist"
         aria-label="Product features"
         className="mx-auto mt-8 flex max-w-[1200px] snap-x snap-mandatory gap-5 overflow-x-auto px-4 py-2 [scrollbar-width:none] md:justify-center [&::-webkit-scrollbar]:hidden"
@@ -188,9 +227,17 @@ export default function FirstPost() {
                 </span>
               </span>
               <span className="mt-[10px] block h-[6px] overflow-hidden rounded-[10px] bg-[#d2d2d2]">
-                <span
-                  className={`block h-full bg-[#4ea9ff] transition-[width] duration-500 ease-out ${selected ? "w-full" : "w-0"}`}
-                />
+                {selected && (
+                  <span
+                    key={active}
+                    className="firstpost-progress block h-full w-full origin-left bg-[#4ea9ff]"
+                    style={{
+                      animationDuration: `${STEP_DURATION_MS}ms`,
+                      animationPlayState: paused ? "paused" : "running",
+                    }}
+                    onAnimationEnd={advance}
+                  />
+                )}
               </span>
             </button>
           );
@@ -202,6 +249,7 @@ export default function FirstPost() {
         id={`${baseId}-panel`}
         role="tabpanel"
         aria-labelledby={`${baseId}-tab-${tab.id}`}
+        aria-live={paused ? "polite" : "off"}
         tabIndex={0}
         className="mx-auto mt-4 grid max-w-[1200px] gap-6 px-4 focus:outline-none lg:grid-cols-[512fr_624fr] lg:gap-8"
       >
@@ -271,8 +319,18 @@ export default function FirstPost() {
           from { opacity: 0; transform: translateY(8px); }
           to { opacity: 1; transform: none; }
         }
+        @keyframes firstpost-progress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        .firstpost-progress {
+          animation-name: firstpost-progress;
+          animation-timing-function: linear;
+          animation-fill-mode: forwards;
+        }
+        /* Reduced motion: no auto-advance; the active tab just shows a full bar. */
         @media (prefers-reduced-motion: reduce) {
-          .firstpost-anim { animation: none !important; }
+          .firstpost-anim, .firstpost-progress { animation: none !important; }
         }
       `}</style>
     </section>
