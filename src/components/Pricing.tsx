@@ -37,15 +37,20 @@ type PeriodPrice = {
   price: number;
   /** Line under the price, e.g. "$228 billed annually". */
   billed: string;
-  /** Light-blue "save" pill (omit to hide). */
-  save?: string;
+  /** Green line under the CTA, e.g. "$834 saved" (omit to hide). */
+  saved?: string;
   /** Discount badge next to the plan name (omit to hide). */
   discount?: string;
 };
 
 type Quota =
-  | { kind: "text"; icon: string; strong: string; text: string; info?: boolean }
+  | { kind: "text"; icon: string; strong?: string; text: string; info?: boolean }
   | { kind: "stepper"; icon: string; text: string; initial: number; info?: boolean };
+
+/** A feature line; `icons` renders a small overlapping row of network logos after it. */
+type Feature = string | { text: string; icons: { src: string; name: string }[] };
+
+type AddOn = { icon: string; name: string; info?: boolean };
 
 type Plan = {
   id: string;
@@ -58,21 +63,25 @@ type Plan = {
   credits: string;
   quotas: Quota[];
   featuresHeading?: string;
-  features: string[];
-  addOns: { icon: string; name: string }[];
+  features: Feature[];
+  addOns: AddOn[];
 };
 
-// TODO: point CTAs at the real checkout / signup URLs.
-const CTA_DISCOUNT_HREF = "#";
+// TODO: point the CTA at the real checkout / signup URL.
 const CTA_BEST_PRICE_HREF = "#";
-// TODO: confirm the id of the "Compare Features" section.
-const SHOW_ALL_FEATURES_HREF = "#compare-features";
 
-const ADD_ONS = [
-  { icon: `${A}/credits.svg`, name: "Social listening" },
-  { icon: `${A}/palette.svg`, name: "White-label" },
-  { icon: `${A}/shield.svg`, name: "SSO (SAML)" },
-  { icon: `${A}/dollar-circle.svg`, name: "White-label reseller" },
+const SOCIAL_LISTENING: AddOn = { icon: `${A}/rss.svg`, name: "Social listening" };
+const ADD_ONS: AddOn[] = [
+  { ...SOCIAL_LISTENING, info: true },
+  { icon: `${A}/palette.svg`, name: "White-label", info: true },
+  { icon: `${A}/shield.svg`, name: "SSO (SAML)", info: true },
+  { icon: `${A}/dollar-circle.svg`, name: "White-label reseller", info: true },
+];
+
+const CONTENT_LIBRARY_NETWORKS = [
+  { src: "/assets/hero/facebook.svg", name: "Facebook" },
+  { src: "/assets/hero/instagram.svg", name: "Instagram" },
+  { src: "/assets/hero/youtube.svg", name: "YouTube" },
 ];
 
 const PLANS: Plan[] = [
@@ -87,32 +96,35 @@ const PLANS: Plan[] = [
         oldPrice: 29,
         price: 22,
         billed: "$66 billed quarterly",
-        save: "Save $21 / quarter",
+        saved: "$21 saved",
         discount: "-25%",
       },
       yearly: {
         oldPrice: 29,
         price: 19,
         billed: "$228 billed annually",
-        save: "Save $120 / yr",
+        // NOTE: as designed. $29 → $19 for 12 months is $120 saved — confirm the copy.
+        saved: "$834 saved",
         discount: "-34%",
       },
     },
     credits: "25,225",
     quotas: [
       { kind: "text", icon: `${A}/at-sign.svg`, strong: "5", text: " social accounts", info: true },
+      { kind: "text", icon: `${A}/infinity.svg`, text: "Unlimited posting" },
       { kind: "text", icon: `${A}/workspace.svg`, strong: "1", text: " workspace" },
       { kind: "text", icon: `${A}/users.svg`, strong: "1", text: " user" },
+      { kind: "text", icon: `${A}/workspace.svg`, text: "1500 API requests / month" },
     ],
     features: [
-      "AI Studio (text, image, video)",
-      "AI brand knowledge & voice",
-      "Unlimited social posting",
       "Multi-view content planner",
       "Social media analytics",
-      "Media and assets library",
+      "AI Models",
+      "AI brand knowledge & voice",
+      "X threads",
+      "MCP Integration",
+      { text: "Content library", icons: CONTENT_LIBRARY_NETWORKS },
       "Audio library",
-      "X threads & Carousels",
     ],
     addOns: [],
   },
@@ -127,7 +139,7 @@ const PLANS: Plan[] = [
         oldPrice: 69,
         price: 52,
         billed: "$156 billed quarterly",
-        save: "Save $51 / quarter",
+        saved: "$51 saved",
         discount: "-25%",
       },
       yearly: {
@@ -136,24 +148,28 @@ const PLANS: Plan[] = [
         oldPrice: 29,
         price: 41,
         billed: "$487 billed annually",
-        save: "Save $331 your First Year",
+        // NOTE: as designed (same figure as Agency) — confirm the copy.
+        saved: "$834 saved",
         discount: "-45%",
       },
     },
     credits: "53,550",
     quotas: [
       { kind: "text", icon: `${A}/at-sign.svg`, strong: "10", text: " social accounts", info: true },
-      { kind: "text", icon: `${A}/workspace.svg`, strong: "2", text: " workspaces" },
-      { kind: "text", icon: `${A}/users.svg`, strong: "2", text: " users" },
+      { kind: "text", icon: `${A}/infinity.svg`, text: "Unlimited posting" },
+      { kind: "text", icon: `${A}/workspace.svg`, strong: "2", text: " workspaces", info: true },
+      { kind: "text", icon: `${A}/users.svg`, strong: "2", text: " users", info: true },
+      { kind: "text", icon: `${A}/workspace.svg`, text: "3000 API requests / month" },
     ],
     featuresHeading: "Everything in Standard, plus:",
     features: [
       "Social inbox",
+      "Approval Workflows",
+      "Ads analytics",
       "Competitor analytics",
       "Campaign and label analytics",
-      "Meta Ads Analytics",
     ],
-    addOns: ADD_ONS,
+    addOns: [SOCIAL_LISTENING],
   },
   {
     id: "agency-unlimited",
@@ -168,25 +184,27 @@ const PLANS: Plan[] = [
         oldPrice: 139,
         price: 104,
         billed: "$312 billed quarterly",
-        save: "Save $105 / quarter",
+        saved: "save $105",
         discount: "-25%",
       },
       yearly: {
         oldPrice: 139,
         price: 69,
         billed: "$834 billed annually",
-        save: "Save $834 your First Year  🤯",
+        saved: "save $834",
         discount: "-50%",
       },
     },
     credits: "138,875",
     quotas: [
       { kind: "stepper", icon: `${A}/at-sign.svg`, text: "social accounts", initial: 25, info: true },
-      { kind: "text", icon: `${A}/workspace.svg`, strong: "Unlimited", text: " workspaces" },
-      { kind: "text", icon: `${A}/users.svg`, strong: "Unlimited", text: " users" },
+      { kind: "text", icon: `${A}/infinity.svg`, text: "Unlimited posting" },
+      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited", text: " workspaces" },
+      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited", text: " users" },
+      { kind: "text", icon: `${A}/workspace.svg`, text: "7500 API requests / month" },
     ],
     featuresHeading: "Everything in ‘Advanced’, plus:",
-    features: ["EasyConnect", "Complete client management", "Live training", "Priority Support"],
+    features: ["EasyConnect", "Live training", "Priority Support"],
     addOns: ADD_ONS,
   },
 ];
@@ -249,7 +267,7 @@ function BillingToggle({ value, onChange }: { value: Period; onChange: (p: Perio
 function GiftIcon({ white }: { white?: boolean }) {
   return (
     <img
-      src={white ? `${A}/gift-white.svg` : `${A}/gift.svg`}
+      src={white ? `${A}/gift-white.svg` : `${A}/gift-dark.svg`}
       alt=""
       aria-hidden
       className="size-6 shrink-0"
@@ -259,6 +277,25 @@ function GiftIcon({ white }: { white?: boolean }) {
 
 function Chevron() {
   return <img src={`${A}/chevron-down.svg`} alt="" aria-hidden className="size-4 shrink-0" />;
+}
+
+function InfoIcon() {
+  return <img src={`${A}/info.svg`} alt="" aria-hidden className="size-4 shrink-0" />;
+}
+
+function NetworkIcons({ icons }: { icons: { src: string; name: string }[] }) {
+  return (
+    <span className="ml-[30px] flex items-center">
+      {icons.map((icon) => (
+        <span
+          key={icon.name}
+          className="-mr-[11.667px] flex size-[28px] items-center justify-center rounded-full bg-[#424242] p-[4.667px] last:mr-0"
+        >
+          <img src={icon.src} alt={icon.name} className="size-[18.667px]" />
+        </span>
+      ))}
+    </span>
+  );
 }
 
 function Divider() {
@@ -303,28 +340,20 @@ function AccountStepper({ initial, label }: { initial: number; label: string }) 
 function PriceBlock({ p }: { p: PeriodPrice }) {
   return (
     <div className="flex flex-col items-start gap-2.5">
-      <p className="flex flex-wrap items-end gap-1.5">
+      <p className="flex flex-wrap items-end gap-2">
         {p.oldPrice !== undefined && (
-          <s className="font-medium text-[#848484]">
+          <s className="leading-none font-medium text-[rgba(183,10,13,0.5)]">
             <span className="sr-only">Regular price </span>
             <span className="text-[28px]">$</span>
-            <span className="text-[36px] leading-none">{p.oldPrice}</span>
+            <span className="text-[36px]">{p.oldPrice}</span>
           </s>
         )}
         <span className="flex items-end gap-1">
-          <span className="font-bold tracking-[-1.08px] text-black">
-            <span className="text-[28px] leading-9">$</span>
-            <span className="text-[36px] leading-9">{p.price}</span>
-          </span>
+          <span className="text-[48px] leading-9 font-bold tracking-[-1.44px] text-black">${p.price}</span>
           <span className="text-[16px] font-medium text-[#848484]">/month</span>
         </span>
       </p>
       <p className="text-[16px] leading-6 text-[#707070]">{p.billed}</p>
-      {p.save && (
-        <span className="rounded-[10px] bg-[rgba(159,212,248,0.3)] px-2.5 py-2 text-[12px] font-semibold whitespace-pre text-[#0061a2] italic">
-          {p.save}
-        </span>
-      )}
     </div>
   );
 }
@@ -366,49 +395,21 @@ function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
 
       <PriceBlock p={price} />
 
-      {/* CTAs */}
-      <div className="flex flex-col gap-2.5 pt-4">
-        {hl ? (
-          <a
-            href={CTA_BEST_PRICE_HREF}
-            className="flex h-[55.625px] items-center justify-center gap-3 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-[20px] font-medium tracking-[0.15px] text-white transition hover:brightness-110"
-          >
-            <GiftIcon white />
-            Get at best price
-          </a>
-        ) : (
-          <>
-            <a
-              href={CTA_DISCOUNT_HREF}
-              className="flex items-center justify-center rounded-2xl border border-[#ffb6df] bg-[#ffdbef] px-4 py-4 text-center text-[16px] font-semibold tracking-[0.15px] text-[#950054] transition hover:bg-[#ffcfe9]"
-            >
-              Grab at Discounted Price
-            </a>
-            <a
-              href={CTA_BEST_PRICE_HREF}
-              className="flex h-[55.625px] items-center justify-center gap-3 rounded-full bg-[rgba(149,0,84,0.2)] text-[20px] font-medium tracking-[0.15px] text-[#950054] transition hover:bg-[rgba(149,0,84,0.28)]"
-            >
-              <GiftIcon />
-              Get at best price
-            </a>
-          </>
-        )}
+      {/* CTA + savings */}
+      <div className="flex flex-col items-center gap-1.5 pt-4">
+        <a
+          href={CTA_BEST_PRICE_HREF}
+          className={`flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full text-[20px] font-medium tracking-[0.15px] transition ${
+            hl
+              ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
+              : "border border-[#c3c3c3] bg-[#e7e7e7] text-black hover:bg-[#dedede]"
+          }`}
+        >
+          <GiftIcon white={hl} />
+          Get at best price
+        </a>
+        {price.saved && <p className="text-[16px] font-semibold whitespace-pre text-[#347452]">{price.saved}</p>}
       </div>
-
-      {/* AI credits */}
-      <div className="flex items-center justify-between py-2">
-        <span className="flex items-center gap-3 text-[14px] leading-[21px]">
-          <span className="flex size-5 items-center justify-center">
-            <img src={`${A}/credits.svg`} alt="" aria-hidden className="size-4" />
-          </span>
-          <span className="font-medium text-[#344054]">
-            <strong className="font-bold text-black">{plan.credits} </strong>AI Credits
-          </span>
-        </span>
-        <Chevron />
-      </div>
-
-      <Divider />
 
       {/* Quotas */}
       <ul className="flex flex-col gap-3">
@@ -424,14 +425,27 @@ function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
               </>
             ) : (
               <span>
-                <strong className="font-bold">{q.strong}</strong>
+                {q.strong && <strong className="font-bold">{q.strong}</strong>}
                 {q.text}
               </span>
             )}
-            {q.info && <img src={`${A}/info.svg`} alt="" aria-hidden className="size-4" />}
+            {q.info && <InfoIcon />}
           </li>
         ))}
       </ul>
+
+      <Divider />
+
+      {/* AI credits */}
+      <div className="flex items-center justify-between py-2">
+        <span className="flex items-center gap-3 text-[14px] leading-[21px]">
+          <img src={`${A}/sparkle.svg`} alt="" aria-hidden className="size-4" />
+          <span className="font-medium text-[#344054]">
+            <strong className="font-bold text-black">{plan.credits} </strong>AI Credits
+          </span>
+        </span>
+        <Chevron />
+      </div>
 
       <Divider />
 
@@ -441,24 +455,19 @@ function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
           <h4 className="text-[16px] leading-[21.7px] font-bold text-black">{plan.featuresHeading}</h4>
         )}
         <ul className="flex flex-col gap-3">
-          {plan.features.map((f) => (
-            <li key={f} className="flex items-center gap-1.5 text-[14px] leading-5 text-black">
-              <span className="flex size-3.5 shrink-0 items-center justify-center">
-                <img src={`${A}/check.svg`} alt="" aria-hidden className="w-[9.5px]" />
-              </span>
-              {f}
-            </li>
-          ))}
+          {plan.features.map((f) => {
+            const text = typeof f === "string" ? f : f.text;
+            return (
+              <li key={text} className="flex items-center gap-1.5 text-[14px] leading-5 text-black">
+                <span className="flex size-3.5 shrink-0 items-center justify-center">
+                  <img src={`${A}/check.svg`} alt="" aria-hidden className="w-[9.5px]" />
+                </span>
+                {text}
+                {typeof f !== "string" && <NetworkIcons icons={f.icons} />}
+              </li>
+            );
+          })}
         </ul>
-        <div className="flex justify-center pt-1">
-          <a
-            href={SHOW_ALL_FEATURES_HREF}
-            className="flex items-center gap-2 text-[14px] leading-[21px] font-medium text-[#344054] hover:text-black"
-          >
-            Show All Features
-            <img src={`${A}/chevron-small.svg`} alt="" aria-hidden className="size-4" />
-          </a>
-        </div>
       </div>
 
       {/* Add-ons */}
@@ -467,7 +476,7 @@ function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
           <Divider />
           <div className="flex flex-col gap-3">
             <h4 className="text-[16px] leading-[21.7px] font-bold text-black">Add Ons</h4>
-            <ul className="flex flex-col">
+            <ul className="flex flex-col gap-3">
               {plan.addOns.map((a) => (
                 <li key={a.name} className="flex items-center justify-between py-2">
                   <span className="flex items-center gap-2 text-[14px] leading-[21px] text-black">
@@ -475,6 +484,7 @@ function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
                       <img src={a.icon} alt="" aria-hidden className="size-4" />
                     </span>
                     {a.name}
+                    {a.info && <InfoIcon />}
                   </span>
                   <Chevron />
                 </li>
