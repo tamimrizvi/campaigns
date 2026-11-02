@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 const A = "/assets/pricing";
 
@@ -335,12 +335,18 @@ function AccountStepper({ initial, label }: { initial: number; label: string }) 
   );
 }
 
-function PriceBlock({ p }: { p: PeriodPrice }) {
+// Delay between each card's strike animation, so they cross out one after another.
+const STRIKE_STAGGER_MS = 150;
+
+function PriceBlock({ p, index }: { p: PeriodPrice; index: number }) {
   return (
     <div className="flex flex-col items-start gap-2.5">
       <p className="flex flex-wrap items-end gap-2">
         {p.oldPrice !== undefined && (
-          <s className="relative leading-none font-medium text-[rgba(183,10,13,0.5)] no-underline after:absolute after:inset-x-0 after:top-1/2 after:h-[2px] after:-translate-y-1/2 after:bg-current after:content-['']">
+          <s
+            className="relative leading-none font-medium text-[rgba(183,10,13,0.5)] no-underline after:absolute after:inset-x-0 after:top-1/2 after:h-[2px] after:origin-left after:-translate-y-1/2 after:scale-x-0 after:bg-current after:transition-transform after:delay-(--strike-delay) after:duration-500 after:ease-out after:content-[''] group-data-[struck=true]/cards:after:scale-x-100 motion-reduce:after:transition-none"
+            style={{ "--strike-delay": `${index * STRIKE_STAGGER_MS}ms` } as CSSProperties}
+          >
             <span className="sr-only">Regular price </span>
             <span className="text-[28px]">$</span>
             <span className="text-[36px]">{p.oldPrice}</span>
@@ -356,7 +362,7 @@ function PriceBlock({ p }: { p: PeriodPrice }) {
   );
 }
 
-function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
+function PlanCard({ plan, period, index }: { plan: Plan; period: Period; index: number }) {
   const price = plan.prices[period];
   const hl = plan.highlighted;
 
@@ -391,7 +397,7 @@ function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
         <p className="text-[16px] leading-6 whitespace-pre-wrap text-black">{plan.tagline}</p>
       </header>
 
-      <PriceBlock p={price} />
+      <PriceBlock p={price} index={index} />
 
       {/* CTA + savings */}
       <div className="flex flex-col items-center gap-1.5 pt-4">
@@ -532,6 +538,25 @@ function Guarantee() {
 
 export default function Pricing() {
   const [period, setPeriod] = useState<Period>(DEFAULT_PERIOD);
+  // Old prices get crossed out the first time the cards scroll into view.
+  const cardsRef = useRef<HTMLDivElement>(null);
+  const [struck, setStruck] = useState(false);
+
+  useEffect(() => {
+    const el = cardsRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setStruck(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   return (
     <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-28 bg-white">
@@ -545,8 +570,12 @@ export default function Pricing() {
 
         <BillingToggle value={period} onChange={setPeriod} />
 
-        <div className="mt-12 grid grid-cols-1 items-start gap-x-5 gap-y-10 md:mt-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-y-5">
-          {PLANS.map((plan) => (
+        <div
+          ref={cardsRef}
+          data-struck={struck}
+          className="group/cards mt-12 grid grid-cols-1 items-start gap-x-5 gap-y-10 md:mt-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-y-5"
+        >
+          {PLANS.map((plan, i) => (
             <div
               key={plan.id}
               className={
@@ -555,7 +584,7 @@ export default function Pricing() {
                   : undefined
               }
             >
-              <PlanCard plan={plan} period={period} />
+              <PlanCard plan={plan} period={period} index={i} />
             </div>
           ))}
         </div>
