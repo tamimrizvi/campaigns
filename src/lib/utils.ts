@@ -1,0 +1,8 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+// shadcn/ui's class-name helper: joins conditional classes and lets later
+// Tailwind classes override earlier ones (e.g. a `className` prop over defaults).
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}

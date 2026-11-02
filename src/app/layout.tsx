@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
+import VariantsPanel from "@/components/VariantsPanel";
+import { VariantsProvider } from "@/lib/variants";
 import "./globals.css";
 
 const inter = Inter({
@@ -24,7 +26,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${manrope.variable} antialiased`}>{children}</body>
+      <body className={`${inter.variable} ${manrope.variable} antialiased`}>
+        <VariantsProvider>
+          {children}
+          <VariantsPanel />
+        </VariantsProvider>
+      </body>
     </html>
   );
 }

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import HeroBackdrop from "@/components/HeroBackdrop";
 const ASSET = "/assets/hero";
 
 const socialIcons = [
@@ -79,113 +80,115 @@ export default function Hero() {
         ))}
       </div>
 
-      <div className="relative mx-auto flex w-full max-w-[1312px] flex-1 flex-col items-center justify-center gap-8 px-4 pt-[104px] pb-8 md:gap-10 md:px-8 md:pt-[120px] lg:gap-[clamp(24px,6vh,80px)] lg:pt-[clamp(104px,16vh,164px)] lg:pb-[clamp(24px,5vh,63px)]">
-        <div className="flex flex-col items-center gap-10 lg:gap-[clamp(24px,4vh,48px)]">
-          <div className="flex w-full max-w-[896px] flex-col items-center gap-4">
-            {/* Platforms badge */}
-            <div className="flex max-w-full items-center gap-2 rounded-full bg-[#212121] py-0 pr-3 min-h-[37px]">
-              <ul className="flex shrink-0 items-center" aria-label="Supported platforms">
-                {socialIcons.map((icon, i) => (
-                  <li
-                    key={icon.name}
-                    className={`flex size-9 items-center justify-center overflow-hidden rounded-full bg-[#424242] p-1.5 ${
-                      i < socialIcons.length - 1 ? "-mr-[15px]" : ""
-                    }`}
-                    style={{ zIndex: i + 1 }}
-                  >
-                    <img src={icon.src} alt={icon.name} width={24} height={24} className="size-6" />
-                  </li>
-                ))}
-              </ul>
-              <p className="text-xs font-medium leading-5 tracking-[0.28px] sm:text-sm">
-                Plan, create and publish across 11 social media platforms
-              </p>
-            </div>
+      <HeroBackdrop>
+        <div className="relative mx-auto flex w-full max-w-[1312px] flex-1 flex-col items-center justify-center gap-8 px-4 pt-[104px] pb-8 md:gap-10 md:px-8 md:pt-[120px] lg:gap-[clamp(24px,6vh,80px)] lg:pt-[clamp(104px,16vh,164px)] lg:pb-[clamp(24px,5vh,63px)]">
+          <div className="flex flex-col items-center gap-10 lg:gap-[clamp(24px,4vh,48px)]">
+            <div className="flex w-full max-w-[896px] flex-col items-center gap-4">
+              {/* Platforms badge */}
+              <div className="flex max-w-full items-center gap-2 rounded-full bg-[#212121] py-0 pr-3 min-h-[37px]">
+                <ul className="flex shrink-0 items-center" aria-label="Supported platforms">
+                  {socialIcons.map((icon, i) => (
+                    <li
+                      key={icon.name}
+                      className={`flex size-9 items-center justify-center overflow-hidden rounded-full bg-[#424242] p-1.5 ${
+                        i < socialIcons.length - 1 ? "-mr-[15px]" : ""
+                      }`}
+                      style={{ zIndex: i + 1 }}
+                    >
+                      <img src={icon.src} alt={icon.name} width={24} height={24} className="size-6" />
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs font-medium leading-5 tracking-[0.28px] sm:text-sm">
+                  Plan, create and publish across 11 social media platforms
+                </p>
+              </div>
 
-            {/* Heading + discount */}
-            <div className="flex flex-col items-center gap-4 px-4 pt-2">
-              <h1 className="text-center text-[44px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-6xl md:text-7xl lg:text-[96px] lg:leading-[119px] lg:whitespace-nowrap">
-                Our Lowest Price Ever
-              </h1>
+              {/* Heading + discount */}
+              <div className="flex flex-col items-center gap-4 px-4 pt-2">
+                <h1 className="text-center text-[44px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-6xl md:text-7xl lg:text-[96px] lg:leading-[119px] lg:whitespace-nowrap">
+                  Our Lowest Price Ever
+                </h1>
 
-              <p className="flex items-end gap-3 sm:gap-4" aria-label="Up to 50% OFF on all plans">
-                <span className="flex flex-col items-start gap-3" aria-hidden="true">
-                  <span className="pl-3 text-lg font-bold leading-none tracking-[-1px] sm:pl-4 sm:text-2xl">
-                    Up to
-                  </span>
-                  <span className="flex items-end font-extrabold text-[#fcb5dd]">
-                    <span className="text-[88px] leading-[0.8] tracking-[-8px] sm:text-[110px] lg:text-[130px] lg:tracking-[-12px]">
-                      50
+                <p className="flex items-end gap-3 sm:gap-4" aria-label="Up to 50% OFF on all plans">
+                  <span className="flex flex-col items-start gap-3" aria-hidden="true">
+                    <span className="pl-3 text-lg font-bold leading-none tracking-[-1px] sm:pl-4 sm:text-2xl">
+                      Up to
                     </span>
-                    <span className="ml-3 flex flex-col items-center gap-2 lg:gap-[11px]">
-                      <span className="text-[56px] leading-[0.75] sm:text-[70px] lg:text-[83px]">%</span>
-                      <span className="text-[25px] leading-[0.75] tracking-[-1.1px] sm:text-[31px] lg:text-[37px]">
-                        OFF
+                    <span className="flex items-end font-extrabold text-[#fcb5dd]">
+                      <span className="text-[88px] leading-[0.8] tracking-[-8px] sm:text-[110px] lg:text-[130px] lg:tracking-[-12px]">
+                        50
+                      </span>
+                      <span className="ml-3 flex flex-col items-center gap-2 lg:gap-[11px]">
+                        <span className="text-[56px] leading-[0.75] sm:text-[70px] lg:text-[83px]">%</span>
+                        <span className="text-[25px] leading-[0.75] tracking-[-1.1px] sm:text-[31px] lg:text-[37px]">
+                          OFF
+                        </span>
                       </span>
                     </span>
                   </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="h-[64px] w-[1.76px] self-end bg-white sm:h-[80px] lg:h-[93px]"
-                />
-                <span
-                  aria-hidden="true"
-                  className="flex flex-col text-xl font-bold leading-[1.18] tracking-[-1px] sm:text-[25px] lg:text-[30px]"
-                >
-                  <span>On</span>
-                  <span>all plans</span>
-                </span>
-              </p>
+                  <span
+                    aria-hidden="true"
+                    className="h-[64px] w-[1.76px] self-end bg-white sm:h-[80px] lg:h-[93px]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="flex flex-col text-xl font-bold leading-[1.18] tracking-[-1px] sm:text-[25px] lg:text-[30px]"
+                  >
+                    <span>On</span>
+                    <span>all plans</span>
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            {/* CTA */}
+            <div className="flex w-full flex-col items-center gap-4">
+              <a
+                href={cta.href}
+                className="flex w-full max-w-[464px] items-center justify-center gap-3 rounded-full px-8 py-4 font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #950054 0%, #950054 100%)",
+                }}
+              >
+                <img src={`${ASSET}/gift.svg`} alt="" width={28} height={28} className="size-7" />
+                {cta.label}
+              </a>
+              <p className="font-sans text-base font-medium text-[#e3e3e3]">{cta.note}</p>
             </div>
           </div>
 
-          {/* CTA */}
-          <div className="flex w-full flex-col items-center gap-4">
-            <a
-              href={cta.href}
-              className="flex w-full max-w-[464px] items-center justify-center gap-3 rounded-full px-8 py-4 font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
-              style={{
-                backgroundImage:
-                  "linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #950054 0%, #950054 100%)",
-              }}
-            >
-              <img src={`${ASSET}/gift.svg`} alt="" width={28} height={28} className="size-7" />
-              {cta.label}
-            </a>
-            <p className="font-sans text-base font-medium text-[#e3e3e3]">{cta.note}</p>
-          </div>
+          {/* Ratings row */}
+          <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 py-4 font-sans sm:gap-x-0 lg:py-[clamp(0px,1vh,16px)]">
+            {ratings.map((r, i) => (
+              <li key={r.title} className="flex items-center">
+                {i > 0 && (
+                  <span aria-hidden="true" className="mx-8 hidden h-[79px] w-px bg-white/20 sm:block" />
+                )}
+                <div className="flex min-w-[110px] flex-col items-center gap-3 text-center">
+                  <div className="flex items-center gap-1">
+                    {r.icons.map((icon, j) => (
+                      <img
+                        key={j}
+                        src={icon.src}
+                        alt=""
+                        width={icon.w}
+                        height={24}
+                        className="h-5 w-auto sm:h-6"
+                      />
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-0.5 text-sm leading-[24.8px] sm:text-base">
+                    <span className="font-bold text-white">{r.title}</span>
+                    <span className="text-[#e3e3e3]">{r.subtitle}</span>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        {/* Ratings row */}
-        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 py-4 font-sans sm:gap-x-0 lg:py-[clamp(0px,1vh,16px)]">
-          {ratings.map((r, i) => (
-            <li key={r.title} className="flex items-center">
-              {i > 0 && (
-                <span aria-hidden="true" className="mx-8 hidden h-[79px] w-px bg-white/20 sm:block" />
-              )}
-              <div className="flex min-w-[110px] flex-col items-center gap-3 text-center">
-                <div className="flex items-center gap-1">
-                  {r.icons.map((icon, j) => (
-                    <img
-                      key={j}
-                      src={icon.src}
-                      alt=""
-                      width={icon.w}
-                      height={24}
-                      className="h-5 w-auto sm:h-6"
-                    />
-                  ))}
-                </div>
-                <div className="flex flex-col gap-0.5 text-sm leading-[24.8px] sm:text-base">
-                  <span className="font-bold text-white">{r.title}</span>
-                  <span className="text-[#e3e3e3]">{r.subtitle}</span>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+      </HeroBackdrop>
     </section>
   );
 }
