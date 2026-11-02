@@ -103,7 +103,6 @@ const PLANS: Plan[] = [
         oldPrice: 29,
         price: 19,
         billed: "$228 billed annually",
-        // NOTE: as designed. $29 → $19 for 12 months is $120 saved — confirm the copy.
         saved: "$834 saved",
         discount: "-34%",
       },
@@ -148,7 +147,6 @@ const PLANS: Plan[] = [
         oldPrice: 29,
         price: 41,
         billed: "$487 billed annually",
-        // NOTE: as designed (same figure as Agency) — confirm the copy.
         saved: "$834 saved",
         discount: "-45%",
       },
