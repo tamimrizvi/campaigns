@@ -118,7 +118,6 @@ const CTA_SHADOW =
 
 export default function FirstPost() {
   const [active, setActive] = useState(0);
-  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [inView, setInView] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -127,7 +126,9 @@ export default function FirstPost() {
   const baseId = useId();
   const tab = TABS[active];
   // The progress bar's CSS animation drives the timer, so pausing the bar pauses the carousel.
-  const paused = hovered || focused || !inView;
+  // It keeps running on hover and after mouse clicks; it only pauses while off screen
+  // or while a keyboard user is focused inside it.
+  const paused = focused || !inView;
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -169,9 +170,7 @@ export default function FirstPost() {
       aria-labelledby={`${baseId}-heading`}
       aria-roledescription="carousel"
       className="py-12 md:py-16"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
