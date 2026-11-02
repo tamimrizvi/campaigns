@@ -76,6 +76,8 @@ type StarsBackgroundProps = React.ComponentProps<"div"> & {
   speed?: number;
   transition?: SpringOptions;
   starColor?: string;
+  /** Multiplier for how many stars each layer draws (1 = 1000 / 400 / 200). */
+  density?: number;
 };
 
 export function StarsBackground({
@@ -85,6 +87,7 @@ export function StarsBackground({
   speed = 50,
   transition = { stiffness: 50, damping: 20 },
   starColor = "#fff",
+  density = 1,
   ...props
 }: StarsBackgroundProps) {
   const offsetX = useMotionValue(1);
@@ -117,13 +120,13 @@ export function StarsBackground({
     >
       <motion.div style={{ x: springX, y: springY }}>
         <StarLayer
-          count={1000}
+          count={Math.round(1000 * density)}
           size={1}
           transition={{ repeat: Infinity, duration: speed, ease: "linear" }}
           starColor={starColor}
         />
         <StarLayer
-          count={400}
+          count={Math.round(400 * density)}
           size={2}
           transition={{
             repeat: Infinity,
@@ -133,7 +136,7 @@ export function StarsBackground({
           starColor={starColor}
         />
         <StarLayer
-          count={200}
+          count={Math.round(200 * density)}
           size={3}
           transition={{
             repeat: Infinity,

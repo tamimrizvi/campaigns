@@ -16,7 +16,9 @@ export default function HeroBackdrop({ children }: { children: React.ReactNode }
       className={`${layout} size-auto bg-none`}
       speed={50}
       factor={0.05}
-      starColor="#ffffff"
+      // Fewer, dimmer stars than the component's defaults so the hero stays the focus.
+      density={0.3}
+      starColor="rgba(255, 255, 255, 0.45)"
       transition={{ stiffness: 50, damping: 20 }}
     >
       {children}
