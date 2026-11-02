@@ -19,7 +19,7 @@ export default function Navbar() {
           <Logo className="!w-[140px] md:!w-[194px]" />
         </a>
 
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="hidden items-center gap-4 xl:flex">
           <p className="text-center text-base leading-5 font-medium whitespace-nowrap text-white">
             Black Friday · Don&apos;t miss it · Up to <strong className="font-bold">50% off on all plans</strong>
           </p>
@@ -27,7 +27,7 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden sm:block lg:hidden">
+          <div className="hidden sm:block xl:hidden">
             <Timer units={units} compact />
           </div>
           <a
