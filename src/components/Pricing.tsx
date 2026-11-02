@@ -340,7 +340,7 @@ function PriceBlock({ p }: { p: PeriodPrice }) {
     <div className="flex flex-col items-start gap-2.5">
       <p className="flex flex-wrap items-end gap-2">
         {p.oldPrice !== undefined && (
-          <s className="leading-none font-medium text-[rgba(183,10,13,0.5)]">
+          <s className="relative leading-none font-medium text-[rgba(183,10,13,0.5)] no-underline after:absolute after:inset-x-0 after:top-1/2 after:h-[2px] after:-translate-y-1/2 after:bg-current after:content-['']">
             <span className="sr-only">Regular price </span>
             <span className="text-[28px]">$</span>
             <span className="text-[36px]">{p.oldPrice}</span>
