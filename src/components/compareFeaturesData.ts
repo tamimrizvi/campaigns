@@ -141,8 +141,6 @@ export const featureCategories: FeatureCategory[] = [
       { feature: "Shareable planner link", values: [no, yes, yes] },
       { feature: "Team approvals", values: [no, yes, yes] },
       { feature: "Client approvals", values: [no, no, yes] },
-      // In the Figma layers, but clipped by its grid container's fixed height in the design render.
-      { feature: "EasyConnect", info: true, values: [no, no, yes] },
     ],
   },
   {
@@ -170,8 +168,6 @@ export const featureCategories: FeatureCategory[] = [
       { feature: "Export reports", values: [no, yes, yes] },
       { feature: "Schedule reports via email", values: [no, yes, yes] },
       { feature: "Data Studio Integration", values: [no, no, yes] },
-      // In the Figma layers, but clipped by its grid container's fixed height in the design render.
-      { feature: "Whitelabel reports", info: true, values: [no, yes, yes] },
     ],
   },
   {
