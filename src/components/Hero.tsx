@@ -55,7 +55,7 @@ const decorations = [
 export default function Hero() {
   return (
     <section
-      className="relative overflow-hidden font-display text-white"
+      className="relative flex min-h-svh flex-col overflow-hidden font-display text-white"
       style={{
         backgroundImage:
           "linear-gradient(180deg, #0f0f0f 0.97%, #111111 18.91%, #000509 47%, #001d48 96%)",
@@ -79,8 +79,8 @@ export default function Hero() {
         ))}
       </div>
 
-      <div className="relative mx-auto flex max-w-[1312px] flex-col items-center gap-14 px-4 pb-12 pt-[120px] md:px-8 md:pt-[164px] lg:min-h-[900px] lg:justify-between lg:gap-10 lg:pb-[63px]">
-        <div className="flex flex-col items-center gap-10 lg:gap-12">
+      <div className="relative mx-auto flex w-full max-w-[1312px] flex-1 flex-col items-center justify-center gap-8 px-4 pt-[104px] pb-8 md:gap-10 md:px-8 md:pt-[120px] lg:gap-[clamp(24px,6vh,80px)] lg:pt-[clamp(104px,16vh,164px)] lg:pb-[clamp(24px,5vh,63px)]">
+        <div className="flex flex-col items-center gap-10 lg:gap-[clamp(24px,4vh,48px)]">
           <div className="flex w-full max-w-[896px] flex-col items-center gap-4">
             {/* Platforms badge */}
             <div className="flex max-w-full items-center gap-2 rounded-full bg-[#212121] py-0 pr-3 min-h-[37px]">
@@ -158,7 +158,7 @@ export default function Hero() {
         </div>
 
         {/* Ratings row */}
-        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 py-4 font-sans sm:gap-x-0">
+        <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 py-4 font-sans sm:gap-x-0 lg:py-[clamp(0px,1vh,16px)]">
           {ratings.map((r, i) => (
             <li key={r.title} className="flex items-center">
               {i > 0 && (
