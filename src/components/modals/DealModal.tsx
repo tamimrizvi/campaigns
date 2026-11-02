@@ -34,19 +34,24 @@ type ModalContent = {
   image: { src: string; alt: string; className: string };
 };
 
+const WOMAN_COFFEE = {
+  src: `${A}/woman-coffee.png`,
+  alt: "Smiling woman with a coffee mug surrounded by floating like and heart icons",
+  // Same crop as Figma (zoomed in ~24%).
+  className: "object-cover scale-[1.24] origin-[62%_30%]",
+};
+
 // The first-session modals from Figma ("Website Modal" frames).
 export const MODAL_CONTENT: Record<ModalId, ModalContent> = {
   lowestPrice: {
-    title: "Lowest price we’ve had",
+    title: "Lowest price we’ve had.",
     subtitle: "Up to 50% off",
-    firstBullet: "Schedule to 11 networks from one calendar",
-    countdownLabel: "Get it before it leaves:",
-    countdownPosition: "after-cta",
-    image: {
-      src: `${A}/hand-phone.png`,
-      alt: "Wooden hand holding a phone with 3D likes and hearts bursting out",
-      className: "object-cover object-bottom",
-    },
+    firstBullet: "Schedule to 11 platforms from one calendar",
+    bulletIcons: true,
+    countdownLabel: "Offer ends in:",
+    countdownPosition: "before-cta",
+    dismissLabel: "I’ll look around first",
+    image: WOMAN_COFFEE,
   },
   lastChance: {
     title: "Last Chance for you.",
@@ -56,12 +61,7 @@ export const MODAL_CONTENT: Record<ModalId, ModalContent> = {
     countdownLabel: "Offer ends in:",
     countdownPosition: "before-cta",
     dismissLabel: "I’ll look around first",
-    image: {
-      src: `${A}/woman-coffee.png`,
-      alt: "Smiling woman with a coffee mug surrounded by floating like and heart icons",
-      // Same crop as Figma: zoomed in ~24% so the photo's pale left border is cut off.
-      className: "object-cover scale-[1.24] origin-[62%_30%]",
-    },
+    image: WOMAN_COFFEE,
   },
 };
 
