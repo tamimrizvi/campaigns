@@ -13,7 +13,7 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="fixed inset-x-0 top-6 z-50 px-3 md:px-8 xl:px-16">
+    <header className="fixed inset-x-0 top-4 z-50 px-3 md:px-8 xl:px-16">
       <nav className="relative mx-auto flex max-w-[1312px] items-center justify-between gap-3 rounded-full border border-ink-border bg-ink py-2 pr-2 pl-4 md:px-4 md:py-3">
         <a href="#" className="shrink-0">
           <Logo className="!w-[140px] md:!w-[194px]" />
