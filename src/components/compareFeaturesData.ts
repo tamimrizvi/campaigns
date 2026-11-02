@@ -15,6 +15,7 @@ export type Plan = {
   price: Record<BillingCycle, number>;
   ctaLabel: string;
   ctaHref: string;
+  /** Highlighted column (tinted background in the table). */
   featured?: boolean;
 };
 
@@ -45,12 +46,20 @@ export const plans: [Plan, Plan, Plan] = [
 
 /**
  * A single plan cell:
- * - `true`  -> green checkmark (included)
- * - `false` -> "-" (not included)
- * - string  -> plain text value
- * - object  -> text value followed by an info icon (optional tooltip text)
+ * - `true`      -> green checkmark (included)
+ * - `false`     -> red cross (not included)
+ * - `UNLIMITED` -> green infinity icon
+ * - string      -> plain text value
+ * - object      -> text value, optionally followed by an info icon (with tooltip text)
+ *                  and/or emphasised (bold green, as used in the Agency Unlimited column)
  */
-export type CellValue = boolean | string | { text: string; info?: boolean; tooltip?: string };
+export const UNLIMITED = { unlimited: true } as const;
+
+export type CellValue =
+  | boolean
+  | string
+  | typeof UNLIMITED
+  | { text: string; info?: boolean; tooltip?: string; emphasis?: boolean };
 
 export type FeatureRow =
   | {
@@ -88,106 +97,110 @@ export const socialNetworks: { name: string; icon: string }[] = [
   { name: "Google My Business", icon: "/assets/compare/google-business.png" },
 ];
 
+const yes = true;
+const no = false;
+const U = UNLIMITED;
+
 export const featureCategories: FeatureCategory[] = [
   {
     title: "Publishing & Scheduling",
     rows: [
-      { feature: "Workspaces", info: true, values: ["1", "2 ($10 per extra)", "Unlimited workspaces"] },
-      { feature: "Social accounts", info: true, values: ["5", "10 ($5 per extra)", { text: "25", info: true }] },
-      { feature: "Users", info: true, values: ["1 User", "2 Users ($10 per extra)", "Unlimited users"] },
-      { feature: "Posts per month", info: true, values: ["Unlimited", "Unlimited", "Unlimited"] },
       { feature: "Social networks", networks: true },
-      { feature: "Media storage", info: true, values: ["10 GB", "15 GB", "25 GB"] },
-      { feature: "Post customization per network", info: true, values: [true, true, true] },
-      { feature: "AI assistant", info: true, values: [true, true, true] },
-      { feature: "AI content library", info: true, values: [true, true, true] },
-      { feature: "AI text credits (words)", info: true, values: [{ text: "25,000", info: true }, { text: "50,000", info: true }, { text: "125,000", info: true }] },
-      { feature: "AI image credits", info: true, values: [{ text: "25", info: true }, { text: "50", info: true }, { text: "125", info: true }] },
-      { feature: "AI video credits", values: [{ text: "100", info: true }, { text: "200", info: true }, { text: "500", info: true }] },
-      { feature: "AI video clipping credits", values: [{ text: "100", info: true }, { text: "200", info: true }, { text: "500", info: true }] },
-      { feature: "ContentStudio API request limits", info: true, values: [{ text: "1,500", info: true }, { text: "3,000", info: true }, { text: "7,500", info: true }] },
-      { feature: "Audio library", info: true, values: [true, true, true] },
-      { feature: "Best time to post recommendation", info: true, values: [true, true, true] },
-      { feature: "Hashtag suggestions", info: true, values: [true, true, true] },
-      { feature: "Recurring posts", info: true, values: [true, true, true] },
-      { feature: "Labels", info: true, values: ["Unlimited", "Unlimited", "Unlimited"] },
-      { feature: "Content categories", values: [false, true, true] },
-      { feature: "Canva & VistaCreate integration", values: [true, true, true] },
-      { feature: "Feedly integration", values: [false, true, true] },
-      { feature: "Third party integrations (PostNitro, Bit.Ly, Pocket, Replug)", values: [true, true, true] },
-      { feature: "EasyConnect", info: true, values: [false, false, true] },
-      { feature: "Sign in with Gmail", values: [true, true, true] },
-      { feature: "Custom link shortener", info: true, values: [true, true, true] },
-      { feature: "Custom video thumbnails", values: [true, true, true] },
-      { feature: "Auto first comment", info: true, values: [true, true, true] },
-      { feature: "Evergreen campaigns for automated posting", values: [false, true, true] },
-      { feature: "Auto-posting via RSS Feeds", info: true, values: [false, true, true] },
-      { feature: "Bulk upload via CSV", info: true, values: [false, true, true] },
+      { feature: "Workspaces", info: true, values: ["1", { text: "2", info: true, tooltip: "$10 per extra workspace" }, U] },
+      {
+        feature: "Social accounts",
+        values: ["5", { text: "10", info: true, tooltip: "$5 per extra social account" }, { text: "25", info: true, emphasis: true }],
+      },
+      { feature: "Users", values: ["1", { text: "2", info: true, tooltip: "$10 per extra user" }, U] },
+      { feature: "Posts per month", values: [U, U, U] },
+      { feature: "Media storage", values: ["10 GB", "15 GB", { text: "25 GB", emphasis: true }] },
+      { feature: "Post customization", values: [yes, yes, yes] },
+      { feature: "AI Studio", values: [yes, yes, yes] },
+      { feature: "Audio library", values: [yes, yes, yes] },
+      { feature: "Best time to post recommendation", values: [yes, yes, yes] },
+      { feature: "Recurring posts", values: [yes, yes, yes] },
+      { feature: "Labels", info: true, values: [U, U, U] },
+      { feature: "Custom video thumbnails", values: [yes, yes, yes] },
+      { feature: "Auto first comment", info: true, values: [yes, yes, yes] },
+      { feature: "Content categories", values: [no, yes, yes] },
+      { feature: "Third party integrations (PostNitro, Bit.Ly, Pocket, Replug, Canva, VistaCreate)", values: [yes, yes, yes] },
+      { feature: "Evergreen campaigns", info: true, values: [no, yes, yes] },
+      { feature: "RSS auto-post", info: true, values: [no, yes, yes] },
+      { feature: "Bulk schedule", info: true, values: [no, yes, yes] },
     ],
   },
   {
-    title: "Planning & Collaboration",
+    title: "Client Management & Collaboration",
     rows: [
-      { feature: "Calendar view", info: true, values: [true, true, true] },
-      { feature: "Shareable post link", values: [false, true, true] },
-      { feature: "List view", info: true, values: [true, true, true] },
-      { feature: "Feed view", info: true, values: [true, true, true] },
-      { feature: "Instagram grid view", info: true, values: [false, true, true] },
-      { feature: "Instagram collaboration post", values: [false, true, true] },
-      { feature: "TikTok grid view", info: true, values: [false, true, true] },
-      { feature: "Planner notes", values: [true, true, true] },
-      { feature: "Approval workflow system", info: true, values: [false, true, true] },
-      { feature: "Invite clients/team", info: true, values: [false, true, true] },
-      { feature: "Approver or client dashboard", info: true, values: [false, true, true] },
+      { feature: "Planner notes", values: [yes, yes, yes] },
+      { feature: "Custom planner views", info: true, values: [yes, yes, yes] },
+      { feature: "Instagram grid view", values: [no, yes, yes] },
+      { feature: "TikTok grid view", values: [no, yes, yes] },
+      { feature: "Instagram collaboration post", values: [no, yes, yes] },
+      { feature: "Multi-layered approval workflow", info: true, values: [no, yes, yes] },
+      { feature: "Shareable planner link", values: [no, yes, yes] },
+      { feature: "Team approvals", values: [no, yes, yes] },
+      { feature: "Client approvals", values: [no, no, yes] },
+      // In the Figma layers, but clipped by its grid container's fixed height in the design render.
+      { feature: "EasyConnect", info: true, values: [no, no, yes] },
+    ],
+  },
+  {
+    title: "Creating & Automating with AI",
+    rows: [
+      { feature: "AI content library", info: true, values: [yes, yes, yes] },
+      { feature: "AI text credits (words)", info: true, values: ["25,000", "50,000", "125,000"] },
+      { feature: "AI image credits", info: true, values: ["25", "50", "125"] },
+      { feature: "AI video credits", values: ["100", "200", "500"] },
+      { feature: "AI video clipping credits", values: ["100", "200", "500"] },
+      { feature: "ContentStudio API request limits", info: true, values: ["1,500", "3,000", "7,500"] },
     ],
   },
   {
     title: "Analytics & Reporting",
     rows: [
-      { feature: "Performance overview", values: [true, true, true] },
-      { feature: "Individual network analytics", values: [true, true, true] },
-      { feature: "Historical data", values: [true, true, true] },
-      { feature: "Demographics insights", values: [true, true, true] },
-      { feature: "Usermaven web analytics dashboard", values: [true, true, true] },
-      { feature: "Boosted post insights", values: [true, true, true] },
-      { feature: "Labels & campaigns analytics", values: [false, true, true] },
-      { feature: "Competitor benchmark analytics", info: true, values: [false, true, true] },
-      { feature: "Export reports in PDF", values: [false, true, true] },
-      { feature: "Schedule reports via email", values: [false, true, true] },
-      { feature: "Whitelabel reports", info: true, values: [false, true, true] },
+      { feature: "Performance overview", values: [yes, yes, yes] },
+      { feature: "Social analytics", values: [yes, yes, yes] },
+      { feature: "Historical data", values: [yes, yes, yes] },
+      { feature: "Demographic insights", values: [yes, yes, yes] },
+      { feature: "Web analytics", values: [yes, yes, yes] },
+      { feature: "Labels & campaigns analytics", values: [no, yes, yes] },
+      { feature: "Competitor analytics", values: [no, yes, yes] },
+      { feature: "Ads analytics", values: [no, yes, yes] },
+      { feature: "Export reports", values: [no, yes, yes] },
+      { feature: "Schedule reports via email", values: [no, yes, yes] },
+      { feature: "Data Studio Integration", values: [no, no, yes] },
+      // In the Figma layers, but clipped by its grid container's fixed height in the design render.
+      { feature: "Whitelabel reports", info: true, values: [no, yes, yes] },
     ],
   },
   {
-    title: "Social Inbox",
+    title: "Community Management",
     rows: [
-      { feature: "Monitor and reply to incoming messages", values: [false, true, true] },
-      { feature: "Monitor and reply to comments on posts", values: [false, true, true] },
-      { feature: "Inbox integration on mobile app (iOS)", values: [false, true, true] },
-      { feature: "Team assignment", info: true, values: [false, true, true] },
-      { feature: "Tagging & labels", info: true, values: [false, true, true] },
-      { feature: "AI replies", values: [false, true, true] },
-      { feature: "AI auto replies", values: [false, { text: "100", info: true }, { text: "250", info: true }] },
-      { feature: "Saved replies", info: true, values: [false, true, true] },
-      { feature: "Internal notes", info: true, values: [false, true, true] },
+      { feature: "Reply to DMs", values: [no, yes, yes] },
+      { feature: "Reply to comments", values: [no, yes, yes] },
+      { feature: "Team assignment", info: true, values: [no, yes, yes] },
+      { feature: "Tagging & labels", info: true, values: [no, yes, yes] },
+      { feature: "AI auto replies", values: [no, { text: "100", info: true }, { text: "250", info: true }] },
+      { feature: "Saved replies", info: true, values: [no, yes, yes] },
+      { feature: "Internal notes", info: true, values: [no, yes, yes] },
     ],
   },
   {
     title: "RSS Feed Management",
     rows: [
-      { feature: "Search feeds", values: [false, true, true] },
-      { feature: "Import feeds via OPML file", values: [false, true, true] },
-      { feature: "Follow feed topics", values: [false, true, true] },
+      { feature: "Search & follow feeds", values: [no, yes, yes] },
+      { feature: "Import feeds via OPML file", values: [no, yes, yes] },
+      { feature: "Feedly integration", values: [no, yes, yes] },
     ],
   },
   {
-    title: "Essentials & Support",
+    title: "Add Ons",
     rows: [
-      { feature: "iOS mobile app", info: true, values: [true, true, true] },
-      { feature: "Android mobile app", info: true, values: [true, true, true] },
-      { feature: "Chrome extension", info: true, values: [true, true, true] },
-      { feature: "Self-service knowledgebase", info: true, values: [true, true, true] },
-      { feature: "Live training", values: ["On-demand", "On-demand", "2 hours onboarding & training session with full team"] },
-      { feature: "Customer support", values: ["Standard", "Standard", "Priority"] },
+      { feature: "Social listening", info: true, values: [no, yes, yes] },
+      { feature: "White-label", info: true, values: [no, no, yes] },
+      { feature: "SSO SAML", info: true, values: [no, no, yes] },
+      { feature: "White-label reseller", info: true, values: [no, no, yes] },
     ],
   },
 ];

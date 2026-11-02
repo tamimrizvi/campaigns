@@ -6,6 +6,7 @@ import {
   featureCategories,
   plans,
   socialNetworks,
+  UNLIMITED,
   type BillingCycle,
   type CellValue,
   type FeatureCategory,
@@ -29,7 +30,7 @@ export default function CompareFeatures() {
       <div className="mx-auto grid max-w-[1152px] grid-cols-[37%_21%_21%_21%] px-4 md:grid-cols-[40%_20%_20%_20%] md:px-8">
         {/* Title + billing toggle: own row below lg, first header column (sticky) at lg+ */}
         <div
-          className={`col-span-4 flex flex-col items-start gap-4 bg-white pb-6 lg:sticky lg:z-20 lg:col-span-1 lg:border-b lg:border-[#e5e7eb] lg:px-6 lg:pt-4 lg:pb-5 ${STICKY_TOP}`}
+          className={`col-span-4 flex flex-col items-start gap-4 bg-white pb-6 lg:gap-8 lg:sticky lg:z-20 lg:col-span-1 lg:border-b lg:border-[#e5e7eb] lg:px-6 lg:pt-4 lg:pb-5 ${STICKY_TOP}`}
         >
           <h2
             id="compare-features-title"
@@ -66,8 +67,8 @@ export default function CompareFeatures() {
               ))}
             </tr>
           </thead>
-          {featureCategories.map((category) => (
-            <Category key={category.title} category={category} />
+          {featureCategories.map((category, i) => (
+            <Category key={category.title} category={category} first={i === 0} />
           ))}
         </table>
       </div>
@@ -124,11 +125,7 @@ function PlanHeader({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
       </p>
       <a
         href={plan.ctaHref}
-        className={`mt-2 flex w-full max-w-[180px] items-center justify-center rounded-full border px-1 py-1.5 text-center text-[11px] leading-4 font-semibold transition md:whitespace-nowrap hover:brightness-95 sm:text-xs md:mt-4 md:px-4 md:py-2.5 md:text-sm md:leading-[21px] ${
-          plan.featured
-            ? "border-transparent bg-[#950054] bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%)] text-white hover:brightness-110"
-            : "border-[#ffb6df] bg-[#ffdbef] text-[#9c105f]"
-        }`}
+        className={`mt-2 flex w-full max-w-[180px] items-center justify-center rounded-full border px-1 py-1.5 text-center text-[11px] leading-4 font-semibold transition md:whitespace-nowrap hover:brightness-95 sm:text-xs md:mt-4 md:px-4 md:py-2.5 md:text-sm md:leading-[21px] border-transparent bg-[#950054] bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%)] text-white hover:brightness-110`}
       >
         {plan.ctaLabel}
         <span className="sr-only"> ({plan.name})</span>
@@ -139,7 +136,7 @@ function PlanHeader({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
 
 /* ---------------------------------- Table ---------------------------------- */
 
-function Category({ category }: { category: FeatureCategory }) {
+function Category({ category, first }: { category: FeatureCategory; first: boolean }) {
   const [open, setOpen] = useState(true);
   const rowsId = useId();
 
@@ -147,7 +144,7 @@ function Category({ category }: { category: FeatureCategory }) {
     <>
       <tbody>
         <tr>
-          <th colSpan={4} scope="colgroup" className="p-0 pt-3 font-normal">
+          <th colSpan={4} scope="colgroup" className={`p-0 font-normal ${first ? "" : "pt-3"}`}>
             <button
               type="button"
               aria-expanded={open}
@@ -212,17 +209,20 @@ function Row({ row }: { row: FeatureRow }) {
           </ul>
         </td>
       ) : (
-        row.values.map((v, i) => (
-          <td key={i} className={`${cellBase} px-1 text-center text-[#374151] md:px-3`}>
-            <Value value={v} />
-          </td>
-        ))
+        row.values.map((v, i) => {
+          const featured = plans[i].featured;
+          return (
+            <td key={i} className={`${cellBase} px-1 text-center text-[#374151] md:px-3 ${featured ? "bg-[#f2ebef]" : ""}`}>
+              <Value value={v} featured={featured} />
+            </td>
+          );
+        })
       )}
     </tr>
   );
 }
 
-function Value({ value }: { value: CellValue }) {
+function Value({ value, featured }: { value: CellValue; featured?: boolean }) {
   if (value === true) {
     return (
       <>
@@ -234,21 +234,36 @@ function Value({ value }: { value: CellValue }) {
   if (value === false) {
     return (
       <>
-        <span aria-hidden>-</span>
+        <img src="/assets/compare/close.svg" alt="" aria-hidden width={24} height={24} className="mx-auto size-5 md:size-6" />
         <span className="sr-only">Not included</span>
       </>
     );
   }
+  if (value === UNLIMITED) {
+    return (
+      <>
+        <img src="/assets/compare/infinity.svg" alt="" aria-hidden width={24} height={24} className="mx-auto size-5 md:size-6" />
+        <span className="sr-only">Unlimited</span>
+      </>
+    );
+  }
   if (typeof value === "string") return <>{value}</>;
-  return (
+  if (!("text" in value)) return null;
+  const text = value.emphasis ? <span className="font-bold text-[#347452]">{value.text}</span> : value.text;
+  if (!value.info) return <>{text}</>;
+  // Highlighted column: number stays centred, icon hangs to its right (md+). Other columns: text + icon centred as a group.
+  return featured ? (
     <span className="relative inline-block">
-      {value.text}
-      {value.info && (
-        <InfoIcon
-          label={value.tooltip}
-          className="ml-1 align-[-3px] md:absolute md:top-0.5 md:left-full md:ml-[7px] md:align-baseline"
-        />
-      )}
+      {text}
+      <InfoIcon
+        label={value.tooltip}
+        className="ml-1 align-[-3px] md:absolute md:top-0.5 md:left-full md:ml-[7px] md:align-baseline"
+      />
+    </span>
+  ) : (
+    <span className="inline-flex items-center justify-center gap-1">
+      {text}
+      <InfoIcon label={value.tooltip} />
     </span>
   );
 }
