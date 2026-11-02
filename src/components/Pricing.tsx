@@ -406,7 +406,7 @@ function PlanCard({ plan, period }: { plan: Plan; period: Period }) {
           <GiftIcon white={hl} />
           Get at best price
         </a>
-        {price.saved && <p className="text-[16px] font-semibold whitespace-pre text-[#347452]">{price.saved}</p>}
+        {price.saved && <p className="text-shimmer text-[16px] font-semibold whitespace-pre">{price.saved}</p>}
       </div>
 
       {/* Quotas */}

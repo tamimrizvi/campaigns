@@ -30,3 +30,37 @@ h2,
 h3 {
   font-family: var(--font-display);
 }
+
+/* Light sweep across text, e.g. the "$834 saved" line on pricing cards. */
+.text-shimmer {
+  --shimmer-base: #347452;
+  --shimmer-highlight: #8ef0b8;
+  background: linear-gradient(
+      110deg,
+      var(--shimmer-base) 35%,
+      var(--shimmer-highlight) 50%,
+      var(--shimmer-base) 65%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shimmer 2.5s linear infinite;
+}
+
+@keyframes text-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .text-shimmer {
+    animation: none;
+    background: none;
+    color: var(--shimmer-base);
+  }
+}
