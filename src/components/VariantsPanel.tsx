@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Settings2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { VARIANTS, useVariants } from "@/lib/variants";
+import { MODALS, VARIANTS, useVariants, type ArrivalModal } from "@/lib/variants";
 
 // Subtle floating settings button for trying page variations while testing.
 export default function VariantsPanel() {
-  const { values, setVariant, reset } = useVariants();
+  const { values, setVariant, reset, openModal, arrivalModal, setArrivalModal } = useVariants();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -79,6 +79,46 @@ export default function VariantsPanel() {
               );
             })}
           </ul>
+
+          <div className="mt-4 border-t border-white/10 pt-4">
+            <p className="text-sm font-semibold">First-session modals</p>
+            <ul className="mt-2 flex flex-col gap-2">
+              {MODALS.map((m) => (
+                <li key={m.id} className="flex items-center justify-between gap-3">
+                  <span className="text-sm">{m.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      openModal(m.id);
+                    }}
+                    className="shrink-0 cursor-pointer rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/80 transition hover:border-white/30 hover:bg-white/10 hover:text-white"
+                  >
+                    Preview
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <label className="mt-3 flex items-center justify-between gap-3">
+              <span>
+                <span className="block text-sm font-medium">Show on arrival</span>
+                <span className="block text-xs leading-4 text-white/50">Once per browser session, after 1.5s.</span>
+              </span>
+              <select
+                value={arrivalModal}
+                onChange={(e) => setArrivalModal(e.target.value as ArrivalModal)}
+                className="max-w-[120px] shrink-0 cursor-pointer rounded-lg border border-white/15 bg-[#2a2a2a] px-2 py-1 text-xs text-white outline-none focus:border-white/40"
+              >
+                <option value="off">Off</option>
+                {MODALS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
 
           <button
             type="button"

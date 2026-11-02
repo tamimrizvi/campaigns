@@ -14,6 +14,21 @@ export const VARIANTS = [
 ] as const;
 
 export type VariantId = (typeof VARIANTS)[number]["id"];
+
+// First-session deal modals (content lives in components/modals/DealModal.tsx).
+export const MODALS = [
+  { id: "lowestPrice", label: "Lowest price we’ve had" },
+  { id: "lastChance", label: "Last chance for you" },
+] as const;
+
+export type ModalId = (typeof MODALS)[number]["id"];
+/** Which modal greets a visitor on arrival, or "off". */
+export type ArrivalModal = ModalId | "off";
+
+// Delay before the arrival modal appears, and it shows once per browser session.
+const ARRIVAL_DELAY_MS = 1500;
+const ARRIVAL_SHOWN_KEY = "cs-landing-arrival-shown";
+const ARRIVAL_KEY = "cs-landing-arrival-modal";
 type VariantState = Record<VariantId, boolean>;
 
 const STORAGE_KEY = "cs-landing-variants";
@@ -24,6 +39,12 @@ type VariantsContextValue = {
   values: VariantState;
   setVariant: (id: VariantId, value: boolean) => void;
   reset: () => void;
+  /** Modal currently on screen. */
+  activeModal: ModalId | null;
+  openModal: (id: ModalId) => void;
+  closeModal: () => void;
+  arrivalModal: ArrivalModal;
+  setArrivalModal: (value: ArrivalModal) => void;
 };
 
 const VariantsContext = createContext<VariantsContextValue | null>(null);
@@ -31,6 +52,8 @@ const VariantsContext = createContext<VariantsContextValue | null>(null);
 export function VariantsProvider({ children }: { children: React.ReactNode }) {
   // Server render and first client render use the defaults; saved choices load after mount.
   const [values, setValues] = useState<VariantState>(DEFAULTS);
+  const [activeModal, setActiveModal] = useState<ModalId | null>(null);
+  const [arrivalModal, setArrivalState] = useState<ArrivalModal>("off");
 
   useEffect(() => {
     try {
@@ -39,6 +62,21 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Storage unavailable or corrupted: keep defaults.
     }
+
+    // Arrival modal: show the chosen one once per browser session.
+    let arrival: ArrivalModal = "off";
+    try {
+      const saved = localStorage.getItem(ARRIVAL_KEY);
+      if (MODALS.some((m) => m.id === saved)) arrival = saved as ModalId;
+    } catch {}
+    setArrivalState(arrival);
+    if (arrival === "off") return;
+    try {
+      if (sessionStorage.getItem(ARRIVAL_SHOWN_KEY)) return;
+      sessionStorage.setItem(ARRIVAL_SHOWN_KEY, "1");
+    } catch {}
+    const t = setTimeout(() => setActiveModal(arrival as ModalId), ARRIVAL_DELAY_MS);
+    return () => clearTimeout(t);
   }, []);
 
   const persist = (next: VariantState) => {
@@ -57,14 +95,31 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const reset = useCallback(() => {
-    setValues(DEFAULTS);
+  const setArrivalModal = useCallback((value: ArrivalModal) => {
+    setArrivalState(value);
     try {
-      localStorage.removeItem(STORAGE_KEY);
+      if (value === "off") localStorage.removeItem(ARRIVAL_KEY);
+      else localStorage.setItem(ARRIVAL_KEY, value);
+      // Let the newly chosen modal greet the next fresh session.
+      sessionStorage.removeItem(ARRIVAL_SHOWN_KEY);
     } catch {}
   }, []);
 
-  const ctx = useMemo(() => ({ values, setVariant, reset }), [values, setVariant, reset]);
+  const openModal = useCallback((id: ModalId) => setActiveModal(id), []);
+  const closeModal = useCallback(() => setActiveModal(null), []);
+
+  const reset = useCallback(() => {
+    setValues(DEFAULTS);
+    setArrivalModal("off");
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {}
+  }, [setArrivalModal]);
+
+  const ctx = useMemo(
+    () => ({ values, setVariant, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal }),
+    [values, setVariant, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
+  );
   return <VariantsContext.Provider value={ctx}>{children}</VariantsContext.Provider>;
 }
 

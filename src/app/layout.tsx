@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import VariantsPanel from "@/components/VariantsPanel";
+import ModalHost from "@/components/modals/ModalHost";
 import { VariantsProvider } from "@/lib/variants";
 import "./globals.css";
 
@@ -30,6 +31,7 @@ export default function RootLayout({
         <VariantsProvider>
           {children}
           <VariantsPanel />
+          <ModalHost />
         </VariantsProvider>
       </body>
     </html>
