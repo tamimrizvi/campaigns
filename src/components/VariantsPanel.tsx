@@ -6,7 +6,18 @@ import { usePathname } from "next/navigation";
 import { Settings2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { CHOICES, MODALS, SECTIONS, VARIANTS, useVariants, type ArrivalModal, type SectionId } from "@/lib/variants";
+import {
+  BILLING,
+  CHOICES,
+  MODALS,
+  SECTIONS,
+  USER_PLANS,
+  VARIANTS,
+  useVariants,
+  type ArrivalModal,
+  type SectionId,
+  type UserPlan,
+} from "@/lib/variants";
 
 // Pages you can jump between while testing.
 const PAGES = [
@@ -17,7 +28,7 @@ const PAGES = [
 
 // Subtle floating settings button for trying page variations while testing.
 export default function VariantsPanel() {
-  const { values, setVariant, choices, setChoice, reset } = useVariants();
+  const { values, setVariant, reset } = useVariants();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   // The dashboard has its own help buttons bottom-right, so settings moves to the top-right there.
@@ -99,34 +110,7 @@ export default function VariantsPanel() {
                 {section.label}
               </h3>
 
-              {CHOICES.filter((c) => c.section === section.id).map((c) => (
-                <div key={c.id} className="mb-3 flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium">{c.label}</p>
-                    <p className="text-xs leading-4 text-white/50">{c.description}</p>
-                  </div>
-                  <div role="radiogroup" aria-label={c.label} className="flex shrink-0 rounded-full bg-white/10 p-0.5">
-                    {c.options.map((o) => {
-                      const selected = choices[c.id] === o.value;
-                      return (
-                        <button
-                          key={o.value}
-                          type="button"
-                          role="radio"
-                          aria-checked={selected}
-                          onClick={() => setChoice(c.id, o.value)}
-                          className={cn(
-                            "cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition",
-                            selected ? "bg-brand-pink text-white" : "text-white/60 hover:text-white",
-                          )}
-                        >
-                          {o.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+              {section.id === "dashboard" && <DashboardUserSettings />}
 
               <ul className="flex flex-col gap-3">
                 {VARIANTS.filter((v) => v.section === section.id).map((v) => {
@@ -232,6 +216,97 @@ function ModalSettings({ onPreview }: { onPreview: () => void }) {
           ))}
         </select>
       </label>
+    </div>
+  );
+}
+
+// Pick which user you're viewing the dashboard as; the options below apply to that user only.
+function DashboardUserSettings() {
+  const { user, setUser, choices, setChoice } = useVariants();
+  const billed = USER_PLANS.find((p) => p.id === user.plan)?.billed;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <label className="flex items-center justify-between gap-3">
+        <span className="text-sm font-medium">Viewing as</span>
+        <select
+          value={user.plan}
+          onChange={(e) => setUser({ ...user, plan: e.target.value as UserPlan })}
+          className="max-w-[150px] shrink-0 cursor-pointer rounded-lg border border-white/15 bg-[#2a2a2a] px-2 py-1 text-xs text-white outline-none focus:border-white/40"
+        >
+          {USER_PLANS.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {billed && (
+        <Segmented
+          label="Billing period"
+          options={BILLING.map((b) => ({ value: b.id, label: b.label }))}
+          value={user.billing}
+          onChange={(billing) => setUser({ ...user, billing })}
+          stretch
+        />
+      )}
+
+      <div className="flex flex-col gap-3 rounded-xl bg-white/5 p-3">
+        {CHOICES.map((c) => (
+          <div key={c.id} className="flex flex-col gap-2">
+            <div>
+              <p className="text-sm font-medium">{c.label}</p>
+              <p className="text-xs leading-4 text-white/50">{c.description}</p>
+            </div>
+            <Segmented
+              label={c.label}
+              options={c.options}
+              value={choices[c.id]}
+              onChange={(value) => setChoice(c.id, value)}
+              stretch
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  stretch,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+  stretch?: boolean;
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className={cn("flex rounded-full bg-white/10 p-0.5", stretch && "w-full")}>
+      {options.map((o) => {
+        const selected = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(o.value)}
+            className={cn(
+              "cursor-pointer rounded-full px-2.5 py-1 text-xs font-medium transition",
+              stretch && "flex-1",
+              selected ? "bg-brand-pink text-white" : "text-white/60 hover:text-white",
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

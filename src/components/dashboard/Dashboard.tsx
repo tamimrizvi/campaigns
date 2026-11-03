@@ -159,9 +159,11 @@ function IconButton({ icon: Icon, label }: { icon: LucideIcon; label: string }) 
   );
 }
 
-// Upgrade touchpoint next to Compose Post. Settings → Dashboard switches between the two designs.
+// Upgrade touchpoint next to Compose Post. Settings → Dashboard picks the design (or hides it) per user.
 function UpgradeButton() {
-  return useChoice("upgradeButton") === "old" ? <UpgradeButtonOld /> : <UpgradeButtonNew />;
+  const style = useChoice("upgradeButton");
+  if (style === "hidden") return null;
+  return style === "old" ? <UpgradeButtonOld /> : <UpgradeButtonNew />;
 }
 
 // Old: tinted magenta button with a crown and the badge inline.

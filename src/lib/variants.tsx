@@ -31,26 +31,63 @@ export const SECTIONS = [
 
 export type SectionId = (typeof SECTIONS)[number]["id"];
 
-// Variations with more than two options (e.g. old vs new design).
-// Read with `useChoice("<id>")`; the first option is not necessarily the default.
+// Dashboard users: who you're viewing the product as. Each user has their own dashboard
+// settings, so the upgrade flow can differ by plan and billing period.
+export const USER_PLANS = [
+  { id: "trial-active", label: "Trial (active)", billed: false },
+  { id: "trial-expired", label: "Trial (expired)", billed: false },
+  { id: "standard", label: "Standard", billed: true },
+  { id: "advanced", label: "Advanced", billed: true },
+  { id: "agency", label: "Agency Unlimited", billed: true },
+] as const;
+
+export const BILLING = [
+  { id: "monthly", label: "Monthly" },
+  { id: "quarterly", label: "Quarterly" },
+  { id: "yearly", label: "Yearly" },
+] as const;
+
+export type UserPlan = (typeof USER_PLANS)[number]["id"];
+export type Billing = (typeof BILLING)[number]["id"];
+export type DashboardUser = { plan: UserPlan; billing: Billing };
+
+const DEFAULT_USER: DashboardUser = { plan: "trial-active", billing: "monthly" };
+
+/** Storage/lookup key for a user, e.g. "trial-active" or "advanced-yearly". */
+export function userKey(user: DashboardUser): string {
+  return USER_PLANS.find((p) => p.id === user.plan)?.billed ? `${user.plan}-${user.billing}` : user.plan;
+}
+
+// Per-user dashboard variations with several options (e.g. old vs new design).
+// Read with `useChoice("<id>")`; it returns the value for the user you're viewing as.
 export const CHOICES = [
   {
     id: "upgradeButton",
-    section: "dashboard",
     label: "Upgrade button",
     description: "Next to Compose Post.",
     options: [
+      { value: "hidden", label: "Hidden" },
       { value: "old", label: "Old" },
       { value: "new", label: "New" },
     ],
     defaultValue: "new",
+    // Agency Unlimited yearly is already the top plan at the best price.
+    defaultByUser: { "agency-yearly": "hidden" } as Record<string, string>,
   },
 ] as const;
 
 export type ChoiceId = (typeof CHOICES)[number]["id"];
 type ChoiceState = { [C in (typeof CHOICES)[number] as C["id"]]: C["options"][number]["value"] };
-const CHOICES_KEY = "cs-landing-choices";
-const CHOICE_DEFAULTS = Object.fromEntries(CHOICES.map((c) => [c.id, c.defaultValue])) as ChoiceState;
+type UserChoices = Record<string, Partial<ChoiceState>>;
+const USER_KEY = "cs-dashboard-user";
+const USER_CHOICES_KEY = "cs-dashboard-user-choices";
+
+function choicesFor(key: string, saved: UserChoices): ChoiceState {
+  const out = Object.fromEntries(
+    CHOICES.map((c) => [c.id, saved[key]?.[c.id] ?? c.defaultByUser[key] ?? c.defaultValue]),
+  );
+  return out as ChoiceState;
+}
 
 // First-session deal modals (content lives in components/modals/DealModal.tsx).
 export const MODALS = [
@@ -75,6 +112,9 @@ const DEFAULTS = Object.fromEntries(VARIANTS.map((v) => [v.id, v.defaultValue]))
 type VariantsContextValue = {
   values: VariantState;
   setVariant: (id: VariantId, value: boolean) => void;
+  /** Dashboard user you're viewing as, and that user's settings. */
+  user: DashboardUser;
+  setUser: (user: DashboardUser) => void;
   choices: ChoiceState;
   setChoice: <C extends ChoiceId>(id: C, value: ChoiceState[C]) => void;
   reset: () => void;
@@ -91,7 +131,8 @@ const VariantsContext = createContext<VariantsContextValue | null>(null);
 export function VariantsProvider({ children }: { children: React.ReactNode }) {
   // Server render and first client render use the defaults; saved choices load after mount.
   const [values, setValues] = useState<VariantState>(DEFAULTS);
-  const [choices, setChoices] = useState<ChoiceState>(CHOICE_DEFAULTS);
+  const [user, setUserState] = useState<DashboardUser>(DEFAULT_USER);
+  const [userChoices, setUserChoices] = useState<UserChoices>({});
   const [activeModal, setActiveModal] = useState<ModalId | null>(null);
   const [arrivalModal, setArrivalState] = useState<ArrivalModal>("off");
 
@@ -103,8 +144,13 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       // Storage unavailable or corrupted: keep defaults.
     }
     try {
-      const saved = JSON.parse(localStorage.getItem(CHOICES_KEY) ?? "{}") as Record<string, unknown>;
-      setChoices((c) => ({ ...c, ...pickChoices(saved) }));
+      const saved = JSON.parse(localStorage.getItem(USER_KEY) ?? "{}") as Partial<DashboardUser>;
+      setUserState((u) => ({
+        plan: USER_PLANS.some((p) => p.id === saved.plan) ? (saved.plan as UserPlan) : u.plan,
+        billing: BILLING.some((b) => b.id === saved.billing) ? (saved.billing as Billing) : u.billing,
+      }));
+      const savedChoices = JSON.parse(localStorage.getItem(USER_CHOICES_KEY) ?? "{}") as Record<string, Record<string, unknown>>;
+      setUserChoices(pickUserChoices(savedChoices));
     } catch {}
 
     // Arrival modal: show the chosen one once per browser session.
@@ -140,15 +186,28 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const setChoice = useCallback(<C extends ChoiceId>(id: C, value: ChoiceState[C]) => {
-    setChoices((c) => {
-      const next = { ...c, [id]: value };
-      try {
-        localStorage.setItem(CHOICES_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+  const setUser = useCallback((next: DashboardUser) => {
+    setUserState(next);
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(next));
+    } catch {}
   }, []);
+
+  const key = userKey(user);
+  const choices = useMemo(() => choicesFor(key, userChoices), [key, userChoices]);
+
+  const setChoice = useCallback(
+    <C extends ChoiceId>(id: C, value: ChoiceState[C]) => {
+      setUserChoices((all) => {
+        const next = { ...all, [key]: { ...all[key], [id]: value } };
+        try {
+          localStorage.setItem(USER_CHOICES_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+    },
+    [key],
+  );
 
   const setArrivalModal = useCallback((value: ArrivalModal) => {
     setArrivalState(value);
@@ -165,11 +224,11 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
 
   const reset = useCallback(() => {
     setValues(DEFAULTS);
-    setChoices(CHOICE_DEFAULTS);
+    setUserChoices({});
     setArrivalModal("off");
     try {
       localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(CHOICES_KEY);
+      localStorage.removeItem(USER_CHOICES_KEY);
     } catch {}
   }, [setArrivalModal]);
 
@@ -177,6 +236,8 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
     () => ({
       values,
       setVariant,
+      user,
+      setUser,
       choices,
       setChoice,
       reset,
@@ -186,7 +247,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       arrivalModal,
       setArrivalModal,
     }),
-    [values, setVariant, choices, setChoice, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
+    [values, setVariant, user, setUser, choices, setChoice, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
   );
   return <VariantsContext.Provider value={ctx}>{children}</VariantsContext.Provider>;
 }
@@ -200,14 +261,16 @@ function pick(saved: Partial<VariantState>): Partial<VariantState> {
   return out;
 }
 
-// Keep only known choice ids whose saved value is one of their options.
-function pickChoices(saved: Record<string, unknown>): Partial<ChoiceState> {
-  const out: Record<string, string> = {};
-  for (const c of CHOICES) {
-    const v = saved[c.id];
-    if (c.options.some((o) => o.value === v)) out[c.id] = v as string;
+// Keep only known choice ids whose saved value is one of their options, per user.
+function pickUserChoices(saved: Record<string, Record<string, unknown>>): UserChoices {
+  const out: Record<string, Record<string, string>> = {};
+  for (const [key, values] of Object.entries(saved)) {
+    for (const c of CHOICES) {
+      const v = values?.[c.id];
+      if (c.options.some((o) => o.value === v)) (out[key] ??= {})[c.id] = v as string;
+    }
   }
-  return out as Partial<ChoiceState>;
+  return out as UserChoices;
 }
 
 export function useVariants() {
