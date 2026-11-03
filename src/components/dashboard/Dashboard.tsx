@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Code,
   Compass,
+  Crown,
   Ellipsis,
   EllipsisVertical,
   ExternalLink,
@@ -157,12 +158,28 @@ function IconButton({ icon: Icon, label }: { icon: LucideIcon; label: string }) 
   );
 }
 
+// Upgrade touchpoint: magenta "surface" button (tinted fill, magenta text) with the deal badge.
+function UpgradeButton() {
+  return (
+    <button
+      type="button"
+      className="flex h-12 items-center gap-2 rounded-xl border border-[#f3c4de] bg-[#fdeef6] pr-2 pl-4 text-sm font-semibold text-[#b80068] transition hover:border-[#eba6cc] hover:bg-[#fbe2ef]"
+    >
+      <Crown className="size-[18px]" />
+      Upgrade
+      <span className="rounded-lg bg-[#b80068] px-2 py-1 text-[11px] leading-none font-semibold whitespace-nowrap text-white italic">
+        50% OFF
+      </span>
+    </button>
+  );
+}
+
 function ComposeButton() {
   return (
     <div className="flex h-12 items-stretch rounded-xl bg-[#2b2f36] text-white shadow-[0_6px_16px_rgba(17,24,39,0.18)]">
       <button type="button" className="flex items-center gap-2.5 rounded-l-xl px-4 text-sm font-semibold transition hover:bg-white/5">
         <SquarePen className="size-[18px]" />
-        Compose Post
+        <span className="sr-only sm:not-sr-only">Compose Post</span>
       </button>
       <span className="my-2.5 w-px bg-white/20" />
       <button type="button" aria-label="More compose options" className="rounded-r-xl px-3 transition hover:bg-white/5">
@@ -362,14 +379,17 @@ export default function Dashboard() {
       >
         <div className="mx-auto flex max-w-[1680px] flex-col px-4 pt-5 pb-48 md:px-8 lg:px-[130px] lg:pt-6">
           {/* Top bar */}
-          <header className="flex items-center justify-between gap-4">
+          <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
             <p className="flex items-center gap-2.5 font-sans text-lg font-semibold text-[#1f2937] md:text-xl">
               <span aria-hidden className="text-2xl">
                 👋
               </span>
               Welcome back, Tamim!
             </p>
-            <ComposeButton />
+            <div className="ml-auto flex items-center gap-3">
+              <UpgradeButton />
+              <ComposeButton />
+            </div>
           </header>
 
           {/* AI Studio hero */}
