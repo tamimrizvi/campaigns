@@ -76,7 +76,8 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       if (MODALS.some((m) => m.id === saved)) arrival = saved as ModalId;
     } catch {}
     setArrivalState(arrival);
-    if (arrival === "off") return;
+    // The deal modals belong to the marketing pages, not the product dashboard.
+    if (arrival === "off" || window.location.pathname.startsWith("/dashboard")) return;
     try {
       if (sessionStorage.getItem(ARRIVAL_SHOWN_KEY)) return;
       sessionStorage.setItem(ARRIVAL_SHOWN_KEY, "1");

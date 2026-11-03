@@ -1,15 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Settings2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { MODALS, VARIANTS, useVariants, type ArrivalModal } from "@/lib/variants";
 
+// Pages you can jump between while testing.
+const PAGES = [
+  { href: "/", label: "Landing" },
+  { href: "/waitlist", label: "Waitlist" },
+  { href: "/dashboard", label: "Dashboard" },
+];
+
 // Subtle floating settings button for trying page variations while testing.
 export default function VariantsPanel() {
   const { values, setVariant, reset, openModal, arrivalModal, setArrivalModal } = useVariants();
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  // The dashboard has its own help buttons bottom-right, so settings moves to the top-right there.
+  const onDashboard = pathname === "/dashboard";
   const rootRef = useRef<HTMLDivElement>(null);
 
   // Close on Escape or a click outside the panel.
@@ -28,7 +40,13 @@ export default function VariantsPanel() {
   }, [open]);
 
   return (
-    <div ref={rootRef} className="fixed right-4 bottom-4 z-[60] flex flex-col items-end gap-2 font-sans">
+    <div
+      ref={rootRef}
+      className={cn(
+        "fixed right-4 z-[60] flex items-end gap-2 font-sans",
+        onDashboard ? "top-4 flex-col-reverse" : "bottom-4 flex-col",
+      )}
+    >
       {open && (
         <div
           id="variants-panel"
@@ -47,6 +65,26 @@ export default function VariantsPanel() {
               <X className="size-4" />
             </button>
           </div>
+
+          <nav aria-label="Pages" className="mb-4 grid grid-cols-3 gap-1 rounded-full bg-white/10 p-1">
+            {PAGES.map((p) => {
+              const current = pathname === p.href;
+              return (
+                <Link
+                  key={p.href}
+                  href={p.href}
+                  aria-current={current ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "rounded-full py-1 text-center text-xs font-medium transition",
+                    current ? "bg-white text-[#1b1b1b]" : "text-white/70 hover:text-white",
+                  )}
+                >
+                  {p.label}
+                </Link>
+              );
+            })}
+          </nav>
 
           <ul className="flex flex-col gap-3">
             {VARIANTS.map((v) => {
