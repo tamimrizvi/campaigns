@@ -10,13 +10,17 @@ export default function WaitlistCta({
   label,
   highlighted,
   gift,
+  open,
+  onOpenChange,
 }: {
   label: string;
   highlighted?: boolean;
   /** Show the gift icon (deal periods only, as on the regular cards). */
   gift?: boolean;
+  /** Controlled by the pricing section so only one card's tray is open at a time. */
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
-  const [open, setOpen] = useState(false);
   const [joined, setJoined] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const trayId = useId();
@@ -38,7 +42,7 @@ export default function WaitlistCta({
         type="button"
         aria-expanded={open}
         aria-controls={trayId}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => onOpenChange(!open)}
         className={`relative flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full text-[20px] font-medium tracking-[0.15px] transition-all duration-300 ${open ? "pr-10" : "pr-0"} ${
           highlighted
             ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"

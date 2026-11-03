@@ -375,11 +375,15 @@ function PlanCard({
   period,
   index,
   waitlist,
+  trayOpen,
+  onTrayChange,
 }: {
   plan: Plan;
   period: Period;
   index: number;
   waitlist: boolean;
+  trayOpen: boolean;
+  onTrayChange: (open: boolean) => void;
 }) {
   const price = plan.prices[period];
   const hl = plan.highlighted;
@@ -424,6 +428,8 @@ function PlanCard({
             highlighted={hl}
             label={period === "monthly" ? `Get ${plan.name}` : (price.cta ?? plan.cta)}
             gift={period !== "monthly"}
+            open={trayOpen}
+            onOpenChange={onTrayChange}
           />
         ) : (
           <a
@@ -574,6 +580,8 @@ export default function Pricing({ variant = "deal" }: { variant?: "deal" | "wait
   // Old prices get crossed out the first time the cards scroll into view.
   const cardsRef = useRef<HTMLDivElement>(null);
   const [struck, setStruck] = useState(false);
+  // Waitlist page: id of the card whose email tray is open (opening one closes the others).
+  const [openTray, setOpenTray] = useState<string | null>(null);
 
   useEffect(() => {
     const el = cardsRef.current;
@@ -620,7 +628,14 @@ export default function Pricing({ variant = "deal" }: { variant?: "deal" | "wait
                   : undefined
               }
             >
-              <PlanCard plan={plan} period={period} index={i} waitlist={variant === "waitlist"} />
+              <PlanCard
+                plan={plan}
+                period={period}
+                index={i}
+                waitlist={variant === "waitlist"}
+                trayOpen={openTray === plan.id}
+                onTrayChange={(open) => setOpenTray(open ? plan.id : null)}
+              />
             </div>
           ))}
         </div>
