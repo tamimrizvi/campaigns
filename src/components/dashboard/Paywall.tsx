@@ -24,13 +24,7 @@ export default function Paywall() {
       </div>
       <div className="pt-4 md:pt-8">
         <Pricing
-          heading={
-            <>
-              Pick a plan.
-              <br />
-              Carry on where you left off.
-            </>
-          }
+          heading={null}
           guarantee={false}
         />
       </div>

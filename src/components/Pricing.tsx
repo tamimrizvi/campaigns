@@ -582,7 +582,7 @@ export default function Pricing({
   guarantee = true,
 }: {
   variant?: "deal" | "waitlist";
-  /** Section heading; the trial-expired paywall swaps in its own. */
+  /** Section heading; `null` hides it visually (it stays for screen readers). */
   heading?: React.ReactNode;
   /** Show the money-back guarantee under the cards. */
   guarantee?: boolean;
@@ -616,9 +616,13 @@ export default function Pricing({
         <h2
           id="pricing-heading"
           // DM Sans (the paywall) runs wider than Manrope, so it gets tighter tracking there.
-          className="mx-auto max-w-[736px] py-8 text-center text-[30px] leading-[1.15] font-semibold tracking-[-0.22px] text-[#1c1e20] md:text-[44px] md:leading-[46.2px] [.font-scope-dm_&]:tracking-[-0.035em]"
+          className={
+            heading === null
+              ? "sr-only"
+              : "mx-auto max-w-[736px] py-8 text-center text-[30px] leading-[1.15] font-semibold tracking-[-0.22px] text-[#1c1e20] md:text-[44px] md:leading-[46.2px] [.font-scope-dm_&]:tracking-[-0.035em]"
+          }
         >
-          {heading}
+          {heading ?? "Plans"}
         </h2>
 
         <BillingToggle value={period} onChange={setPeriod} />
