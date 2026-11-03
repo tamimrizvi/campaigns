@@ -83,7 +83,7 @@ export default function DealCta() {
                   ))}
                 </ul>
                 <p className="py-1 text-[12px] leading-[18px] font-medium tracking-[0.28px] text-white sm:text-[14px] sm:leading-5">
-                  Plan, create and publish to 11 social media platforms
+                  Plan, create and publish to 12 social media platforms
                 </p>
               </div>
             </div>

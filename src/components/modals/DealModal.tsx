@@ -49,7 +49,7 @@ export const MODAL_CONTENT: Record<ModalId, ModalContent> = {
   lowestPrice: {
     title: "Lowest price we’ve had.",
     subtitle: "Up to 50% off",
-    firstBullet: "Schedule to 11 platforms from one calendar",
+    firstBullet: "Schedule to 12 platforms from one calendar",
     bulletIcons: true,
     countdownLabel: "Offer ends in:",
     countdownPosition: "before-cta",
@@ -65,7 +65,7 @@ export const MODAL_CONTENT: Record<ModalId, ModalContent> = {
       </>
     ),
     compactTitle: true,
-    firstBullet: "Schedule to 11 platforms from one calendar",
+    firstBullet: "Schedule to 12 platforms from one calendar",
     bulletIcons: true,
     countdownLabel: "Offer ends in:",
     countdownPosition: "before-cta",
