@@ -180,7 +180,7 @@ export default function FirstPost() {
           id={`${baseId}-heading`}
           className="text-center text-[30px] font-semibold leading-[1.1] tracking-[-0.22px] text-[#1c1e20] sm:text-[36px] md:text-[44px] md:leading-[46.2px]"
         >
-          Your first post scheduled in under 10 minutes
+          Schedule 30 days of content in under 10 minutes
         </h2>
       </div>
 

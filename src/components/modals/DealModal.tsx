@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 import { useCountdown } from "@/lib/deal";
@@ -9,7 +9,7 @@ import type { ModalId } from "@/lib/variants";
 
 const A = "/assets/modals";
 
-// Where "Grab my Discount" takes people (the plan cards).
+// Where "Claim my deal" takes people (the plan cards).
 const CTA_HREF = "#pricing";
 
 const BULLETS = ["Use AI that knows your brand", "Your best posts repost themselves"];
@@ -22,7 +22,10 @@ const NETWORK_ICONS = [
 
 type ModalContent = {
   title: string;
-  subtitle: string;
+  /** Pink line under the title; may contain white spans for mixed-colour copy. */
+  subtitle: ReactNode;
+  /** Smaller heading for longer copy (Figma uses 32px on the Last Chance modal). */
+  compactTitle?: boolean;
   firstBullet: string;
   /** Show the Facebook / Instagram / YouTube icons after the first bullet. */
   bulletIcons?: boolean;
@@ -54,8 +57,14 @@ export const MODAL_CONTENT: Record<ModalId, ModalContent> = {
     image: WOMAN_COFFEE,
   },
   lastChance: {
-    title: "Last Chance for you.",
-    subtitle: "Up to 50% off",
+    title: "Last Chance:",
+    subtitle: (
+      <>
+        <span className="text-white">Save up to</span> <span className="sm:text-[40px]">50%</span>{" "}
+        <span className="text-white">on</span> all plans
+      </>
+    ),
+    compactTitle: true,
     firstBullet: "Schedule to 11 platforms from one calendar",
     bulletIcons: true,
     countdownLabel: "Offer ends in:",
@@ -114,7 +123,7 @@ export default function DealModal({ id, onClose }: { id: ModalId; onClose: () =>
         className="flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
       >
         <img src={`${A}/gift.svg`} alt="" aria-hidden className="size-6" />
-        Grab my Discount
+        Claim my deal
       </a>
       {c.dismissLabel && (
         <button
@@ -158,7 +167,10 @@ export default function DealModal({ id, onClose }: { id: ModalId; onClose: () =>
             </div>
             <h2
               id={`modal-${id}-title`}
-              className="text-[30px] leading-[1.2] font-semibold tracking-[-0.48px] sm:text-[40px] sm:leading-[48px]"
+              className={cn(
+                "leading-[1.2] font-semibold tracking-[-0.48px] sm:leading-[48px]",
+                c.compactTitle ? "text-[26px] sm:text-[32px]" : "text-[30px] sm:text-[40px]",
+              )}
             >
               {c.title}
               <span className="block text-[#fcb5dd]">{c.subtitle}</span>

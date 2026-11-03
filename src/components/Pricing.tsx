@@ -59,6 +59,8 @@ type Plan = {
   highlighted?: boolean;
   /** Ribbon on top of the highlighted card. */
   ribbon?: string;
+  /** CTA button label. */
+  cta: string;
   prices: Record<Period, PeriodPrice>;
   credits: string;
   quotas: Quota[];
@@ -89,6 +91,7 @@ const PLANS: Plan[] = [
     id: "standard",
     name: "Standard",
     tagline: "For solo creators  managing one brand",
+    cta: "Claim your deal",
     prices: {
       // TODO: monthly & quarterly prices are placeholders (design only shows yearly).
       monthly: { price: 29, billed: "$29 billed monthly" },
@@ -96,14 +99,14 @@ const PLANS: Plan[] = [
         oldPrice: 29,
         price: 22,
         billed: "$66 billed quarterly",
-        saved: "$21 saved",
+        saved: "save $21",
         discount: "-25%",
       },
       yearly: {
         oldPrice: 29,
         price: 19,
         billed: "$228 billed annually",
-        saved: "$834 saved",
+        saved: "save $120",
         discount: "-34%",
       },
     },
@@ -131,6 +134,7 @@ const PLANS: Plan[] = [
     id: "advanced",
     name: "Advanced",
     tagline: "For growing teams and small agencies",
+    cta: "Get 45% off",
     prices: {
       // TODO: monthly & quarterly prices are placeholders (design only shows yearly).
       monthly: { price: 69, billed: "$69 billed monthly" },
@@ -138,16 +142,14 @@ const PLANS: Plan[] = [
         oldPrice: 69,
         price: 52,
         billed: "$156 billed quarterly",
-        saved: "$51 saved",
+        saved: "save $51",
         discount: "-25%",
       },
       yearly: {
-        // NOTE: the design shows "$29" as the struck-through price here, which looks
-        // like a copy-paste slip (it is lower than $41). Kept as designed — confirm.
-        oldPrice: 29,
+        oldPrice: 69,
         price: 41,
         billed: "$487 billed annually",
-        saved: "$834 saved",
+        saved: "save $331",
         discount: "-45%",
       },
     },
@@ -175,6 +177,7 @@ const PLANS: Plan[] = [
     tagline: "For agencies running social for multiple clients",
     highlighted: true,
     ribbon: "Our lowest price ever",
+    cta: "Claim your deal",
     prices: {
       // TODO: monthly & quarterly prices are placeholders (design only shows yearly).
       monthly: { price: 139, billed: "$139 billed monthly" },
@@ -410,7 +413,7 @@ function PlanCard({ plan, period, index }: { plan: Plan; period: Period; index: 
           }`}
         >
           <GiftIcon white={hl} />
-          Get at best price
+          {plan.cta}
         </a>
         {price.saved && <p className="text-shimmer text-[16px] font-semibold whitespace-pre">{price.saved}</p>}
       </div>

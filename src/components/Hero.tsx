@@ -9,7 +9,7 @@ const socialIcons = [
 ];
 
 const cta = {
-  label: "Get the Deal Now",
+  label: "Claim your deal",
   href: "#pricing",
   note: "30-day money-back guarantee",
 };
@@ -100,14 +100,14 @@ export default function Hero() {
                   ))}
                 </ul>
                 <p className="text-xs font-medium leading-5 tracking-[0.28px] sm:text-sm">
-                  Plan, create and publish across 11 social media platforms
+                  Plan, create and publish across 12 social media platforms
                 </p>
               </div>
 
               {/* Heading + discount */}
               <div className="flex flex-col items-center gap-4 px-4 pt-2">
                 <h1 className="text-center text-[44px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-6xl md:text-7xl lg:text-[96px] lg:leading-[119px] lg:whitespace-nowrap">
-                  Our Lowest Price Ever
+                  Our lowest price ever
                 </h1>
 
                 <p className="flex items-end gap-3 sm:gap-4" aria-label="Up to 50% OFF on all plans">
