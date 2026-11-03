@@ -13,8 +13,8 @@ export const VARIANTS = [
   },
   {
     id: "waitlistBeam",
-    label: "Waitlist CTA beam",
-    description: "Animated pink beam around the hero button on /waitlist.",
+    label: "Waitlist email beam",
+    description: "Animated pink beam around the email field on /waitlist.",
     defaultValue: true,
   },
 ] as const;
