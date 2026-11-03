@@ -18,7 +18,8 @@ const A = "/assets/paywall";
 export default function Paywall() {
   return (
     <div className="font-scope-dm min-h-svh bg-white">
-      <div className="px-3 pt-3 md:px-8 md:pt-8">
+      {/* Same container as the pricing cards below, so the coupon lines up with them. */}
+      <div className="mx-auto max-w-[1312px] px-4 pt-4 md:px-8 md:pt-8">
         <UnlockedBanner />
       </div>
       <div className="pt-4 md:pt-8">
@@ -65,7 +66,7 @@ function UnlockedBanner() {
   return (
     <section
       aria-labelledby="unlocked-title"
-      className="relative mx-auto flex max-w-[1448px] flex-col items-center gap-6 overflow-hidden rounded-[24px] px-5 py-8 text-white md:rounded-[32px] lg:flex-row lg:gap-4 lg:py-7"
+      className="relative flex flex-col items-center gap-6 overflow-hidden rounded-[24px] px-5 py-8 text-white md:rounded-[32px] md:px-10 xl:flex-row xl:gap-4 xl:px-5 xl:py-7"
       style={{
         backgroundImage:
           "linear-gradient(180deg, rgb(15,15,15) 0.97%, rgb(17,17,17) 18.91%, rgb(0,5,9) 47%, rgb(60,0,34) 96%)",
@@ -76,12 +77,14 @@ function UnlockedBanner() {
       <img aria-hidden src={`${A}/glow.svg`} alt="" className="pointer-events-none absolute -top-[262px] left-1/2 w-[1900px] max-w-none -translate-x-1/2" />
       <Decorations />
 
-      <div className="relative flex w-full flex-col gap-4 lg:flex-1 lg:pl-12 xl:pl-16">
+      <div className="relative flex w-full flex-col gap-4 xl:flex-1 xl:pl-14">
         <span className="w-fit rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5 text-sm font-semibold italic">
           Limited time offer
         </span>
-        <h2 id="unlocked-title" className="font-display text-[34px] leading-[1.15] font-semibold tracking-[-0.01em] md:text-[48px] md:leading-[56px]">
-          Your <span className="text-[#fcb5dd]">Black Friday</span> discount
+        <h2 id="unlocked-title" className="font-display text-[34px] leading-[1.15] font-semibold tracking-[-0.01em] md:text-[48px] md:leading-[56px] xl:text-[44px] xl:leading-[52px]">
+          <span className="xl:whitespace-nowrap">
+            Your <span className="text-[#fcb5dd]">Black Friday</span> discount
+          </span>
           <br />
           is unlocked.
         </h2>
@@ -92,7 +95,7 @@ function UnlockedBanner() {
         </p>
       </div>
 
-      <div className="relative flex w-full flex-col items-center gap-4 lg:w-[620px] lg:shrink-0 lg:pr-8 xl:w-[696px] xl:pr-12">
+      <div className="relative flex w-full flex-col items-center gap-4 xl:w-[540px] xl:shrink-0 xl:pr-12">
         <p className="font-display text-base font-medium">Offer expires in:</p>
         <div className="grid w-full grid-cols-4 gap-2 md:gap-4" aria-label="Time left in the offer">
           {units.map((u) => (
@@ -123,7 +126,7 @@ function UnlockedBanner() {
           </ul>
           <p className="font-display text-xs font-medium tracking-[0.02em] sm:text-sm">Plan, create and publish to 12 social media platforms</p>
         </div>
-        <img aria-hidden src={`${A}/ribbon.png`} alt="" className="pointer-events-none absolute -top-6 right-2 hidden w-[86px] rotate-[53deg] lg:block xl:right-6" />
+        <img aria-hidden src={`${A}/ribbon.png`} alt="" className="pointer-events-none absolute -top-6 right-2 hidden w-[86px] rotate-[53deg] xl:right-6 xl:block" />
       </div>
     </section>
   );
