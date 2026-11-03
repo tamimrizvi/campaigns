@@ -43,7 +43,8 @@ export default function Paywall() {
           <ChevronDown className="size-4" />
         </a>
       </div>
-      <CompareFeatures />
+      {/* No navbar here, so the comparison header sticks flush to the top. */}
+      <CompareFeatures stickyTop="top-0" />
       <DealCta />
     </div>
   );

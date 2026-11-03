@@ -19,10 +19,11 @@ import {
 // Mobile: feature column + 3 compact value columns. md+: 40% / 20% / 20% / 20% (as in the design).
 const COL_WIDTHS = ["w-[37%] md:w-[40%]", "w-[21%] md:w-[20%]", "w-[21%] md:w-[20%]", "w-[21%] md:w-[20%]"];
 
-// Sticky offset: sits just under the floating navbar.
+// Sticky offset: sits just under the floating navbar. Pages without the navbar
+// (the trial-expired paywall) pass `stickyTop="top-0"`.
 const STICKY_TOP = "top-[76px] md:top-24";
 
-export default function CompareFeatures() {
+export default function CompareFeatures({ stickyTop = STICKY_TOP }: { stickyTop?: string }) {
   const [cycle, setCycle] = useState<BillingCycle>("yearly");
 
   return (
@@ -30,7 +31,7 @@ export default function CompareFeatures() {
       <div className="mx-auto grid max-w-[1152px] grid-cols-[37%_21%_21%_21%] px-4 md:grid-cols-[40%_20%_20%_20%] md:px-8">
         {/* Title + billing toggle: own row below lg, first header column (sticky) at lg+ */}
         <div
-          className={`col-span-4 flex flex-col items-start gap-4 bg-white pb-6 lg:gap-8 lg:sticky lg:z-20 lg:col-span-1 lg:border-b lg:border-[#e5e7eb] lg:px-6 lg:pt-4 lg:pb-5 ${STICKY_TOP}`}
+          className={`col-span-4 flex flex-col items-start gap-4 bg-white pb-6 lg:gap-8 lg:sticky lg:z-20 lg:col-span-1 lg:border-b lg:border-[#e5e7eb] lg:px-6 lg:pt-4 lg:pb-5 ${stickyTop}`}
         >
           <h2
             id="compare-features-title"
@@ -42,11 +43,11 @@ export default function CompareFeatures() {
         </div>
 
         {/* Empty feature-column cell keeps the plan headers aligned with the table below lg */}
-        <div aria-hidden className={`sticky z-20 border-b border-[#e5e7eb] bg-white lg:hidden ${STICKY_TOP}`} />
+        <div aria-hidden className={`sticky z-20 border-b border-[#e5e7eb] bg-white lg:hidden ${stickyTop}`} />
 
         {/* Plan header cells (sticky) */}
         {plans.map((plan) => (
-          <PlanHeader key={plan.name} plan={plan} cycle={cycle} />
+          <PlanHeader key={plan.name} plan={plan} cycle={cycle} stickyTop={stickyTop} />
         ))}
 
         {/* Feature table */}
@@ -111,10 +112,10 @@ function BillingToggle({ value, onChange }: { value: BillingCycle; onChange: (c:
   );
 }
 
-function PlanHeader({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
+function PlanHeader({ plan, cycle, stickyTop }: { plan: Plan; cycle: BillingCycle; stickyTop: string }) {
   return (
     <div
-      className={`sticky z-20 flex flex-col items-center border-b border-[#e5e7eb] bg-white px-1 pt-3 pb-3 text-center md:px-3 lg:pt-4 lg:pb-5 ${STICKY_TOP}`}
+      className={`sticky z-20 flex flex-col items-center border-b border-[#e5e7eb] bg-white px-1 pt-3 pb-3 text-center md:px-3 lg:pt-4 lg:pb-5 ${stickyTop}`}
     >
       <p className={`font-display text-xs leading-4 font-bold text-[#101828] sm:text-sm md:text-base md:leading-6`}>
         {plan.name}
