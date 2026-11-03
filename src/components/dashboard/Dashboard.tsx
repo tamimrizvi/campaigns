@@ -44,6 +44,7 @@ import {
 
 import { cn } from "@/lib/utils";
 import Paywall from "@/components/dashboard/Paywall";
+import TrialNudge from "@/components/dashboard/TrialNudge";
 import { useChoice, useVariants } from "@/lib/variants";
 
 const A = "/assets/dashboard";
@@ -496,6 +497,7 @@ export default function Dashboard() {
       </div>
 
       {toast && <TokenExpiredToast onDismiss={() => setToast(false)} />}
+      <TrialNudge />
     </div>
   );
 }

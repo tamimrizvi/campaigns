@@ -34,7 +34,8 @@ export type SectionId = (typeof SECTIONS)[number]["id"];
 // Dashboard users: who you're viewing the product as. Each user has their own dashboard
 // settings, so the upgrade flow can differ by plan and billing period.
 export const USER_PLANS = [
-  { id: "trial-active", label: "Trial (active)", billed: false },
+  { id: "trial-standard", label: "Trial · Standard", billed: false },
+  { id: "trial-agency", label: "Trial · Agency Unlimited", billed: false },
   { id: "trial-expired", label: "Trial (expired)", billed: false },
   { id: "standard", label: "Standard", billed: true },
   { id: "advanced", label: "Advanced", billed: true },
@@ -51,7 +52,10 @@ export type UserPlan = (typeof USER_PLANS)[number]["id"];
 export type Billing = (typeof BILLING)[number]["id"];
 export type DashboardUser = { plan: UserPlan; billing: Billing };
 
-const DEFAULT_USER: DashboardUser = { plan: "trial-active", billing: "monthly" };
+const DEFAULT_USER: DashboardUser = { plan: "trial-standard", billing: "monthly" };
+
+/** Active trials get the Black Friday nudge modal; "trial-expired" gets the paywall instead. */
+export const ACTIVE_TRIALS: readonly UserPlan[] = ["trial-standard", "trial-agency"];
 
 /** Storage/lookup key for a user, e.g. "trial-active" or "advanced-yearly". */
 export function userKey(user: DashboardUser): string {
@@ -73,6 +77,18 @@ export const CHOICES = [
     defaultValue: "new",
     // Agency Unlimited yearly is already the top plan at the best price.
     defaultByUser: { "agency-yearly": "hidden" } as Record<string, string>,
+  },
+  {
+    id: "trialModal",
+    label: "Black Friday nudge modal",
+    description: "Pops up 1.5s after the dashboard loads, once per browser session.",
+    options: [
+      { value: "off", label: "Off" },
+      { value: "arrival", label: "On arrival" },
+    ],
+    defaultValue: "arrival",
+    defaultByUser: {} as Record<string, string>,
+    onlyFor: ACTIVE_TRIALS,
   },
 ] as const;
 
@@ -117,6 +133,9 @@ type VariantsContextValue = {
   setUser: (user: DashboardUser) => void;
   choices: ChoiceState;
   setChoice: <C extends ChoiceId>(id: C, value: ChoiceState[C]) => void;
+  /** Dashboard trial nudge modal on screen (from arrival or a settings preview). */
+  trialModalOpen: boolean;
+  setTrialModalOpen: (open: boolean) => void;
   reset: () => void;
   /** Modal currently on screen. */
   activeModal: ModalId | null;
@@ -133,6 +152,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
   const [values, setValues] = useState<VariantState>(DEFAULTS);
   const [user, setUserState] = useState<DashboardUser>(DEFAULT_USER);
   const [userChoices, setUserChoices] = useState<UserChoices>({});
+  const [trialModalOpen, setTrialModalOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ModalId | null>(null);
   const [arrivalModal, setArrivalState] = useState<ArrivalModal>("off");
 
@@ -240,6 +260,8 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       setUser,
       choices,
       setChoice,
+      trialModalOpen,
+      setTrialModalOpen,
       reset,
       activeModal,
       openModal,
@@ -247,7 +269,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       arrivalModal,
       setArrivalModal,
     }),
-    [values, setVariant, user, setUser, choices, setChoice, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
+    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
   );
   return <VariantsContext.Provider value={ctx}>{children}</VariantsContext.Provider>;
 }

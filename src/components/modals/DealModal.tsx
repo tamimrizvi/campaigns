@@ -12,28 +12,41 @@ const A = "/assets/modals";
 // Where "Claim my deal" takes people (the plan cards).
 const CTA_HREF = "#pricing";
 
-const BULLETS = ["Use AI that knows your brand", "Your best posts repost themselves"];
+export type BulletIcon = { src: string; name: string };
+export type Bullet = { text: string; icons?: BulletIcon[] };
 
-const NETWORK_ICONS = [
+export const NETWORK_ICONS: BulletIcon[] = [
   { src: "/assets/hero/facebook.svg", name: "Facebook" },
   { src: "/assets/hero/instagram.svg", name: "Instagram" },
   { src: "/assets/hero/youtube.svg", name: "YouTube" },
 ];
 
-type ModalContent = {
+const LANDING_BULLETS: Bullet[] = [
+  { text: "Schedule to 12 platforms from one calendar", icons: NETWORK_ICONS },
+  { text: "Use AI that knows your brand" },
+  { text: "Your best posts repost themselves" },
+];
+
+export type ModalContent = {
+  /** The two pills above the title. */
+  badges?: [string, string];
   title: string;
   /** Pink line under the title; may contain white spans for mixed-colour copy. */
   subtitle: ReactNode;
   /** Smaller heading for longer copy (Figma uses 32px on the Last Chance modal). */
   compactTitle?: boolean;
-  firstBullet: string;
-  /** Show the Facebook / Instagram / YouTube icons after the first bullet. */
-  bulletIcons?: boolean;
+  bullets: Bullet[];
+  /** Push bullet icons to the right edge instead of right after the text. */
+  iconsAtEnd?: boolean;
   countdownLabel: string;
   /** "after-cta": button then countdown. "before-cta": countdown then button. */
   countdownPosition: "after-cta" | "before-cta";
   /** Text link under the button that just closes the modal. */
   dismissLabel?: string;
+  /** Button label; defaults to "Claim my deal". */
+  ctaLabel?: string;
+  /** Where the button goes; defaults to the plan cards. */
+  ctaHref?: string;
   image: { src: string; alt: string; className: string };
 };
 
@@ -49,8 +62,7 @@ export const MODAL_CONTENT: Record<ModalId, ModalContent> = {
   lowestPrice: {
     title: "Lowest price we’ve had.",
     subtitle: "Up to 50% off",
-    firstBullet: "Schedule to 12 platforms from one calendar",
-    bulletIcons: true,
+    bullets: LANDING_BULLETS,
     countdownLabel: "Offer ends in:",
     countdownPosition: "before-cta",
     dismissLabel: "I’ll look around first",
@@ -65,8 +77,7 @@ export const MODAL_CONTENT: Record<ModalId, ModalContent> = {
       </>
     ),
     compactTitle: true,
-    firstBullet: "Schedule to 12 platforms from one calendar",
-    bulletIcons: true,
+    bullets: LANDING_BULLETS,
     countdownLabel: "Offer ends in:",
     countdownPosition: "before-cta",
     dismissLabel: "I’ll look around first",
@@ -75,7 +86,19 @@ export const MODAL_CONTENT: Record<ModalId, ModalContent> = {
 };
 
 export default function DealModal({ id, onClose }: { id: ModalId; onClose: () => void }) {
-  const c = MODAL_CONTENT[id];
+  return <DealModalView content={MODAL_CONTENT[id]} labelId={`modal-${id}-title`} onClose={onClose} />;
+}
+
+/** The modal shell; the dashboard's trial nudges reuse it with their own content. */
+export function DealModalView({
+  content: c,
+  labelId,
+  onClose,
+}: {
+  content: ModalContent;
+  labelId: string;
+  onClose: () => void;
+}) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -118,12 +141,12 @@ export default function DealModal({ id, onClose }: { id: ModalId; onClose: () =>
   const cta = (
     <div className="flex w-full flex-col items-center gap-1.5">
       <a
-        href={CTA_HREF}
+        href={c.ctaHref ?? CTA_HREF}
         onClick={onClose}
         className="flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
       >
         <img src={`${A}/gift.svg`} alt="" aria-hidden className="size-6" />
-        Claim my deal
+        {c.ctaLabel ?? "Claim my deal"}
       </a>
       {c.dismissLabel && (
         <button
@@ -146,8 +169,8 @@ export default function DealModal({ id, onClose }: { id: ModalId; onClose: () =>
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={`modal-${id}-title`}
-        className="modal-panel relative flex max-h-[calc(100svh-32px)] w-full max-w-[900px] flex-col-reverse overflow-x-hidden overflow-y-auto rounded-[24px] border border-[#303030] bg-[#0f0f0f] font-display text-white md:h-[540px] md:flex-row md:overflow-hidden md:rounded-[32px]"
+        aria-labelledby={labelId}
+        className="modal-panel relative flex max-h-[calc(100svh-32px)] w-full max-w-[900px] flex-col-reverse overflow-x-hidden overflow-y-auto rounded-[24px] border border-[#303030] bg-[#0f0f0f] font-display text-white md:min-h-[540px] md:flex-row md:overflow-hidden md:rounded-[32px]"
       >
         {/* Copy */}
         <div
@@ -159,14 +182,14 @@ export default function DealModal({ id, onClose }: { id: ModalId; onClose: () =>
           <div className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2.5 font-sans text-xs font-semibold italic">
               <span className="rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5">
-                Black Friday Offer
+                {c.badges?.[0] ?? "Black Friday Offer"}
               </span>
               <span className="rounded-[10px] bg-gradient-to-r from-[#0099ff] to-[#034f82] px-2 py-1.5">
-                On Every Plan
+                {c.badges?.[1] ?? "On Every Plan"}
               </span>
             </div>
             <h2
-              id={`modal-${id}-title`}
+              id={labelId}
               className={cn(
                 "leading-[1.2] font-semibold tracking-[-0.48px] sm:leading-[48px]",
                 c.compactTitle ? "text-[26px] sm:text-[32px]" : "text-[30px] sm:text-[40px]",
@@ -178,13 +201,13 @@ export default function DealModal({ id, onClose }: { id: ModalId; onClose: () =>
           </div>
 
           <ul className="flex flex-col gap-1.5 text-sm leading-[21.7px]">
-            {[c.firstBullet, ...BULLETS].map((text, i) => (
-              <li key={text} className="flex items-center gap-3">
+            {c.bullets.map((b) => (
+              <li key={b.text} className="flex items-center gap-3">
                 <img src={`${A}/tick.svg`} alt="" aria-hidden className="w-3.5 shrink-0" />
-                <span>{text}</span>
-                {i === 0 && c.bulletIcons && (
-                  <span className="hidden items-center sm:flex">
-                    {NETWORK_ICONS.map((n) => (
+                <span className={cn(c.iconsAtEnd && "flex-1")}>{b.text}</span>
+                {b.icons && (
+                  <span className="hidden shrink-0 items-center sm:flex">
+                    {b.icons.map((n) => (
                       <span
                         key={n.name}
                         className="-mr-1.5 flex size-6 items-center justify-center rounded-full bg-[#424242] p-1 last:mr-0"

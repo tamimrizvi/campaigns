@@ -110,7 +110,7 @@ export default function VariantsPanel() {
                 {section.label}
               </h3>
 
-              {section.id === "dashboard" && <DashboardUserSettings />}
+              {section.id === "dashboard" && <DashboardUserSettings onPreview={() => setOpen(false)} />}
 
               <ul className="flex flex-col gap-3">
                 {VARIANTS.filter((v) => v.section === section.id).map((v) => {
@@ -221,8 +221,8 @@ function ModalSettings({ onPreview }: { onPreview: () => void }) {
 }
 
 // Pick which user you're viewing the dashboard as; the options below apply to that user only.
-function DashboardUserSettings() {
-  const { user, setUser, choices, setChoice } = useVariants();
+function DashboardUserSettings({ onPreview }: { onPreview: () => void }) {
+  const { user, setUser, choices, setChoice, setTrialModalOpen } = useVariants();
   const billed = USER_PLANS.find((p) => p.id === user.plan)?.billed;
 
   return (
@@ -253,11 +253,25 @@ function DashboardUserSettings() {
       )}
 
       <div className="flex flex-col gap-3 rounded-xl bg-white/5 p-3">
-        {CHOICES.map((c) => (
+        {CHOICES.filter((c) => !("onlyFor" in c) || c.onlyFor.includes(user.plan)).map((c) => (
           <div key={c.id} className="flex flex-col gap-2">
-            <div>
-              <p className="text-sm font-medium">{c.label}</p>
-              <p className="text-xs leading-4 text-white/50">{c.description}</p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-medium">{c.label}</p>
+                <p className="text-xs leading-4 text-white/50">{c.description}</p>
+              </div>
+              {c.id === "trialModal" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onPreview();
+                    setTrialModalOpen(true);
+                  }}
+                  className="shrink-0 cursor-pointer rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/80 transition hover:border-white/30 hover:bg-white/10 hover:text-white"
+                >
+                  Preview
+                </button>
+              )}
             </div>
             <Segmented
               label={c.label}
