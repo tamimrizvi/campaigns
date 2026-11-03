@@ -43,7 +43,8 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useChoice } from "@/lib/variants";
+import Paywall from "@/components/dashboard/Paywall";
+import { useChoice, useVariants } from "@/lib/variants";
 
 const A = "/assets/dashboard";
 
@@ -387,6 +388,10 @@ function TokenExpiredToast({ onDismiss }: { onDismiss: () => void }) {
 export default function Dashboard() {
   const [tab, setTab] = useState(TABS[0].label);
   const [toast, setToast] = useState(true);
+  const { user } = useVariants();
+
+  // A trial-expired user only sees the paywall.
+  if (user.plan === "trial-expired") return <Paywall />;
 
   return (
     <div className="min-h-svh bg-[#f7f8fb] font-sans text-[#1f2937]">
