@@ -20,7 +20,7 @@ export default function Waitlist() {
       <Hero variant="waitlist" />
       <TrustedBy />
       <FirstPost />
-      <Pricing />
+      <Pricing variant="waitlist" />
       <CompareFeatures />
       <Testimonials />
       <DealCta />

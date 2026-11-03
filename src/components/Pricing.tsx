@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import WaitlistCta from "@/components/WaitlistCta";
 
 const A = "/assets/pricing";
 
@@ -369,7 +370,17 @@ function PriceBlock({ p, index }: { p: PeriodPrice; index: number }) {
   );
 }
 
-function PlanCard({ plan, period, index }: { plan: Plan; period: Period; index: number }) {
+function PlanCard({
+  plan,
+  period,
+  index,
+  waitlist,
+}: {
+  plan: Plan;
+  period: Period;
+  index: number;
+  waitlist: boolean;
+}) {
   const price = plan.prices[period];
   const hl = plan.highlighted;
 
@@ -406,26 +417,34 @@ function PlanCard({ plan, period, index }: { plan: Plan; period: Period; index: 
 
       <PriceBlock p={price} index={index} />
 
-      {/* CTA + savings */}
+      {/* CTA + savings. On the waitlist page the CTA opens an email field instead of linking. */}
       <div className="flex flex-col items-center gap-1.5 pt-4">
-        <a
-          href={CTA_BEST_PRICE_HREF}
-          className={`flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full text-[20px] font-medium tracking-[0.15px] transition ${
-            hl
-              ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
-              : "border border-[#c3c3c3] bg-[#e7e7e7] text-black hover:bg-[#dedede]"
-          }`}
-        >
-          {/* Monthly is full price: plain "Get <plan>" button, no deal gift icon. */}
-          {period === "monthly" ? (
-            `Get ${plan.name}`
-          ) : (
-            <>
-              <GiftIcon white={hl} />
-              {price.cta ?? plan.cta}
-            </>
-          )}
-        </a>
+        {waitlist ? (
+          <WaitlistCta
+            highlighted={hl}
+            label={period === "monthly" ? `Get ${plan.name}` : (price.cta ?? plan.cta)}
+            gift={period !== "monthly"}
+          />
+        ) : (
+          <a
+            href={CTA_BEST_PRICE_HREF}
+            className={`flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full text-[20px] font-medium tracking-[0.15px] transition ${
+              hl
+                ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
+                : "border border-[#c3c3c3] bg-[#e7e7e7] text-black hover:bg-[#dedede]"
+            }`}
+          >
+            {/* Monthly is full price: plain "Get <plan>" button, no deal gift icon. */}
+            {period === "monthly" ? (
+              `Get ${plan.name}`
+            ) : (
+              <>
+                <GiftIcon white={hl} />
+                {price.cta ?? plan.cta}
+              </>
+            )}
+          </a>
+        )}
         {price.saved && <p className="text-shimmer text-[16px] font-semibold whitespace-pre">{price.saved}</p>}
       </div>
 
@@ -550,7 +569,7 @@ function Guarantee() {
 /* Section                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function Pricing() {
+export default function Pricing({ variant = "deal" }: { variant?: "deal" | "waitlist" }) {
   const [period, setPeriod] = useState<Period>(DEFAULT_PERIOD);
   // Old prices get crossed out the first time the cards scroll into view.
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -601,7 +620,7 @@ export default function Pricing() {
                   : undefined
               }
             >
-              <PlanCard plan={plan} period={period} index={i} />
+              <PlanCard plan={plan} period={period} index={i} waitlist={variant === "waitlist"} />
             </div>
           ))}
         </div>
