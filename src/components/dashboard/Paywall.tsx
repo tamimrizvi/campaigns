@@ -89,14 +89,14 @@ function UnlockedBanner() {
         <span className="w-fit rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5 text-sm font-semibold italic">
           Your free trial has ended
         </span>
-        <h2 id="unlocked-title" className="font-display text-[34px] leading-[1.15] font-semibold tracking-[-0.01em] md:text-[48px] md:leading-[56px] xl:text-[44px] xl:leading-[52px]">
+        <h2 id="unlocked-title" className="font-display text-[34px] leading-[1.15] font-semibold tracking-[-0.035em] md:text-[48px] md:leading-[56px] xl:text-[44px] xl:leading-[52px]">
           Your trial is over.
           <br />
           <span className="xl:whitespace-nowrap">
             Your <span className="text-[#fcb5dd]">Black Friday</span> deal isn&apos;t.
           </span>
         </h2>
-        <p className="font-display font-semibold tracking-[-0.01em]">
+        <p className="font-display font-semibold tracking-[-0.03em]">
           <span className="text-[26px] md:text-[36px]">Keep going at up to </span>
           <span className="text-[52px] leading-[48px] text-[#fcb5dd] md:text-[72px]">50%</span>
           <span className="text-[26px] md:text-[36px]"> off.</span>
@@ -116,8 +116,8 @@ function UnlockedBanner() {
                   "linear-gradient(180deg, rgba(0,0,0,0.6) 0%, rgba(76,34,58,0.6) 100%), linear-gradient(90deg, #3e3e3e 0%, #3e3e3e 100%)",
               }}
             >
-              <span className="font-display text-[36px] leading-none font-medium tabular-nums md:text-[56px] md:leading-[64px]">{u.value}</span>
-              <span className="font-display text-xs tracking-[0.03em] text-[#b3b1b1] md:text-sm">{u.label}</span>
+              <span className="font-display text-[36px] leading-none font-medium tracking-[-0.03em] tabular-nums md:text-[56px] md:leading-[64px]">{u.value}</span>
+              <span className="font-display text-xs text-[#b3b1b1] md:text-sm">{u.label}</span>
             </div>
           ))}
         </div>
@@ -133,7 +133,7 @@ function UnlockedBanner() {
               </li>
             ))}
           </ul>
-          <p className="font-display text-xs font-medium tracking-[0.02em] sm:text-sm">Plan, create and publish to 12 social media platforms</p>
+          <p className="font-display text-xs font-medium sm:text-sm">Plan, create and publish to 12 social media platforms</p>
         </div>
         <img aria-hidden src={`${A}/ribbon.png`} alt="" className="pointer-events-none absolute -top-6 right-2 hidden w-[86px] rotate-[53deg] xl:right-6 xl:block" />
       </div>
