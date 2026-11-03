@@ -23,7 +23,15 @@ export default function Paywall() {
         <UnlockedBanner />
       </div>
       <div className="pt-4 md:pt-8">
-        <Pricing />
+        <Pricing
+          heading={
+            <>
+              Pick a plan.
+              <br />
+              Carry on where you left off.
+            </>
+          }
+        />
       </div>
       <ApiPlan />
       <div className="flex justify-center pt-2 pb-4">
@@ -31,7 +39,7 @@ export default function Paywall() {
           href="#compare-features"
           className="flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] px-4 text-sm font-semibold text-[#1f2937] transition hover:bg-[#f7f7f7]"
         >
-          Compare plans in detail
+          See everything each plan unlocks
           <ChevronDown className="size-4" />
         </a>
       </div>
@@ -42,7 +50,7 @@ export default function Paywall() {
 }
 
 /* ------------------------------------------------------------------ */
-/* "Your Black Friday discount is unlocked." banner                    */
+/* "Your trial is over. Your Black Friday deal isn't." banner                    */
 /* ------------------------------------------------------------------ */
 
 // Coupon shape: a 24px-radius semicircle bitten out of each side, 77px from the top (as in the design).
@@ -79,24 +87,25 @@ function UnlockedBanner() {
 
       <div className="relative flex w-full flex-col gap-4 xl:flex-1 xl:pl-14">
         <span className="w-fit rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5 text-sm font-semibold italic">
-          Limited time offer
+          Your free trial has ended
         </span>
         <h2 id="unlocked-title" className="font-display text-[34px] leading-[1.15] font-semibold tracking-[-0.01em] md:text-[48px] md:leading-[56px] xl:text-[44px] xl:leading-[52px]">
-          <span className="xl:whitespace-nowrap">
-            Your <span className="text-[#fcb5dd]">Black Friday</span> discount
-          </span>
+          Your trial is over.
           <br />
-          is unlocked.
+          <span className="xl:whitespace-nowrap">
+            Your <span className="text-[#fcb5dd]">Black Friday</span> deal isn&apos;t.
+          </span>
         </h2>
         <p className="font-display font-semibold tracking-[-0.01em]">
-          <span className="text-[26px] md:text-[36px]">Up to </span>
+          <span className="text-[26px] md:text-[36px]">Keep going at up to </span>
           <span className="text-[52px] leading-[48px] text-[#fcb5dd] md:text-[72px]">50%</span>
-          <span className="text-[26px] md:text-[36px]"> off on every plan.</span>
+          <span className="text-[26px] md:text-[36px]"> off.</span>
         </p>
+        <p className="text-base text-white/75">Your posts, drafts and connected accounts are right where you left them.</p>
       </div>
 
       <div className="relative flex w-full flex-col items-center gap-4 xl:w-[540px] xl:shrink-0 xl:pr-12">
-        <p className="font-display text-base font-medium">Offer expires in:</p>
+        <p className="font-display text-base font-medium">Your discount expires in:</p>
         <div className="grid w-full grid-cols-4 gap-2 md:gap-4" aria-label="Time left in the offer">
           {units.map((u) => (
             <div

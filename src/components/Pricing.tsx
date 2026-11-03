@@ -575,7 +575,14 @@ function Guarantee() {
 /* Section                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function Pricing({ variant = "deal" }: { variant?: "deal" | "waitlist" }) {
+export default function Pricing({
+  variant = "deal",
+  heading = "Managing social media doesn't get cheaper than this.",
+}: {
+  variant?: "deal" | "waitlist";
+  /** Section heading; the trial-expired paywall swaps in its own. */
+  heading?: React.ReactNode;
+}) {
   const [period, setPeriod] = useState<Period>(DEFAULT_PERIOD);
   // Old prices get crossed out the first time the cards scroll into view.
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -607,7 +614,7 @@ export default function Pricing({ variant = "deal" }: { variant?: "deal" | "wait
           // DM Sans (the paywall) runs wider than Manrope, so it gets tighter tracking there.
           className="mx-auto max-w-[736px] py-8 text-center text-[30px] leading-[1.15] font-semibold tracking-[-0.22px] text-[#1c1e20] md:text-[44px] md:leading-[46.2px] [.font-scope-dm_&]:tracking-[-0.035em]"
         >
-          Managing social media doesn&apos;t get cheaper than this.
+          {heading}
         </h2>
 
         <BillingToggle value={period} onChange={setPeriod} />
