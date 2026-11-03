@@ -11,6 +11,12 @@ export const VARIANTS = [
     description: "Drifting star field behind the hero, with mouse parallax.",
     defaultValue: true,
   },
+  {
+    id: "waitlistBeam",
+    label: "Waitlist email beam",
+    description: "Animated pink beam around the email field on /waitlist.",
+    defaultValue: true,
+  },
 ] as const;
 
 export type VariantId = (typeof VARIANTS)[number]["id"];

@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import HeroBackdrop from "@/components/HeroBackdrop";
+import WaitlistForm from "@/components/WaitlistForm";
 const ASSET = "/assets/hero";
 
 const socialIcons = [
@@ -53,7 +54,7 @@ const decorations = [
   { src: "sparkle-bottom-right.png", w: 67, h: 56, top: 776, left: "84.38%" },
 ];
 
-export default function Hero() {
+export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlist" }) {
   return (
     <section
       className="relative flex min-h-svh flex-col overflow-hidden font-display text-white"
@@ -142,21 +143,25 @@ export default function Hero() {
               </div>
             </div>
 
-            {/* CTA */}
-            <div className="flex w-full flex-col items-center gap-4">
-              <a
-                href={cta.href}
-                className="flex w-full max-w-[464px] items-center justify-center gap-3 rounded-full px-8 py-4 font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
-                style={{
-                  backgroundImage:
-                    "linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #950054 0%, #950054 100%)",
-                }}
-              >
-                <img src={`${ASSET}/gift.svg`} alt="" width={28} height={28} className="size-7" />
-                {cta.label}
-              </a>
-              <p className="font-sans text-base font-medium text-[#e3e3e3]">{cta.note}</p>
-            </div>
+            {/* CTA: deal button, or the email waitlist field */}
+            {variant === "waitlist" ? (
+              <WaitlistForm />
+            ) : (
+              <div className="flex w-full flex-col items-center gap-4">
+                <a
+                  href={cta.href}
+                  className="flex w-full max-w-[464px] items-center justify-center gap-3 rounded-full px-8 py-4 font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #950054 0%, #950054 100%)",
+                  }}
+                >
+                  <img src={`${ASSET}/gift.svg`} alt="" width={28} height={28} className="size-7" />
+                  {cta.label}
+                </a>
+                <p className="font-sans text-base font-medium text-[#e3e3e3]">{cta.note}</p>
+              </div>
+            )}
           </div>
 
           {/* Ratings row */}

@@ -3,7 +3,7 @@
 import Logo from "@/components/Logo";
 import { useCountdown } from "@/lib/deal";
 
-export default function Navbar() {
+export default function Navbar({ variant = "deal" }: { variant?: "deal" | "waitlist" }) {
   const { days, hours, minutes, seconds } = useCountdown();
   const units = [
     { value: days, label: "d" },
@@ -21,7 +21,15 @@ export default function Navbar() {
 
         <div className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-4 xl:flex">
           <p className="text-center text-base leading-5 font-medium whitespace-nowrap text-white">
-            Black Friday · Don&apos;t miss it · Up to <strong className="font-bold">50% off on all plans</strong>
+            {variant === "waitlist" ? (
+              <>
+                Black Friday · Up to <strong className="font-bold">50% off on all plans</strong> · Offer starts in
+              </>
+            ) : (
+              <>
+                Black Friday · Don&apos;t miss it · Up to <strong className="font-bold">50% off on all plans</strong>
+              </>
+            )}
           </p>
           <Timer units={units} />
         </div>
@@ -34,7 +42,7 @@ export default function Navbar() {
             href="#pricing"
             className="relative inline-flex h-10 shrink-0 items-center rounded-full bg-brand-pink bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%)] px-4 text-sm leading-[14px] font-medium tracking-[0.15px] text-white transition hover:brightness-110 md:h-[46px] md:px-5"
           >
-            Claim your deal
+            {variant === "waitlist" ? "Claim my deal" : "Claim your deal"}
             <span className="absolute top-[30px] left-1/2 hidden -translate-x-1/2 rounded-[10px] bg-gradient-to-r from-brand-blue to-brand-blue-dark px-2 py-1.5 text-xs leading-none font-semibold whitespace-nowrap text-white italic md:top-[34px] md:block">
               50% OFF
             </span>
