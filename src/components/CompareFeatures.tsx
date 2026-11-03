@@ -127,7 +127,7 @@ function PlanHeader({ plan, cycle }: { plan: Plan; cycle: BillingCycle }) {
         href={plan.ctaHref}
         className={`mt-2 flex w-full max-w-[180px] items-center justify-center rounded-full border px-1 py-1.5 text-center text-[11px] leading-4 font-semibold transition md:whitespace-nowrap hover:brightness-95 sm:text-xs md:mt-4 md:px-4 md:py-2.5 md:text-sm md:leading-[21px] border-transparent bg-[#950054] bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%)] text-white hover:brightness-110`}
       >
-        {plan.ctaLabel}
+        {cycle === "monthly" ? `Get ${plan.name}` : plan.ctaLabel}
         <span className="sr-only"> ({plan.name})</span>
       </a>
     </div>

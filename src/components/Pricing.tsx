@@ -412,8 +412,15 @@ function PlanCard({ plan, period, index }: { plan: Plan; period: Period; index: 
               : "border border-[#c3c3c3] bg-[#e7e7e7] text-black hover:bg-[#dedede]"
           }`}
         >
-          <GiftIcon white={hl} />
-          {plan.cta}
+          {/* Monthly is full price: plain "Get <plan>" button, no deal gift icon. */}
+          {period === "monthly" ? (
+            `Get ${plan.name}`
+          ) : (
+            <>
+              <GiftIcon white={hl} />
+              {plan.cta}
+            </>
+          )}
         </a>
         {price.saved && <p className="text-shimmer text-[16px] font-semibold whitespace-pre">{price.saved}</p>}
       </div>
