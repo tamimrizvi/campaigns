@@ -17,12 +17,12 @@ const A = "/assets/paywall";
  */
 export default function Paywall() {
   return (
-    <div className="min-h-svh bg-white font-sans">
+    <div className="font-scope-dm min-h-svh bg-white">
       <div className="px-3 pt-3 md:px-8 md:pt-8">
         <UnlockedBanner />
       </div>
-      <div className="pt-6 md:pt-10">
-        <Pricing variant="paywall" />
+      <div className="pt-4 md:pt-8">
+        <Pricing />
       </div>
       <ApiPlan />
       <div className="flex justify-center pt-2 pb-4">

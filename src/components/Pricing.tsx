@@ -575,9 +575,7 @@ function Guarantee() {
 /* Section                                                             */
 /* ------------------------------------------------------------------ */
 
-export default function Pricing({ variant = "deal" }: { variant?: "deal" | "waitlist" | "paywall" }) {
-  // The trial-expired paywall shows just the toggle and cards: its banner above does the selling.
-  const paywall = variant === "paywall";
+export default function Pricing({ variant = "deal" }: { variant?: "deal" | "waitlist" }) {
   const [period, setPeriod] = useState<Period>(DEFAULT_PERIOD);
   // Old prices get crossed out the first time the cards scroll into view.
   const cardsRef = useRef<HTMLDivElement>(null);
@@ -606,13 +604,9 @@ export default function Pricing({ variant = "deal" }: { variant?: "deal" | "wait
       <div className="mx-auto max-w-[1312px] px-4 md:px-8">
         <h2
           id="pricing-heading"
-          className={
-            paywall
-              ? "sr-only"
-              : "mx-auto max-w-[736px] py-8 text-center text-[30px] leading-[1.15] font-semibold tracking-[-0.22px] text-[#1c1e20] md:text-[44px] md:leading-[46.2px]"
-          }
+          className="mx-auto max-w-[736px] py-8 text-center text-[30px] leading-[1.15] font-semibold tracking-[-0.22px] text-[#1c1e20] md:text-[44px] md:leading-[46.2px]"
         >
-          {paywall ? "Choose your plan" : <>Managing social media doesn&apos;t get cheaper than this.</>}
+          Managing social media doesn&apos;t get cheaper than this.
         </h2>
 
         <BillingToggle value={period} onChange={setPeriod} />
@@ -646,7 +640,7 @@ export default function Pricing({ variant = "deal" }: { variant?: "deal" | "wait
           ))}
         </div>
 
-        {!paywall && <Guarantee />}
+        <Guarantee />
       </div>
     </section>
   );

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Manrope } from "next/font/google";
+import { DM_Sans, Inter, Manrope } from "next/font/google";
 import VariantsPanel from "@/components/VariantsPanel";
 import ModalHost from "@/components/modals/ModalHost";
 import { VariantsProvider } from "@/lib/variants";
@@ -15,6 +15,12 @@ const manrope = Manrope({
   subsets: ["latin"],
 });
 
+// Used by the trial-expired paywall (see .font-scope-dm in globals.css).
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "ContentStudio — Black Friday Deal",
   description: "Our lowest price ever: up to 50% off on all ContentStudio plans.",
@@ -27,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${manrope.variable} antialiased`}>
+      <body className={`${inter.variable} ${manrope.variable} ${dmSans.variable} antialiased`}>
         <VariantsProvider>
           {children}
           <VariantsPanel />
