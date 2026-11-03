@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import HeroBackdrop from "@/components/HeroBackdrop";
-import WaitlistForm from "@/components/WaitlistForm";
+import CampaignBeam from "@/components/CampaignBeam";
 const ASSET = "/assets/hero";
 
 const socialIcons = [
@@ -14,6 +14,27 @@ const cta = {
   href: "#pricing",
   note: "30-day money-back guarantee",
 };
+
+const waitlistCta = {
+  label: "Claim my deal",
+  note: "Get early access to the discount before it runs out",
+};
+
+function CtaButton({ label }: { label: string }) {
+  return (
+    <a
+      href={cta.href}
+      className="flex w-full max-w-[464px] items-center justify-center gap-3 rounded-full px-8 py-4 font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
+      style={{
+        backgroundImage:
+          "linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #950054 0%, #950054 100%)",
+      }}
+    >
+      <img src={`${ASSET}/gift.svg`} alt="" width={28} height={28} className="size-7" />
+      {label}
+    </a>
+  );
+}
 
 type Rating = {
   title: string;
@@ -143,25 +164,19 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
               </div>
             </div>
 
-            {/* CTA: deal button, or the email waitlist field */}
-            {variant === "waitlist" ? (
-              <WaitlistForm />
-            ) : (
-              <div className="flex w-full flex-col items-center gap-4">
-                <a
-                  href={cta.href}
-                  className="flex w-full max-w-[464px] items-center justify-center gap-3 rounded-full px-8 py-4 font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #950054 0%, #950054 100%)",
-                  }}
-                >
-                  <img src={`${ASSET}/gift.svg`} alt="" width={28} height={28} className="size-7" />
-                  {cta.label}
-                </a>
-                <p className="font-sans text-base font-medium text-[#e3e3e3]">{cta.note}</p>
-              </div>
-            )}
+            {/* CTA (the waitlist page wraps it in the campaign border beam) */}
+            <div className="flex w-full flex-col items-center gap-4">
+              {variant === "waitlist" ? (
+                <CampaignBeam radius={30} className="w-full max-w-[464px]">
+                  <CtaButton label={waitlistCta.label} />
+                </CampaignBeam>
+              ) : (
+                <CtaButton label={cta.label} />
+              )}
+              <p className="font-sans text-base font-medium text-[#e3e3e3]">
+                {variant === "waitlist" ? waitlistCta.note : cta.note}
+              </p>
+            </div>
           </div>
 
           {/* Ratings row */}
