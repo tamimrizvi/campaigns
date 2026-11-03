@@ -13,6 +13,7 @@ import {
   ChevronRight,
   Code,
   Compass,
+  Crown,
   Ellipsis,
   EllipsisVertical,
   ExternalLink,
@@ -42,6 +43,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { useChoice } from "@/lib/variants";
 
 const A = "/assets/dashboard";
 
@@ -157,9 +159,30 @@ function IconButton({ icon: Icon, label }: { icon: LucideIcon; label: string }) 
   );
 }
 
-// Upgrade touchpoint: magenta "surface" pill (tinted fill, magenta text) with the
-// blue "50% OFF" badge hanging off its bottom edge, as on the landing-page CTAs.
+// Upgrade touchpoint next to Compose Post. Settings → Dashboard switches between the two designs.
 function UpgradeButton() {
+  return useChoice("upgradeButton") === "old" ? <UpgradeButtonOld /> : <UpgradeButtonNew />;
+}
+
+// Old: tinted magenta button with a crown and the badge inline.
+function UpgradeButtonOld() {
+  return (
+    <button
+      type="button"
+      className="flex h-12 items-center gap-2 rounded-xl border border-[#f3c4de] bg-[#fdeef6] pr-2 pl-4 text-sm font-semibold text-[#b80068] transition hover:border-[#eba6cc] hover:bg-[#fbe2ef]"
+    >
+      <Crown className="size-[18px]" />
+      Upgrade
+      <span className="rounded-lg bg-[#b80068] px-2 py-1 text-[11px] leading-none font-semibold whitespace-nowrap text-white italic">
+        50% OFF
+      </span>
+    </button>
+  );
+}
+
+// New: magenta "surface" pill (tinted fill, magenta text) with the blue "50% OFF"
+// badge hanging off its bottom edge, as on the landing-page CTAs.
+function UpgradeButtonNew() {
   return (
     <button
       type="button"
