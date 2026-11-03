@@ -604,7 +604,8 @@ export default function Pricing({ variant = "deal" }: { variant?: "deal" | "wait
       <div className="mx-auto max-w-[1312px] px-4 md:px-8">
         <h2
           id="pricing-heading"
-          className="mx-auto max-w-[736px] py-8 text-center text-[30px] leading-[1.15] font-semibold tracking-[-0.22px] text-[#1c1e20] md:text-[44px] md:leading-[46.2px]"
+          // DM Sans (the paywall) runs wider than Manrope, so it gets tighter tracking there.
+          className="mx-auto max-w-[736px] py-8 text-center text-[30px] leading-[1.15] font-semibold tracking-[-0.22px] text-[#1c1e20] md:text-[44px] md:leading-[46.2px] [.font-scope-dm_&]:tracking-[-0.035em]"
         >
           Managing social media doesn&apos;t get cheaper than this.
         </h2>
