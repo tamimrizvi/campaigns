@@ -13,7 +13,6 @@ import {
   ChevronRight,
   Code,
   Compass,
-  Crown,
   Ellipsis,
   EllipsisVertical,
   ExternalLink,
@@ -158,16 +157,16 @@ function IconButton({ icon: Icon, label }: { icon: LucideIcon; label: string }) 
   );
 }
 
-// Upgrade touchpoint: magenta "surface" button (tinted fill, magenta text) with the deal badge.
+// Upgrade touchpoint: magenta "surface" pill (tinted fill, magenta text) with the
+// blue "50% OFF" badge hanging off its bottom edge, as on the landing-page CTAs.
 function UpgradeButton() {
   return (
     <button
       type="button"
-      className="flex h-12 items-center gap-2 rounded-xl border border-[#f3c4de] bg-[#fdeef6] pr-2 pl-4 text-sm font-semibold text-[#b80068] transition hover:border-[#eba6cc] hover:bg-[#fbe2ef]"
+      className="relative flex h-12 items-center rounded-full border border-[#f3c4de] bg-[linear-gradient(180deg,#fdf1f7_0%,#fbe1ee_100%)] px-7 text-[15px] font-semibold text-[#b80068] shadow-[0_6px_14px_rgba(184,0,104,0.12)] transition hover:border-[#eba6cc] hover:brightness-[0.98]"
     >
-      <Crown className="size-[18px]" />
       Upgrade
-      <span className="rounded-lg bg-[#b80068] px-2 py-1 text-[11px] leading-none font-semibold whitespace-nowrap text-white italic">
+      <span className="absolute top-[34px] left-1/2 -translate-x-1/2 rounded-[10px] bg-gradient-to-r from-brand-blue to-brand-blue-dark px-2 py-1.5 text-[11px] leading-none font-semibold whitespace-nowrap text-white italic shadow-[0_4px_10px_rgba(8,110,177,0.25)]">
         50% OFF
       </span>
     </button>
