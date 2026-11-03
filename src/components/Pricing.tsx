@@ -16,7 +16,7 @@ const PERIODS: { id: Period; label: string; badge?: string; badgeClass?: string 
   {
     id: "quarterly",
     label: "Quarterly",
-    badge: "-25%",
+    badge: "-35%",
     badgeClass: "bg-gradient-to-r from-[#0099ff] to-[#086eb1]",
   },
   {
@@ -33,8 +33,10 @@ const DEFAULT_PERIOD: Period = "yearly";
 type PeriodPrice = {
   /** Struck-through regular price per month (omit to hide). */
   oldPrice?: number;
-  /** Discounted price per month. */
+  /** Discounted price per month (shown rounded down). */
   price: number;
+  /** Button label for this period, overriding the plan's `cta`. */
+  cta?: string;
   /** Line under the price, e.g. "$228 billed annually". */
   billed: string;
   /** Green line under the CTA, e.g. "$834 saved" (omit to hide). */
@@ -134,23 +136,25 @@ const PLANS: Plan[] = [
     id: "advanced",
     name: "Advanced",
     tagline: "For growing teams and small agencies",
-    cta: "Get 45% off",
+    cta: "Claim your deal",
     prices: {
-      // TODO: monthly & quarterly prices are placeholders (design only shows yearly).
+      // From the discount pricing sheet: $69/mo regular, 30% off quarterly, 40% off yearly.
       monthly: { price: 69, billed: "$69 billed monthly" },
       quarterly: {
         oldPrice: 69,
-        price: 52,
-        billed: "$156 billed quarterly",
-        saved: "save $51",
-        discount: "-25%",
+        price: 48, // $48.30
+        billed: "$144.90 billed quarterly",
+        saved: "save $62",
+        discount: "-30%",
+        cta: "Get 30% off",
       },
       yearly: {
         oldPrice: 69,
-        price: 41,
-        billed: "$487 billed annually",
+        price: 41, // $41.40
+        billed: "$496.80 billed annually",
         saved: "save $331",
-        discount: "-45%",
+        discount: "-40%",
+        cta: "Get 40% off",
       },
     },
     credits: "53,550",
@@ -179,18 +183,18 @@ const PLANS: Plan[] = [
     ribbon: "Our lowest price ever",
     cta: "Claim your deal",
     prices: {
-      // TODO: monthly & quarterly prices are placeholders (design only shows yearly).
+      // From the discount pricing sheet: $139/mo regular, 35% off quarterly, 50% off yearly.
       monthly: { price: 139, billed: "$139 billed monthly" },
       quarterly: {
         oldPrice: 139,
-        price: 104,
-        billed: "$312 billed quarterly",
-        saved: "save $105",
-        discount: "-25%",
+        price: 90, // $90.35
+        billed: "$271.05 billed quarterly",
+        saved: "save $145",
+        discount: "-35%",
       },
       yearly: {
         oldPrice: 139,
-        price: 69,
+        price: 69, // $69.50
         billed: "$834 billed annually",
         saved: "save $834",
         discount: "-50%",
@@ -418,7 +422,7 @@ function PlanCard({ plan, period, index }: { plan: Plan; period: Period; index: 
           ) : (
             <>
               <GiftIcon white={hl} />
-              {plan.cta}
+              {price.cta ?? plan.cta}
             </>
           )}
         </a>

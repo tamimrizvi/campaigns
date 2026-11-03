@@ -5,7 +5,7 @@ export type BillingCycle = "monthly" | "quarterly" | "yearly";
 
 export const billingCycles: { id: BillingCycle; label: string; badge?: string }[] = [
   { id: "monthly", label: "Monthly" },
-  { id: "quarterly", label: "Quarterly", badge: "-40%" },
+  { id: "quarterly", label: "Quarterly", badge: "-35%" },
   { id: "yearly", label: "Yearly", badge: "-50%" },
 ];
 
@@ -19,25 +19,24 @@ export type Plan = {
   featured?: boolean;
 };
 
-// Yearly prices are from the design ($19 / $49 / $99). Monthly and quarterly
-// are derived from the toggle's discount badges (-50% / -40% vs. monthly);
-// replace them with the real figures if they differ.
+// Same monthly-equivalent prices as the pricing cards (rounded down), from the
+// discount pricing sheet. Standard's quarterly price is still a placeholder.
 export const plans: [Plan, Plan, Plan] = [
   {
     name: "Standard",
-    price: { monthly: 38, quarterly: 23, yearly: 19 },
+    price: { monthly: 29, quarterly: 22, yearly: 19 },
     ctaLabel: "Claim your deal",
     ctaHref: "#pricing",
   },
   {
     name: "Advanced",
-    price: { monthly: 98, quarterly: 59, yearly: 49 },
+    price: { monthly: 69, quarterly: 48, yearly: 41 },
     ctaLabel: "Claim your deal",
     ctaHref: "#pricing",
   },
   {
     name: "Agency Unlimited",
-    price: { monthly: 198, quarterly: 119, yearly: 99 },
+    price: { monthly: 139, quarterly: 90, yearly: 69 },
     ctaLabel: "Claim your deal",
     ctaHref: "#pricing",
     featured: true,
