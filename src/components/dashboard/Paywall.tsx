@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, ChevronDown, Info, LayoutDashboard, Image as ImageIcon, Minus, Plus, Unplug, Users } from "lucide-react";
 
-import Pricing from "@/components/Pricing";
+import Pricing, { Guarantee } from "@/components/Pricing";
 import CompareFeatures from "@/components/CompareFeatures";
 import DealCta from "@/components/DealCta";
 import { useCountdown } from "@/lib/deal";
@@ -31,9 +31,11 @@ export default function Paywall() {
               Carry on where you left off.
             </>
           }
+          guarantee={false}
         />
       </div>
       <ApiPlan />
+      <Guarantee />
       <div className="flex justify-center pt-2 pb-4">
         <a
           href="#compare-features"

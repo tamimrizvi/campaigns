@@ -540,7 +540,8 @@ function PlanCard({
   );
 }
 
-function Guarantee() {
+/** "Buy with confidence" money-back block. The paywall places it after its API plan instead. */
+export function Guarantee() {
   return (
     <div className="flex justify-center py-12 md:py-16">
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
@@ -578,10 +579,13 @@ function Guarantee() {
 export default function Pricing({
   variant = "deal",
   heading = "Managing social media doesn't get cheaper than this.",
+  guarantee = true,
 }: {
   variant?: "deal" | "waitlist";
   /** Section heading; the trial-expired paywall swaps in its own. */
   heading?: React.ReactNode;
+  /** Show the money-back guarantee under the cards. */
+  guarantee?: boolean;
 }) {
   const [period, setPeriod] = useState<Period>(DEFAULT_PERIOD);
   // Old prices get crossed out the first time the cards scroll into view.
@@ -648,7 +652,7 @@ export default function Pricing({
           ))}
         </div>
 
-        <Guarantee />
+        {guarantee && <Guarantee />}
       </div>
     </section>
   );
