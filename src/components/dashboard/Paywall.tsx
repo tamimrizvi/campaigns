@@ -44,6 +44,15 @@ export default function Paywall() {
 /* "Your Black Friday discount is unlocked." banner                    */
 /* ------------------------------------------------------------------ */
 
+// Coupon shape: a 24px-radius semicircle bitten out of each side, 77px from the top (as in the design).
+const NOTCH = "radial-gradient(circle 24px at {x} 77px, transparent 23.5px, #000 24px)";
+const COUPON_NOTCHES: React.CSSProperties = {
+  maskImage: `${NOTCH.replace("{x}", "0")}, ${NOTCH.replace("{x}", "100%")}`,
+  maskComposite: "intersect",
+  WebkitMaskImage: `${NOTCH.replace("{x}", "0")}, ${NOTCH.replace("{x}", "100%")}`,
+  WebkitMaskComposite: "source-in",
+};
+
 function UnlockedBanner() {
   const { days, hours, minutes, seconds } = useCountdown();
   const units = [
@@ -60,6 +69,7 @@ function UnlockedBanner() {
       style={{
         backgroundImage:
           "linear-gradient(180deg, rgb(15,15,15) 0.97%, rgb(17,17,17) 18.91%, rgb(0,5,9) 47%, rgb(60,0,34) 96%)",
+        ...COUPON_NOTCHES,
       }}
     >
       {/* Pink glow along the top edge */}
