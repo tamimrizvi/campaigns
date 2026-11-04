@@ -207,7 +207,7 @@ function PlanOptions({ offer, value, onChange }: { offer: TrialOffer; value: Per
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
-                {offer.plan} {p.label}
+                {p.label}
                 {p.badge && (
                   <span className="rounded-full bg-[#0099ff]/20 px-2 py-0.5 text-[11px] font-bold text-[#7cc4ff]">{p.badge}</span>
                 )}
@@ -586,14 +586,14 @@ export function PickerCompareModal({ offer, onClose }: ModalProps) {
     <ModalFrame
       labelId="upgrade-combo-title"
       onClose={onClose}
-      className="max-w-[1140px]"
+      className="max-w-[940px]"
       footer={<MobileFooter offer={offer} period={period} label={upgradeLabel(offer, period)} onClose={onClose} showSave={false} />}
     >
-      <div className="grid md:grid-cols-[1fr_420px]">
-        <div className="flex flex-col gap-4 p-6 md:px-8 md:py-7">
+      <div className="grid md:grid-cols-[1fr_380px]">
+        <div className="flex flex-col gap-4 p-6 md:px-7 md:py-7">
           <div className="flex flex-col gap-3">
             <Badges offer={offer} />
-            <h2 id="upgrade-combo-title" className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] md:text-[32px]">
+            <h2 id="upgrade-combo-title" className="font-display text-[26px] leading-[1.15] font-semibold tracking-[-0.02em] md:text-[28px]">
               Keep everything you built.
               <span className="block text-balance text-[#fcb5dd]">
                 {discount ? `Lock in ${offer.plan} at ${discount} off` : `Keep ${offer.plan} going`}
@@ -651,8 +651,8 @@ function ValuePropIcons({ icon }: { icon: ValuePropIcon }) {
     return (
       <span className="flex shrink-0 items-center">
         {icons.map((n) => (
-          <span key={n.name} className="-mr-1.5 flex size-7 items-center justify-center rounded-full border border-[#0f0f0f] bg-[#424242] p-1 last:mr-0">
-            <img src={n.src} alt={n.name} className="size-[18px]" />
+          <span key={n.name} className="-mr-1.5 flex size-6 items-center justify-center rounded-full border border-[#0f0f0f] bg-[#424242] p-1 last:mr-0">
+            <img src={n.src} alt={n.name} className="size-4" />
           </span>
         ))}
       </span>
@@ -660,8 +660,8 @@ function ValuePropIcons({ icon }: { icon: ValuePropIcon }) {
   }
   const { icon: Icon, className } = TILE[icon];
   return (
-    <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", className)}>
-      <Icon className="size-4" />
+    <span className={cn("flex size-6 shrink-0 items-center justify-center rounded-md", className)}>
+      <Icon className="size-3.5" />
     </span>
   );
 }
@@ -671,21 +671,21 @@ function ValueList({ offer }: { offer: TrialOffer }) {
   const short = offer.plan.split(" ")[0];
   return (
     <div>
-      <div className="grid grid-cols-[1fr_52px_52px] items-end gap-x-1 pb-3 text-xs sm:grid-cols-[1fr_84px_84px] sm:gap-x-2 md:text-sm">
+      <div className="grid grid-cols-[1fr_64px_64px] items-end gap-x-1 pb-2.5 text-xs">
         <span className="text-white/55">What’s included in your plan</span>
-        <span className="text-center text-white/55">Trial ends</span>
+        <span className="text-center whitespace-nowrap text-white/55">Trial ends</span>
         <span className="text-center font-semibold text-white">{short}</span>
       </div>
       <ul className="divide-y divide-white/10 border-t border-white/10">
         {offer.valueProps.map((v) => (
-          <li key={v.title} className="grid grid-cols-[1fr_52px_52px] items-center gap-x-1 py-2.5 sm:grid-cols-[1fr_84px_84px] sm:gap-x-2">
-            {/* Phones: icon above the text so the title gets the full width. */}
-            <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:gap-3">
-              <ValuePropIcons icon={v.icon} />
-              <div className="min-w-0">
-                <p className="text-[15px] leading-6 font-semibold">{v.title}</p>
-                <p className="text-[13px] leading-[18px] text-white/55">{v.description}</p>
-              </div>
+          <li key={v.title} className="grid grid-cols-[1fr_64px_64px] items-center gap-x-1 py-2">
+            {/* Icon inline with the title; the description runs full width underneath (like the reference). */}
+            <div className="min-w-0">
+              <p className="flex items-center gap-2.5 text-[14px] leading-6 font-semibold">
+                <ValuePropIcons icon={v.icon} />
+                {v.title}
+              </p>
+              <p className="mt-1 text-[12.5px] leading-[17px] text-white/55">{v.description}</p>
             </div>
             <span className="flex justify-center" aria-label={v.afterTrial === "locked" ? "Saved, but locked" : "Not included"}>
               {v.afterTrial === "locked" ? (
