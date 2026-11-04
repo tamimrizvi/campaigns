@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { DealModalView, NETWORK_ICONS, type BulletIcon, type ModalContent } from "@/components/modals/DealModal";
+import { DealModalView, type ModalContent } from "@/components/modals/DealModal";
 import { ACTIVE_TRIALS, useChoice, useVariants, type UserPlan } from "@/lib/variants";
 
 const A = "/assets/modals";
@@ -11,11 +11,6 @@ const A = "/assets/modals";
 const ARRIVAL_DELAY_MS = 1500;
 const SHOWN_KEY = (plan: UserPlan) => `cs-trial-nudge-shown-${plan}`;
 
-const AI_ICONS: BulletIcon[] = [
-  { src: `${A}/openai-icon.svg`, name: "OpenAI" },
-  { src: `${A}/claude-icon.svg`, name: "Claude" },
-];
-
 const WOMAN_ORANGE = {
   src: `${A}/woman-orange.jpg`,
   alt: "Smiling woman in an orange sweater with a coffee, surrounded by floating like and heart icons",
@@ -23,43 +18,39 @@ const WOMAN_ORANGE = {
 };
 
 const SHARED = {
-  title: "Our lowest price yet.",
+  title: "Black Friday ends soon.",
   compactTitle: true,
-  iconsAtEnd: true,
-  countdownLabel: "Offer ends in:",
+  countdownLabel: "This price disappears in:",
   countdownPosition: "before-cta",
-  ctaLabel: "Claim my deal",
   ctaHref: "/#pricing",
-  dismissLabel: "I don’t want the deal",
+  dismissLabel: "I’ll pay full price later",
   image: WOMAN_ORANGE,
 } satisfies Partial<ModalContent>;
 
-const PUBLISH_BULLET = {
-  text: "Plan everything in one calendar & publish customized posts across 12 social networks",
-  icons: NETWORK_ICONS,
-};
-
-// Black Friday nudge for users on an active trial: keep the plan they're trying, at the deal price.
+// Black Friday nudge for users on an active trial. Urgency (the deal ends), the concrete
+// saving on the plan they're already trying, and no restart: buying keeps their trial work.
 const TRIAL_CONTENT: Partial<Record<UserPlan, ModalContent>> = {
   "trial-standard": {
     ...SHARED,
-    badges: ["Black Friday offer", "On your Standard trial"],
-    subtitle: "Keep Standard at 34% off",
+    badges: ["Ends soon", "Your Standard trial"],
+    subtitle: "Lock in Standard at 34% off",
     bullets: [
-      PUBLISH_BULLET,
-      { text: "Turn one idea into a month of posts with AI in minutes", icons: AI_ICONS },
-      { text: "Get analytics you don’t need to decode and reports that practically write themselves" },
+      { text: "$19/mo instead of $29, billed yearly: you save $120" },
+      { text: "Everything from your trial carries over, so you pick up right where you are" },
+      { text: "When the timer hits zero, Standard goes back to $29/mo" },
     ],
+    ctaLabel: "Lock in 34% off",
   },
   "trial-agency": {
     ...SHARED,
-    badges: ["Black Friday offer", "On your Agency trial"],
-    subtitle: "Agency Unlimited at 50% off",
+    badges: ["Ends soon", "Your Agency trial"],
+    subtitle: "Lock in Agency at 50% off",
     bullets: [
-      PUBLISH_BULLET,
-      { text: "Unlimited workspaces and users for every client you manage" },
-      { text: "Approval workflows and one shared inbox across all your clients" },
+      { text: "$69/mo instead of $139, billed yearly: you save $834" },
+      { text: "Unlimited workspaces and users, and every client you set up in your trial carries over" },
+      { text: "When the timer hits zero, Agency Unlimited goes back to $139/mo" },
     ],
+    ctaLabel: "Lock in 50% off",
   },
 };
 
