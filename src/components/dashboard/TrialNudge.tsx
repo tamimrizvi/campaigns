@@ -6,7 +6,7 @@ import { DealModalView, type ModalContent } from "@/components/modals/DealModal"
 import { cn } from "@/lib/utils";
 import { ACTIVE_TRIALS, TRIAL_MODAL_VARIANTS, useChoice, useVariants, type UserPlan } from "@/lib/variants";
 import { TRIAL_OFFERS } from "./trial/offers";
-import { CompactModal, KeepVsLoseModal, PlanPickerModal, SocialProofModal } from "./trial/UpgradeModals";
+import { AllPlansModal, CompactModal, KeepVsLoseModal, PlanPickerModal, SocialProofModal } from "./trial/UpgradeModals";
 
 const A = "/assets/modals";
 
@@ -77,11 +77,14 @@ export default function TrialNudge() {
     return () => clearTimeout(t);
   }, [isTrial, arrival, user.plan, setTrialModalOpen]);
 
+  const close = () => setTrialModalOpen(false);
+
+  // Advanced trial users see every plan side by side instead of a single-plan pitch.
+  if (user.plan === "trial-advanced") return trialModalOpen ? <AllPlansModal onClose={close} /> : null;
+
   const content = TRIAL_CONTENT[user.plan];
   const offer = TRIAL_OFFERS[user.plan];
   if (!content || !offer) return null;
-
-  const close = () => setTrialModalOpen(false);
   return (
     <>
       {trialModalOpen && (

@@ -93,3 +93,65 @@ export const TRIAL_OFFERS: Partial<Record<UserPlan, TrialOffer>> = {
     },
   },
 };
+
+/* ------------------------------------------------------------------ */
+/* All-plans comparison (shown to Advanced trial users)                */
+/* ------------------------------------------------------------------ */
+
+export type PlanColumn = {
+  id: "standard" | "advanced" | "agency";
+  name: string;
+  tagline: string;
+  regular: number;
+  periods: Record<Period, { perMonth: number; billed: string; save?: string }>;
+  features: string[];
+};
+
+// Prices and allowances match the pricing cards on the landing page.
+export const ALL_PLANS: PlanColumn[] = [
+  {
+    id: "standard",
+    name: "Standard",
+    tagline: "For solo creators managing one brand",
+    regular: 29,
+    periods: {
+      yearly: { perMonth: 19, billed: "$228 billed yearly", save: "Save $120" },
+      quarterly: { perMonth: 22, billed: "$66 billed quarterly", save: "Save $21" },
+      monthly: { perMonth: 29, billed: "$29 billed monthly" },
+    },
+    features: ["5 social accounts", "1 workspace & 1 user", "Unlimited posting", "25,225 AI credits / month", "Planner & analytics"],
+  },
+  {
+    id: "advanced",
+    name: "Advanced",
+    tagline: "For growing teams and small agencies",
+    regular: 69,
+    periods: {
+      yearly: { perMonth: 41, billed: "$496.80 billed yearly", save: "Save $331" },
+      quarterly: { perMonth: 48, billed: "$144.90 billed quarterly", save: "Save $62" },
+      monthly: { perMonth: 69, billed: "$69 billed monthly" },
+    },
+    features: ["10 social accounts", "2 workspaces & 2 users", "Social inbox", "Approval workflows", "53,550 AI credits / month"],
+  },
+  {
+    id: "agency",
+    name: "Agency Unlimited",
+    tagline: "For agencies running social for clients",
+    regular: 139,
+    periods: {
+      yearly: { perMonth: 69, billed: "$834 billed yearly", save: "Save $834" },
+      quarterly: { perMonth: 90, billed: "$271.05 billed quarterly", save: "Save $145" },
+      monthly: { perMonth: 139, billed: "$139 billed monthly" },
+    },
+    features: [
+      "25 social accounts",
+      "Unlimited workspaces & users",
+      "Everything in Advanced",
+      "138,875 AI credits / month",
+      "Priority support & live training",
+    ],
+  },
+];
+
+/** Biggest discount on each billing period, for the toggle badges. */
+export const PERIOD_BADGES: Partial<Record<Period, string>> = { yearly: "up to -50%", quarterly: "up to -35%" };

@@ -35,6 +35,7 @@ export type SectionId = (typeof SECTIONS)[number]["id"];
 // settings, so the upgrade flow can differ by plan and billing period.
 export const USER_PLANS = [
   { id: "trial-standard", label: "Trial · Standard", billed: false },
+  { id: "trial-advanced", label: "Trial · Advanced", billed: false },
   { id: "trial-agency", label: "Trial · Agency Unlimited", billed: false },
   { id: "trial-expired", label: "Trial (expired)", billed: false },
   { id: "standard", label: "Standard", billed: true },
@@ -55,7 +56,7 @@ export type DashboardUser = { plan: UserPlan; billing: Billing };
 const DEFAULT_USER: DashboardUser = { plan: "trial-standard", billing: "monthly" };
 
 /** Active trials get the Black Friday nudge modal; "trial-expired" gets the paywall instead. */
-export const ACTIVE_TRIALS: readonly UserPlan[] = ["trial-standard", "trial-agency"];
+export const ACTIVE_TRIALS: readonly UserPlan[] = ["trial-standard", "trial-advanced", "trial-agency"];
 
 // Designs of the trial upgrade modal, switched from the bar at the bottom of the dashboard.
 export const TRIAL_MODAL_VARIANTS = [

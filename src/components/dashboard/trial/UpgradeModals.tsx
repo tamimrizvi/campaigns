@@ -1,11 +1,12 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Check, Clock, Lock, ShieldCheck, Star, X } from "lucide-react";
 
 import { useCountdown } from "@/lib/deal";
 import { cn } from "@/lib/utils";
-import type { Period, TrialOffer } from "./offers";
+import { ALL_PLANS, PERIOD_BADGES, type Period, type PlanColumn, type TrialOffer } from "./offers";
 
 // Upgrade modals for users on an active trial. They share the dark panel, magenta button,
 // pink accent and blue badge of the deal modals, with Manrope headings and Inter body text.
@@ -541,5 +542,148 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
         </div>
       </div>
     </ModalFrame>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* All plans: three-column comparison for Advanced trial users         */
+/* ------------------------------------------------------------------ */
+
+export function AllPlansModal({ onClose }: { onClose: () => void }) {
+  const [period, setPeriod] = useState<Period>("yearly");
+  return (
+    <ModalFrame labelId="upgrade-plans-title" onClose={onClose} className="max-w-[1040px]">
+      <div className="flex flex-col gap-6 p-5 md:p-8">
+        <div className="flex flex-col gap-4 pr-10 md:flex-row md:items-end md:justify-between">
+          <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold italic">
+              <span className="rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5">Ends soon</span>
+              <span className="rounded-[10px] bg-gradient-to-r from-[#0099ff] to-[#034f82] px-2 py-1.5">Your Advanced trial</span>
+            </div>
+            <h2 id="upgrade-plans-title" className="font-display text-[26px] leading-[1.2] font-semibold tracking-[-0.02em] md:text-[30px]">
+              Choose your plan
+            </h2>
+            <p className="text-sm text-white/65">
+              Black Friday prices on every plan. Keep what you set up in your trial, whichever you pick.
+            </p>
+          </div>
+          <InlineCountdown className="shrink-0" />
+        </div>
+
+        <div role="radiogroup" aria-label="Billing period" className="grid w-full grid-cols-3 rounded-full bg-white/10 p-1 md:mx-auto md:max-w-[460px]">
+          {PERIOD_ORDER.map((id) => {
+            const selected = period === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setPeriod(id)}
+                className={cn(
+                  "flex flex-col items-center justify-center rounded-full py-1.5 text-[13px] font-semibold transition sm:flex-row sm:gap-1.5",
+                  selected ? "bg-white text-[#0f0f0f]" : "text-white/70 hover:text-white",
+                )}
+              >
+                {id[0].toUpperCase() + id.slice(1)}
+                {PERIOD_BADGES[id] && (
+                  <span className={cn("text-[11px]", selected ? "text-[#b80068]" : "text-[#fcb5dd]")}>{PERIOD_BADGES[id]}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Their trial plan comes first on phones and sits raised in the middle from md up. */}
+        <div className="grid gap-3 rounded-[28px] md:grid-cols-3 md:gap-0 md:bg-white/[0.04] md:p-2">
+          {ALL_PLANS.map((plan) => (
+            <PlanCard key={plan.id} plan={plan} period={period} current={plan.id === "advanced"} onClose={onClose} />
+          ))}
+        </div>
+
+        <div className="flex flex-col items-center gap-2">
+          <Link href="/#compare-features" onClick={onClose} className="text-sm text-white/75 underline-offset-4 hover:text-white hover:underline">
+            Compare every feature
+          </Link>
+          <Trust />
+        </div>
+      </div>
+    </ModalFrame>
+  );
+}
+
+function PlanCard({
+  plan,
+  period,
+  current,
+  onClose,
+}: {
+  plan: PlanColumn;
+  period: Period;
+  current: boolean;
+  onClose: () => void;
+}) {
+  const p = plan.periods[period];
+  const label = current
+    ? p.save
+      ? `Keep Advanced & ${p.save.toLowerCase()}`
+      : "Keep Advanced"
+    : plan.id === "standard"
+      ? "Switch to Standard"
+      : "Upgrade to Agency";
+  return (
+    <div
+      className={cn(
+        "relative flex flex-col gap-5 rounded-[22px] p-5 md:p-6",
+        current
+          ? "order-first border border-[#fcb5dd]/50 bg-[#1b1b1b] shadow-[0_12px_32px_rgba(0,0,0,0.45)] md:order-none"
+          : "border border-[#303030] md:border-transparent",
+      )}
+    >
+      {current && (
+        <span className="absolute -top-3 left-5 rounded-full bg-gradient-to-r from-[#950054] to-[#cb0976] px-2.5 py-1 text-[11px] font-semibold">
+          Your trial plan
+        </span>
+      )}
+      {plan.id === "agency" && period !== "monthly" && (
+        <span className="absolute -top-3 left-5 rounded-full bg-gradient-to-r from-[#0099ff] to-[#034f82] px-2.5 py-1 text-[11px] font-semibold md:top-3 md:right-4 md:left-auto">
+          Biggest saving
+        </span>
+      )}
+      <div>
+        <p className="flex items-end gap-2">
+          {p.perMonth < plan.regular && <s className="font-display text-lg text-[rgba(252,181,221,0.5)] tabular-nums">${plan.regular}</s>}
+          <span className="font-display text-[34px] leading-none font-bold tracking-[-0.03em] tabular-nums">${p.perMonth}</span>
+          <span className="pb-1 text-sm text-white/55">/mo</span>
+        </p>
+        <p className="mt-3 text-base font-semibold">{plan.name}</p>
+        <p className="text-sm text-white/55">
+          {p.billed}
+          {p.save && <span className="text-shimmer font-semibold"> • {p.save}</span>}
+        </p>
+      </div>
+      <ul className="flex flex-col gap-2.5 text-sm text-white/85">
+        {plan.features.map((f) => (
+          <li key={f} className="flex items-center gap-2.5">
+            <span className="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-white/10">
+              <Check className="size-3 text-white/80" strokeWidth={3} />
+            </span>
+            {f}
+          </li>
+        ))}
+      </ul>
+      <a
+        href={UPGRADE_HREF}
+        onClick={onClose}
+        className={cn(
+          "mt-auto flex h-11 w-full items-center justify-center rounded-full px-3 text-center text-[15px] font-medium transition",
+          current
+            ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
+            : "border border-white/20 text-white hover:bg-white/10",
+        )}
+      >
+        {label}
+      </a>
+    </div>
   );
 }
