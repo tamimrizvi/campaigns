@@ -1,7 +1,7 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
 import Link from "next/link";
-import { Check } from "lucide-react";
 
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { useCountdown } from "@/lib/deal";
@@ -10,19 +10,21 @@ import { useVariants } from "@/lib/variants";
 import { ALL_PLANS, type Period, type PlanColumn } from "./offers";
 import { ModalFrame } from "./UpgradeModals";
 
-// First-session modal for every active trial: all three plans at Black Friday prices. A sleek,
-// mostly monochrome layout (grey cards, black buttons) with Black Friday named in the title and
-// the one pink line under the toggle. It doesn't push the plan they're trying; Agency Unlimited,
-// the biggest discount, is the outlined "Best value" card. Sized to fit the screen without
-// scrolling: three cards from md up, a compact plan picker on phones. The
-// [@media(max-height:800px)] classes tighten it on short laptop screens.
+// First-session modal for every active trial: all three plans at Black Friday prices. A sleek
+// layout in the landing pricing section's colours, with Black Friday named in the title. It
+// doesn't push the plan they're trying; Agency Unlimited, the biggest discount, is the
+// highlighted "Best value" card. Sized to fit the screen without scrolling: three cards from md
+// up, a compact plan picker on phones. The [@media(max-height:800px)] classes tighten it on
+// short laptop screens.
 
 const UPGRADE_HREF = "/#pricing";
+const P = "/assets/pricing";
 
-const PERIODS: { id: Period; label: string }[] = [
+// Same toggle as the landing pricing section.
+const PERIODS: { id: Period; label: string; badge?: string; badgeClass?: string }[] = [
   { id: "monthly", label: "Monthly" },
-  { id: "quarterly", label: "Quarterly" },
-  { id: "yearly", label: "Yearly" },
+  { id: "quarterly", label: "Quarterly", badge: "-35%", badgeClass: "bg-gradient-to-r from-[#0099ff] to-[#086eb1]" },
+  { id: "yearly", label: "Yearly", badge: "-50%", badgeClass: "bg-gradient-to-r from-[#950054] to-[#ee0086]" },
 ];
 
 // [headline, rest]; phones show only the headline so the line fits.
@@ -69,7 +71,7 @@ export function BfPlansModal({ onClose }: { onClose: () => void }) {
       labelId="bf-plans-title"
       onClose={onClose}
       tone="light"
-      className="max-w-[1040px] overflow-hidden bg-[#f6f6f6]"
+      className="max-w-[1040px] overflow-hidden"
       closeClassName="top-2.5 right-3 size-8 bg-transparent md:top-5 md:right-5 md:size-9"
     >
       <div className="flex flex-col gap-4 px-5 pt-4 pb-4 md:gap-6 md:px-8 md:pt-9 md:pb-7 [@media(max-height:800px)]:md:gap-4 [@media(max-height:800px)]:md:pt-7 [@media(max-height:800px)]:md:pb-5">
@@ -78,7 +80,7 @@ export function BfPlansModal({ onClose }: { onClose: () => void }) {
             Black Friday Pricing
           </h2>
           <div className="flex flex-col items-center gap-2">
-            <div role="radiogroup" aria-label="Billing period" className="flex rounded-full border border-black/10 bg-white p-1">
+            <div role="radiogroup" aria-label="Billing period" className="flex rounded-full border border-[#dfe3e8] bg-[#f3f4f6] p-0.5">
               {PERIODS.map((p) => {
                 const active = p.id === period;
                 return (
@@ -89,11 +91,13 @@ export function BfPlansModal({ onClose }: { onClose: () => void }) {
                     aria-checked={active}
                     onClick={() => setPeriod(p.id)}
                     className={cn(
-                      "cursor-pointer rounded-full px-4 py-1.5 text-[14px] font-medium transition-colors md:px-5",
-                      active ? "bg-black text-white" : "text-black/60 hover:text-black",
+                      "flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors md:px-4",
+                      active ? "bg-white text-[#1d6fdf] shadow-[0px_2px_4px_rgba(16,24,40,0.08)]" : "text-[#5b6473] hover:bg-white/60",
                     )}
                   >
                     {p.label}
+                    {/* Phones: each plan row shows its own discount */}
+                    {p.badge && <span className={cn("hidden rounded-[8px] px-1.5 py-0.5 text-[11px] font-semibold text-white italic md:inline", p.badgeClass)}>{p.badge}</span>}
                   </button>
                 );
               })}
@@ -125,7 +129,8 @@ export function BfPlansModal({ onClose }: { onClose: () => void }) {
                 />
               ))}
           </div>
-          <p className="text-center text-[13px] text-black/60">
+          <p className="flex items-center justify-center gap-1.5 text-[13px] text-[#344054]">
+            <img src={`${P}/sparkle.svg`} alt="" aria-hidden className="size-3.5" />
             <strong className="font-semibold text-black">{CARD[picked].credits}</strong> AI credits / month ·{" "}
             <Link href="/#compare-features" onClick={onClose} className="font-medium text-black underline underline-offset-4">
               All features
@@ -134,7 +139,7 @@ export function BfPlansModal({ onClose }: { onClose: () => void }) {
           <GetButton plan={pickedPlan} onClose={onClose} />
         </div>
 
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-black/55">
+        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-[#707070]">
           <span>30-day money-back guarantee</span>
           {trialName && (
             <>
@@ -171,11 +176,17 @@ function Countdown({ period }: { period: Period }) {
 }
 
 function GetButton({ plan, onClose }: { plan: PlanColumn; onClose: () => void }) {
+  const hl = plan.id === HIGHLIGHT;
   return (
     <a
       href={UPGRADE_HREF}
       onClick={onClose}
-      className="flex h-11 w-full shrink-0 items-center justify-center rounded-full bg-black text-[15px] font-medium text-white transition hover:bg-black/80"
+      className={cn(
+        "flex h-11 w-full shrink-0 items-center justify-center rounded-full text-[15px] font-medium transition",
+        hl
+          ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
+          : "border border-[#c3c3c3] bg-[#e7e7e7] text-black hover:bg-[#dedede]",
+      )}
     >
       Get {plan.id === "agency" ? plan.name : shortName(plan)}
     </a>
@@ -189,16 +200,16 @@ function Price({ plan, period, size }: { plan: PlanColumn; period: Period; size:
     <p className="flex items-baseline gap-1.5">
       {/* Phone rows are narrow: the discount chip says it there */}
       {deal && size === "lg" && (
-        <s className={cn("font-medium text-black/35 tabular-nums", size === "lg" ? "text-[20px]" : "text-[13px]")}>
+        <s className={cn("font-medium text-[rgba(183,10,13,0.5)] tabular-nums", size === "lg" ? "text-[20px]" : "text-[13px]")}>
           <span className="sr-only">Regular price </span>${plan.regular}
         </s>
       )}
       <AnimatedNumber
         value={p.perMonth}
         prefix="$"
-        className={cn("font-display font-semibold tracking-[-0.03em] text-black", size === "lg" ? "text-[40px] leading-none" : "text-[22px] leading-none")}
+        className={cn("font-bold tracking-[-0.03em] text-black", size === "lg" ? "text-[40px] leading-none" : "text-[22px] leading-none")}
       />
-      <span className={cn("font-medium text-black/80", size === "lg" ? "text-[17px]" : "text-[12px]")}>{size === "lg" ? "/month" : "/mo"}</span>
+      <span className={cn("font-medium text-[#848484]", size === "lg" ? "text-[17px]" : "text-[12px]")}>{size === "lg" ? "/month" : "/mo"}</span>
     </p>
   );
 }
@@ -207,7 +218,16 @@ function Price({ plan, period, size }: { plan: PlanColumn; period: Period; size:
 function Discount({ plan, period }: { plan: PlanColumn; period: Period }) {
   const p = plan.periods[period];
   if (p.perMonth >= plan.regular || !p.discount) return null;
-  return <span className="rounded-full bg-[#b80068]/10 px-2 py-0.5 text-[11px] font-semibold text-[#b80068]">-{p.discount}</span>;
+  return (
+    <span
+      className={cn(
+        "rounded-[8px] px-2 py-1 text-[11px] leading-none font-semibold italic",
+        plan.id === HIGHLIGHT ? "bg-gradient-to-r from-[#0099ff] to-[#086eb1] text-white" : "bg-[rgba(159,212,248,0.3)] text-[#0061a2]",
+      )}
+    >
+      -{p.discount}
+    </span>
+  );
 }
 
 const TrialChip = () => (
@@ -223,18 +243,18 @@ function PlanCard({ plan, period, trial, onClose }: { plan: PlanColumn; period: 
     <article
       className={cn(
         "relative flex flex-col gap-5 rounded-[24px] p-6 [@media(max-height:800px)]:gap-3.5 [@media(max-height:800px)]:py-5",
-        hl ? "border-[1.5px] border-black bg-[#f6f6f6]" : "border-[1.5px] border-transparent bg-[#ebebeb]",
+        hl ? "border-2 border-[#98085a] bg-[#f2ebef]" : "border border-[#e6e8ee] bg-[#f7f7f7]",
       )}
     >
       {hl && (
-        <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-black px-3 py-1 text-[11px] font-semibold tracking-[0.06em] whitespace-nowrap text-white uppercase">
-          Best value
+        <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-[10px] bg-gradient-to-r from-[#950054] to-[#ee0086] px-2.5 py-1 text-[12px] font-semibold whitespace-nowrap text-white italic">
+          Best value · Lowest price ever
         </span>
       )}
 
       <header className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h3 className="text-[16px] font-semibold text-black">{plan.name}</h3>
+          <h3 className="text-[18px] font-bold text-black">{plan.name}</h3>
           <Discount plan={plan} period={period} />
           {trial && (
             <span className="ml-auto">
@@ -242,28 +262,29 @@ function PlanCard({ plan, period, trial, onClose }: { plan: PlanColumn; period: 
             </span>
           )}
         </div>
-        <p className="text-[14px] text-black/55 italic">{tagline}</p>
+        <p className="text-[14px] text-[#707070]">{tagline}</p>
       </header>
 
       <div className="flex flex-col gap-2">
         <Price plan={plan} period={period} size="lg" />
-        <p className="text-[13px] text-black/55">
+        <p className="text-[13px] text-[#707070]">
           {p.billed}
-          {p.save && <> · {p.save.toLowerCase()}</>}
+          {p.save && <span className="text-shimmer font-semibold"> · {p.save.toLowerCase()}</span>}
         </p>
       </div>
 
       <GetButton plan={plan} onClose={onClose} />
 
-      <p className={cn("rounded-xl px-4 py-3 text-[14px] [@media(max-height:800px)]:py-2 text-black/60", hl ? "bg-[#ebebeb]" : "bg-[#f6f6f6]/70")}>
-        <strong className="font-semibold text-black">{credits}</strong> AI credits / month
+      <p className="flex items-center gap-2.5 rounded-xl bg-white px-4 py-3 text-[14px] text-[#344054] [@media(max-height:800px)]:py-2">
+        <img src={`${P}/sparkle.svg`} alt="" aria-hidden className="size-4" />
+        <strong className="font-bold text-black">{credits}</strong> AI credits / month
       </p>
 
       <ul className="flex flex-col gap-2.5 border-t border-black/10 pt-5 [@media(max-height:800px)]:gap-2 [@media(max-height:800px)]:pt-3">
         {features.map((f) => (
           <li key={f} className="flex items-center gap-2.5 text-[14px] text-black">
-            <span className="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-black">
-              <Check className="size-3 text-white" strokeWidth={3} />
+            <span className="flex size-[18px] shrink-0 items-center justify-center">
+              <img src={`${P}/check.svg`} alt="" aria-hidden className="w-[10px]" />
             </span>
             {f}
           </li>
@@ -295,23 +316,23 @@ function PlanRow({
       onClick={onSelect}
       className={cn(
         "relative flex w-full cursor-pointer items-center gap-3 rounded-[18px] border-[1.5px] px-3.5 py-3 text-left transition",
-        selected ? "border-black bg-[#f6f6f6]" : "border-transparent bg-[#ebebeb]",
+        selected ? (hl ? "border-[#98085a] bg-[#f2ebef]" : "border-[#1d6fdf] bg-white") : "border-[#e6e8ee] bg-[#f7f7f7]",
       )}
     >
       {hl && (
-        <span className="absolute -top-2.5 right-3 rounded-full bg-black px-2 py-0.5 text-[10px] font-semibold tracking-[0.06em] text-white uppercase">
+        <span className="absolute -top-2.5 right-3 rounded-[8px] bg-gradient-to-r from-[#950054] to-[#ee0086] px-2 py-0.5 text-[11px] font-semibold text-white italic">
           Best value
         </span>
       )}
-      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border-2", selected ? "border-black" : "border-black/25")}>
-        {selected && <span className="size-2.5 rounded-full bg-black" />}
+      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border-2", selected ? (hl ? "border-[#98085a]" : "border-[#1d6fdf]") : "border-[#c3c3c3]")}>
+        {selected && <span className={cn("size-2.5 rounded-full", hl ? "bg-[#98085a]" : "bg-[#1d6fdf]")} />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-1.5">
-          <span className="text-[15px] font-semibold whitespace-nowrap text-black">{plan.name}</span>
+          <span className="text-[15px] font-bold whitespace-nowrap text-black">{plan.name}</span>
           <Discount plan={plan} period={period} />
         </span>
-        {trial ? <TrialChip /> : <span className="truncate text-[12px] text-black/55">{plan.periods[period].billed}</span>}
+        {trial ? <TrialChip /> : <span className="truncate text-[12px] text-[#707070]">{plan.periods[period].billed}</span>}
       </span>
       <Price plan={plan} period={period} size="sm" />
     </button>
