@@ -17,7 +17,8 @@ import { ModalFrame } from "./UpgradeModals";
 // (the landing pricing colours) and dark (the campaign's black and magenta). It doesn't push the
 // plan they're trying; the highlighted landing card (Agency Unlimited) is the "Best value".
 // Sized to fit the screen without scrolling: three cards from md up, a compact plan picker on
-// phones. The [@media(max-height:920px)] classes tighten it on short laptop screens.
+// phones. Vertical spacing grows with screen height from the tight values at 720px (clamp), and
+// the [@media(max-height:920px)] classes drop the taglines on short laptop screens.
 
 const UPGRADE_HREF = "/landing#pricing";
 const P = "/assets/pricing";
@@ -130,7 +131,7 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
         labelId="bf-plans-title"
         onClose={onClose}
         tone={tone}
-        className="max-w-[1040px] overflow-hidden"
+        className="max-w-[1120px] overflow-hidden"
         closeClassName="top-2.5 right-3 size-8 bg-transparent md:top-5 md:right-5 md:size-9"
       >
         {t.dark && (
@@ -138,8 +139,8 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
             <img src="/assets/paywall/glow.svg" alt="" className="absolute -top-[340px] left-1/2 w-[1400px] max-w-none -translate-x-1/2 opacity-60" />
           </div>
         )}
-        <div className="relative flex flex-col gap-4 px-5 pt-4 pb-4 md:gap-6 md:px-8 md:pt-9 md:pb-7 [@media(max-height:920px)]:md:gap-4 [@media(max-height:920px)]:md:pt-6 [@media(max-height:920px)]:md:pb-5">
-          <header className="flex flex-col items-center gap-3 px-8 text-center md:gap-4 [@media(max-height:920px)]:md:gap-3">
+        <div className="relative flex flex-col gap-4 px-5 pt-4 pb-4 md:gap-[clamp(16px,calc(16px_+_(100vh_-_720px)_*_0.06),36px)] md:px-10 md:pt-[clamp(24px,calc(24px_+_(100vh_-_720px)_*_0.08),52px)] md:pb-[clamp(20px,calc(20px_+_(100vh_-_720px)_*_0.05),36px)]">
+          <header className="flex flex-col items-center gap-3 px-8 text-center md:gap-[clamp(12px,calc(12px_+_(100vh_-_720px)_*_0.03),20px)]">
             <h2
               id="bf-plans-title"
               className={cn("font-display text-[24px] leading-none font-semibold tracking-[-0.03em] md:text-[34px] [@media(max-height:920px)]:md:text-[28px]", t.title)}
@@ -174,7 +175,7 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
           </header>
 
           {/* md+: three cards side by side */}
-          <div className="hidden gap-3 md:grid md:grid-cols-3">
+          <div className="hidden gap-5 md:grid md:grid-cols-3">
             {PLANS.map((plan) => (
               <PlanCard key={plan.id} plan={plan} period={period} trial={plan.id === trialPlan} onClose={onClose} />
             ))}
@@ -354,7 +355,7 @@ function PlanCard({ plan, period, trial, onClose }: { plan: Plan; period: Period
   return (
     <article
       className={cn(
-        "relative flex flex-col gap-5 rounded-[24px] p-6 [@media(max-height:920px)]:gap-2.5 [@media(max-height:920px)]:py-3.5",
+        "relative flex flex-col rounded-[24px] px-7 gap-[clamp(10px,calc(10px_+_(100vh_-_720px)_*_0.05),26px)] py-[clamp(14px,calc(14px_+_(100vh_-_720px)_*_0.04),30px)]",
         hl ? t.cardHl : t.card,
       )}
     >
@@ -392,9 +393,9 @@ function PlanCard({ plan, period, trial, onClose }: { plan: Plan; period: Period
       </div>
 
       {/* Quotas and AI credits, straight from the landing card */}
-      <ul className={cn("flex flex-col gap-3.5 border-t pt-5 [@media(max-height:920px)]:gap-2 [@media(max-height:920px)]:pt-3", t.divider)}>
+      <ul className={cn("flex flex-col border-t gap-[clamp(8px,calc(8px_+_(100vh_-_720px)_*_0.03),16px)] pt-[clamp(12px,calc(12px_+_(100vh_-_720px)_*_0.03),24px)]", t.divider)}>
         {plan.quotas.map((q) => (
-          <QuotaLine key={q.text} quota={q} />
+          <QuotaLine key={q.icon + q.text + ("strong" in q ? q.strong : "")} quota={q} />
         ))}
         <li className={cn("flex items-center gap-2 text-[14px] leading-5", t.body)}>
           <span className="flex size-[18px] shrink-0 items-center justify-center">
