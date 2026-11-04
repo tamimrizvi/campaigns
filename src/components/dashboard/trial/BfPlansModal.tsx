@@ -150,7 +150,8 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
                 our lowest prices ever
               </span>
             </h2>
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-col items-center gap-2 md:gap-2.5">
+              <Countdown period={period} />
               <div role="radiogroup" aria-label="Billing period" className={cn("flex rounded-full border p-0.5", t.toggle)}>
                 {PERIODS.map((p) => {
                   const active = p.id === period;
@@ -173,7 +174,6 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
                   );
                 })}
               </div>
-              <Countdown period={period} />
             </div>
           </header>
 
@@ -237,7 +237,7 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
 /* Pieces                                                              */
 /* ------------------------------------------------------------------ */
 
-/** "Up to 50% off with yearly billing · ends in 27d 11h 40m 05s", under the toggle. */
+/** "Up to 50% off with yearly billing · ends in 27d 11h 40m 05s", above the toggle. */
 function Countdown({ period }: { period: Period }) {
   const t = useTone();
   const { days, hours, minutes, seconds } = useCountdown();
