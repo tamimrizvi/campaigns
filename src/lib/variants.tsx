@@ -57,6 +57,18 @@ const DEFAULT_USER: DashboardUser = { plan: "trial-standard", billing: "monthly"
 /** Active trials get the Black Friday nudge modal; "trial-expired" gets the paywall instead. */
 export const ACTIVE_TRIALS: readonly UserPlan[] = ["trial-standard", "trial-agency"];
 
+// Designs of the trial upgrade modal, switched from the bar at the bottom of the dashboard.
+export const TRIAL_MODAL_VARIANTS = [
+  { id: "photo", label: "Photo" },
+  { id: "picker", label: "Plan picker" },
+  { id: "keep", label: "Keep vs lose" },
+  { id: "compact", label: "Compact" },
+  { id: "proof", label: "Social proof" },
+] as const;
+
+export type TrialModalVariant = (typeof TRIAL_MODAL_VARIANTS)[number]["id"];
+const TRIAL_VARIANT_KEY = "cs-trial-modal-variant";
+
 /** Storage/lookup key for a user, e.g. "trial-active" or "advanced-yearly". */
 export function userKey(user: DashboardUser): string {
   return USER_PLANS.find((p) => p.id === user.plan)?.billed ? `${user.plan}-${user.billing}` : user.plan;
@@ -136,6 +148,8 @@ type VariantsContextValue = {
   /** Dashboard trial nudge modal on screen (from arrival or a settings preview). */
   trialModalOpen: boolean;
   setTrialModalOpen: (open: boolean) => void;
+  trialModalVariant: TrialModalVariant;
+  setTrialModalVariant: (variant: TrialModalVariant) => void;
   reset: () => void;
   /** Modal currently on screen. */
   activeModal: ModalId | null;
@@ -153,6 +167,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
   const [user, setUserState] = useState<DashboardUser>(DEFAULT_USER);
   const [userChoices, setUserChoices] = useState<UserChoices>({});
   const [trialModalOpen, setTrialModalOpen] = useState(false);
+  const [trialModalVariant, setTrialVariantState] = useState<TrialModalVariant>("photo");
   const [activeModal, setActiveModal] = useState<ModalId | null>(null);
   const [arrivalModal, setArrivalState] = useState<ArrivalModal>("off");
 
@@ -171,6 +186,8 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       }));
       const savedChoices = JSON.parse(localStorage.getItem(USER_CHOICES_KEY) ?? "{}") as Record<string, Record<string, unknown>>;
       setUserChoices(pickUserChoices(savedChoices));
+      const savedVariant = localStorage.getItem(TRIAL_VARIANT_KEY);
+      if (TRIAL_MODAL_VARIANTS.some((v) => v.id === savedVariant)) setTrialVariantState(savedVariant as TrialModalVariant);
     } catch {}
 
     // Arrival modal: show the chosen one once per browser session.
@@ -204,6 +221,13 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       persist(next);
       return next;
     });
+  }, []);
+
+  const setTrialModalVariant = useCallback((variant: TrialModalVariant) => {
+    setTrialVariantState(variant);
+    try {
+      localStorage.setItem(TRIAL_VARIANT_KEY, variant);
+    } catch {}
   }, []);
 
   const setUser = useCallback((next: DashboardUser) => {
@@ -262,6 +286,8 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       setChoice,
       trialModalOpen,
       setTrialModalOpen,
+      trialModalVariant,
+      setTrialModalVariant,
       reset,
       activeModal,
       openModal,
@@ -269,7 +295,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       arrivalModal,
       setArrivalModal,
     }),
-    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
+    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, trialModalVariant, setTrialModalVariant, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
   );
   return <VariantsContext.Provider value={ctx}>{children}</VariantsContext.Provider>;
 }

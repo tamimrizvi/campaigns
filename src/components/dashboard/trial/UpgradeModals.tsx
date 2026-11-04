@@ -1,0 +1,484 @@
+"use client";
+/* eslint-disable @next/next/no-img-element */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Check, Clock, Lock, ShieldCheck, Star, X } from "lucide-react";
+
+import { useCountdown } from "@/lib/deal";
+import { cn } from "@/lib/utils";
+import type { Period, TrialOffer } from "./offers";
+
+// Upgrade modals for users on an active trial. They share the dark panel, magenta button,
+// pink accent and blue badge of the deal modals, with Manrope headings and Inter body text.
+
+// Where the upgrade button goes for now (the landing page's plan cards).
+const UPGRADE_HREF = "/#pricing";
+
+type ModalProps = { offer: TrialOffer; onClose: () => void };
+
+/* ------------------------------------------------------------------ */
+/* Shared pieces                                                       */
+/* ------------------------------------------------------------------ */
+
+function ModalFrame({
+  labelId,
+  onClose,
+  className,
+  children,
+}: {
+  labelId: string;
+  onClose: () => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  // Focus the close button, lock page scroll, close on Escape, keep Tab inside the modal.
+  useEffect(() => {
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const items = dialogRef.current.querySelectorAll<HTMLElement>("a[href], button");
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+      prevFocus?.focus();
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      className="modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 pb-20 backdrop-blur-[6px]"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelId}
+        className={cn(
+          "modal-panel relative max-h-[calc(100svh-112px)] w-full overflow-y-auto rounded-[24px] border border-[#303030] bg-[#0f0f0f] font-sans text-white md:rounded-[32px]",
+          className,
+        )}
+      >
+        {children}
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="absolute top-4 right-4 flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
+        >
+          <X className="size-5" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Badges({ offer, first = "Ends soon" }: { offer: TrialOffer; first?: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold italic">
+      <span className="rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5">{first}</span>
+      <span className="rounded-[10px] bg-gradient-to-r from-[#0099ff] to-[#034f82] px-2 py-1.5">{offer.trialBadge}</span>
+    </div>
+  );
+}
+
+/** One-line countdown, e.g. "Deal ends in 27d 18h 56m 05s". */
+function InlineCountdown({ label = "Deal ends in", className }: { label?: string; className?: string }) {
+  const { days, hours, minutes, seconds } = useCountdown();
+  return (
+    <p className={cn("flex items-center gap-2 text-sm text-white/80", className)}>
+      <Clock className="size-4 text-[#fcb5dd]" />
+      {label}
+      <span className="font-semibold text-white tabular-nums">
+        {days}d {hours}h {minutes}m {seconds}s
+      </span>
+    </p>
+  );
+}
+
+/** The four-box countdown from the deal modals, in a smaller size. */
+function BoxCountdown() {
+  const { days, hours, minutes, seconds } = useCountdown();
+  const units = [
+    { value: days, label: "days" },
+    { value: hours, label: "hours" },
+    { value: minutes, label: "mins" },
+    { value: seconds, label: "secs" },
+  ];
+  return (
+    <div className="grid grid-cols-4 gap-2">
+      {units.map((u) => (
+        <div key={u.label} className="flex flex-col items-center rounded-xl bg-[#3e3e3e] bg-[linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6))] py-2">
+          <span className="font-display text-2xl leading-8 font-medium tabular-nums">{u.value}</span>
+          <span className="text-xs text-[#b3b1b1]">{u.label}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Reasons({ items }: { items: string[] }) {
+  return (
+    <ul className="flex flex-col gap-2 text-sm leading-[21.7px]">
+      {items.map((r) => (
+        <li key={r} className="flex items-start gap-3">
+          <Check className="mt-1 size-3.5 shrink-0 text-[#22c55e]" strokeWidth={3} />
+          {r}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const PERIOD_ORDER: Period[] = ["yearly", "quarterly", "monthly"];
+
+/** Radio list of billing periods, yearly preselected. */
+function PlanOptions({ offer, value, onChange }: { offer: TrialOffer; value: Period; onChange: (p: Period) => void }) {
+  return (
+    <div role="radiogroup" aria-label={`${offer.plan} billing period`} className="flex flex-col gap-2.5">
+      {PERIOD_ORDER.map((id) => {
+        const p = offer.periods[id];
+        const selected = value === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            role="radio"
+            aria-checked={selected}
+            onClick={() => onChange(id)}
+            className={cn(
+              "relative flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition",
+              selected ? "border-[#fcb5dd]/70 bg-white/[0.06]" : "border-[#303030] hover:border-white/25",
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                "flex size-5 shrink-0 items-center justify-center rounded-full border-2",
+                selected ? "border-[#fcb5dd]" : "border-white/30",
+              )}
+            >
+              {selected && <span className="size-2.5 rounded-full bg-[#fcb5dd]" />}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+                {offer.plan} {p.label}
+                {p.badge && (
+                  <span className="rounded-full bg-[#0099ff]/20 px-2 py-0.5 text-[11px] font-bold text-[#7cc4ff]">{p.badge}</span>
+                )}
+              </span>
+              <span className="text-xs text-white/55">{p.billed}</span>
+            </span>
+            <span className="flex shrink-0 flex-col items-end">
+              <span className="text-[15px] font-semibold tabular-nums">
+                ${p.perMonth}
+                <span className="text-xs font-normal text-white/55">/mo</span>
+              </span>
+              {p.perMonth < offer.regular && (
+                <s className="text-xs text-white/40 tabular-nums">${offer.regular}/mo</s>
+              )}
+            </span>
+            {id === "yearly" && (
+              <span className="absolute -top-2.5 right-4 rounded-full bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
+                Best value
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function UpgradeButton({ label, onClose }: { label: string; onClose: () => void }) {
+  return (
+    <a
+      href={UPGRADE_HREF}
+      onClick={onClose}
+      className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110"
+    >
+      <img src="/assets/modals/gift.svg" alt="" aria-hidden className="size-5" />
+      {label}
+    </a>
+  );
+}
+
+function DueToday({ offer, period }: { offer: TrialOffer; period: Period }) {
+  const p = offer.periods[period];
+  return (
+    <div className="flex items-center justify-between border-t border-white/10 pt-4">
+      <span className="text-sm text-white/60">Due today</span>
+      <span className="flex items-center gap-2">
+        {p.save && <span className="text-shimmer text-sm font-semibold">{p.save}</span>}
+        <span className="font-display text-xl font-semibold tabular-nums">{p.dueToday}</span>
+      </span>
+    </div>
+  );
+}
+
+function Trust() {
+  return (
+    <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/55">
+      <span className="flex items-center gap-1.5">
+        <ShieldCheck className="size-3.5" />
+        30-day money-back guarantee
+      </span>
+      <span aria-hidden>•</span>
+      <span>Cancel anytime</span>
+    </p>
+  );
+}
+
+function Dismiss({ onClose, label = "I’ll pay full price later" }: { onClose: () => void; label?: string }) {
+  return (
+    <button type="button" onClick={onClose} className="mx-auto block cursor-pointer text-sm text-white/70 hover:text-white hover:underline">
+      {label}
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 2. Plan picker: urgency left, choose a billing period right         */
+/* ------------------------------------------------------------------ */
+
+export function PlanPickerModal({ offer, onClose }: ModalProps) {
+  const [period, setPeriod] = useState<Period>("yearly");
+  return (
+    <ModalFrame labelId="upgrade-picker-title" onClose={onClose} className="max-w-[920px]">
+      <div className="grid md:grid-cols-[1fr_440px]">
+        <div className="flex flex-col gap-6 p-6 md:p-8">
+          <Badges offer={offer} />
+          <h2 id="upgrade-picker-title" className="font-display text-[30px] leading-[1.15] font-semibold tracking-[-0.02em] md:text-[34px]">
+            Black Friday ends soon.
+            <span className="block text-balance text-[#fcb5dd]">
+              Lock in {offer.plan} at {offer.discount} off
+            </span>
+          </h2>
+          <Reasons items={offer.reasons} />
+          <div className="mt-auto flex flex-col gap-3">
+            <p className="text-sm font-medium text-[#e3e3e3]">This price disappears in:</p>
+            <BoxCountdown />
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 border-t border-white/10 bg-white/[0.03] p-6 md:border-t-0 md:border-l md:p-8 md:pt-16">
+          <p className="text-sm font-semibold text-white/80">Choose how you pay</p>
+          <PlanOptions offer={offer} value={period} onChange={setPeriod} />
+          <DueToday offer={offer} period={period} />
+          <UpgradeButton label={`Upgrade to ${offer.plan}`} onClose={onClose} />
+          <Trust />
+          <Dismiss onClose={onClose} />
+        </div>
+      </div>
+    </ModalFrame>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3. Keep vs lose: what changes when the trial ends                   */
+/* ------------------------------------------------------------------ */
+
+export function KeepVsLoseModal({ offer, onClose }: ModalProps) {
+  const yearly = offer.periods.yearly;
+  return (
+    <ModalFrame labelId="upgrade-keep-title" onClose={onClose} className="max-w-[720px]">
+      <div className="flex flex-col gap-6 p-6 md:p-8">
+        <div className="flex flex-col gap-3 pr-10">
+          <Badges offer={offer} />
+          <h2 id="upgrade-keep-title" className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] md:text-[32px]">
+            Don’t lose what you built.
+            <span className="block text-balance text-[#fcb5dd]">
+              Keep {offer.plan} at {offer.discount} off
+            </span>
+          </h2>
+          <InlineCountdown />
+        </div>
+
+        <table className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-[#303030] text-sm">
+          <thead>
+            <tr className="text-left">
+              <th scope="col" className="p-3 font-normal text-white/50 md:px-4">
+                <span className="sr-only">Feature</span>
+              </th>
+              <th scope="col" className="bg-[#950054]/25 p-3 text-center font-semibold md:px-4">
+                With {offer.plan}
+              </th>
+              <th scope="col" className="p-3 text-center font-semibold text-white/60 md:px-4">
+                When your trial ends
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {offer.keep.map((row) => (
+              <tr key={row.label}>
+                <th scope="row" className="border-t border-[#303030] p-3 text-left font-normal text-white/85 md:px-4">
+                  {row.label}
+                </th>
+                <td className="border-t border-[#303030] bg-[#950054]/15 p-3 text-center md:px-4">
+                  {row.withPlan === true ? (
+                    <Check className="mx-auto size-4 text-[#22c55e]" strokeWidth={3} aria-label="Included" />
+                  ) : (
+                    <span className="font-semibold text-[#fcb5dd]">{row.withPlan}</span>
+                  )}
+                </td>
+                <td className="border-t border-[#303030] p-3 text-center text-white/55 md:px-4">
+                  {row.afterTrial === false ? (
+                    <X className="mx-auto size-4 text-[#f87171]" strokeWidth={3} aria-label="Not included" />
+                  ) : (
+                    <span className="inline-flex items-center gap-1.5">
+                      {row.label === "Price" ? null : <Lock className="size-3.5" />}
+                      {row.afterTrial}
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="flex flex-col gap-3">
+          <UpgradeButton label={`Keep ${offer.plan}: ${yearly.dueToday} today`} onClose={onClose} />
+          <p className="text-center text-xs text-white/55">
+            ${yearly.perMonth}/mo, {yearly.billed} • {yearly.save}
+          </p>
+          <Dismiss onClose={onClose} label="I’ll lose access when my trial ends" />
+        </div>
+      </div>
+    </ModalFrame>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 4. Compact: one narrow card that leads with the price               */
+/* ------------------------------------------------------------------ */
+
+export function CompactModal({ offer, onClose }: ModalProps) {
+  const [period, setPeriod] = useState<Period>("yearly");
+  const p = offer.periods[period];
+  return (
+    <ModalFrame labelId="upgrade-compact-title" onClose={onClose} className="max-w-[440px]">
+      <div className="flex flex-col items-center gap-5 p-6 pt-8 text-center md:p-8">
+        <Badges offer={offer} />
+        <h2 id="upgrade-compact-title" className="font-display text-[26px] leading-[1.2] font-semibold tracking-[-0.02em]">
+          Keep {offer.plan} for less
+        </h2>
+
+        <div className="flex items-end justify-center gap-2">
+          {p.perMonth < offer.regular && (
+            <s className="font-display text-2xl text-[rgba(252,181,221,0.5)] tabular-nums">${offer.regular}</s>
+          )}
+          <span className="font-display text-[56px] leading-none font-bold tracking-[-0.03em] tabular-nums">${p.perMonth}</span>
+          <span className="pb-1.5 text-sm text-white/60">/mo</span>
+        </div>
+        <p className="-mt-3 text-sm text-white/60">
+          {p.billed}
+          {p.save && <span className="text-shimmer font-semibold"> • {p.save}</span>}
+        </p>
+
+        <div role="radiogroup" aria-label="Billing period" className="grid w-full grid-cols-3 rounded-full bg-white/10 p-1">
+          {PERIOD_ORDER.map((id) => {
+            const opt = offer.periods[id];
+            const selected = period === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setPeriod(id)}
+                className={cn(
+                  "flex items-center justify-center gap-1 rounded-full py-2 text-[13px] font-semibold transition",
+                  selected ? "bg-white text-[#0f0f0f]" : "text-white/70 hover:text-white",
+                )}
+              >
+                {opt.label}
+                {opt.badge && <span className={cn("text-[11px]", selected ? "text-[#b80068]" : "text-[#fcb5dd]")}>{opt.badge}</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        <InlineCountdown label="Black Friday price ends in" className="justify-center" />
+        <UpgradeButton label={`Upgrade: ${p.dueToday} today`} onClose={onClose} />
+        <Trust />
+        <Dismiss onClose={onClose} />
+      </div>
+    </ModalFrame>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 5. Social proof: a customer quote and rating, then the plan picker  */
+/* ------------------------------------------------------------------ */
+
+export function SocialProofModal({ offer, onClose }: ModalProps) {
+  const [period, setPeriod] = useState<Period>("yearly");
+  const t = offer.testimonial;
+  return (
+    <ModalFrame labelId="upgrade-proof-title" onClose={onClose} className="max-w-[920px]">
+      <div className="grid md:grid-cols-[1fr_440px]">
+        <div className="flex flex-col gap-6 bg-[linear-gradient(160deg,rgba(149,0,84,0.35)_0%,rgba(15,15,15,0)_60%)] p-6 md:p-8">
+          <Badges offer={offer} first="Black Friday offer" />
+          <h2 id="upgrade-proof-title" className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] md:text-[32px]">
+            Teams like yours made the switch.
+            <span className="block text-balance text-[#fcb5dd]">
+              Join them at {offer.discount} off
+            </span>
+          </h2>
+
+          <figure className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-5">
+            <div className="flex gap-0.5 text-[#fbbf24]" aria-label="5 out of 5 stars">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="size-4 fill-current" />
+              ))}
+            </div>
+            <blockquote className="text-[15px] leading-6 text-white/90">“{t.quote}”</blockquote>
+            <figcaption className="flex items-center gap-3">
+              <img src={t.avatar} alt="" className="size-10 rounded-full object-cover" />
+              <span className="flex flex-col">
+                <span className="text-sm font-semibold">{t.name}</span>
+                <span className="text-xs text-white/55">{t.role}</span>
+              </span>
+            </figcaption>
+          </figure>
+
+          <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-white/75">
+            <span className="flex items-center gap-1.5">
+              <Star className="size-4 fill-[#fbbf24] text-[#fbbf24]" />
+              <strong className="text-white">4.6</strong> on G2
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Star className="size-4 fill-[#fbbf24] text-[#fbbf24]" />
+              <strong className="text-white">4.7</strong> on GetApp
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 border-t border-white/10 p-6 md:border-t-0 md:border-l md:p-8 md:pt-16">
+          <InlineCountdown />
+          <PlanOptions offer={offer} value={period} onChange={setPeriod} />
+          <DueToday offer={offer} period={period} />
+          <UpgradeButton label={`Upgrade to ${offer.plan}`} onClose={onClose} />
+          <Trust />
+          <Dismiss onClose={onClose} />
+        </div>
+      </div>
+    </ModalFrame>
+  );
+}

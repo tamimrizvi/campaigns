@@ -45,7 +45,7 @@ import {
 import { cn } from "@/lib/utils";
 import Paywall from "@/components/dashboard/Paywall";
 import TrialNudge from "@/components/dashboard/TrialNudge";
-import { useChoice, useVariants } from "@/lib/variants";
+import { ACTIVE_TRIALS, useChoice, useVariants } from "@/lib/variants";
 
 const A = "/assets/dashboard";
 
@@ -343,11 +343,15 @@ function AutomationTools() {
   );
 }
 
-function TokenExpiredToast({ onDismiss }: { onDismiss: () => void }) {
+function TokenExpiredToast({ onDismiss, raised }: { onDismiss: () => void; raised?: boolean }) {
   return (
     <div
       role="alert"
-      className="fixed inset-x-3 bottom-3 z-40 mx-auto max-w-[630px] rounded-2xl border border-[#f6d7b8] bg-[#fff6ee] p-5 shadow-[0_12px_32px_rgba(17,24,39,0.12)] md:bottom-4 md:left-[86px]"
+      className={cn(
+        "fixed inset-x-3 z-40 mx-auto max-w-[630px] rounded-2xl border border-[#f6d7b8] bg-[#fff6ee] p-5 shadow-[0_12px_32px_rgba(17,24,39,0.12)] md:left-[86px]",
+        // Sits above the upgrade-modal switcher when that bar is showing.
+        raised ? "bottom-16" : "bottom-3 md:bottom-4",
+      )}
     >
       <p className="flex items-center gap-2 text-base font-semibold text-[#1f2937]">
         <TriangleAlert className="size-5 text-[#f08a24]" />
@@ -496,7 +500,7 @@ export default function Dashboard() {
         </button>
       </div>
 
-      {toast && <TokenExpiredToast onDismiss={() => setToast(false)} />}
+      {toast && <TokenExpiredToast onDismiss={() => setToast(false)} raised={ACTIVE_TRIALS.includes(user.plan)} />}
       <TrialNudge />
     </div>
   );

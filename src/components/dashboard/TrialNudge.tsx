@@ -3,7 +3,10 @@
 import { useEffect } from "react";
 
 import { DealModalView, type ModalContent } from "@/components/modals/DealModal";
-import { ACTIVE_TRIALS, useChoice, useVariants, type UserPlan } from "@/lib/variants";
+import { cn } from "@/lib/utils";
+import { ACTIVE_TRIALS, TRIAL_MODAL_VARIANTS, useChoice, useVariants, type UserPlan } from "@/lib/variants";
+import { TRIAL_OFFERS } from "./trial/offers";
+import { CompactModal, KeepVsLoseModal, PlanPickerModal, SocialProofModal } from "./trial/UpgradeModals";
 
 const A = "/assets/modals";
 
@@ -55,7 +58,7 @@ const TRIAL_CONTENT: Partial<Record<UserPlan, ModalContent>> = {
 };
 
 export default function TrialNudge() {
-  const { user, trialModalOpen, setTrialModalOpen } = useVariants();
+  const { user, trialModalOpen, setTrialModalOpen, trialModalVariant } = useVariants();
   const arrival = useChoice("trialModal") === "arrival";
   const isTrial = ACTIVE_TRIALS.includes(user.plan);
 
@@ -75,6 +78,69 @@ export default function TrialNudge() {
   }, [isTrial, arrival, user.plan, setTrialModalOpen]);
 
   const content = TRIAL_CONTENT[user.plan];
-  if (!trialModalOpen || !content) return null;
-  return <DealModalView content={content} labelId="trial-nudge-title" onClose={() => setTrialModalOpen(false)} />;
+  const offer = TRIAL_OFFERS[user.plan];
+  if (!content || !offer) return null;
+
+  const close = () => setTrialModalOpen(false);
+  return (
+    <>
+      {trialModalOpen && (
+        <>
+          {trialModalVariant === "photo" && <DealModalView content={content} labelId="trial-nudge-title" onClose={close} />}
+          {trialModalVariant === "picker" && <PlanPickerModal offer={offer} onClose={close} />}
+          {trialModalVariant === "keep" && <KeepVsLoseModal offer={offer} onClose={close} />}
+          {trialModalVariant === "compact" && <CompactModal offer={offer} onClose={close} />}
+          {trialModalVariant === "proof" && <SocialProofModal offer={offer} onClose={close} />}
+        </>
+      )}
+      <ModalVariantBar />
+    </>
+  );
+}
+
+// Testing aid: switch between the upgrade modal designs. Shows only where there are variations
+// (trial users on the dashboard) and sits above the modal backdrop so it works while one is open.
+function ModalVariantBar() {
+  const { trialModalOpen, setTrialModalOpen, trialModalVariant, setTrialModalVariant } = useVariants();
+  return (
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex justify-center px-4">
+      <div
+        role="radiogroup"
+        aria-label="Upgrade modal design"
+        className="pointer-events-auto flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/10 bg-[#1b1b1b]/90 p-1 font-sans text-white shadow-2xl backdrop-blur"
+      >
+        <span className="shrink-0 px-3 text-xs font-medium text-white/50">Upgrade modal</span>
+        {TRIAL_MODAL_VARIANTS.map((v) => {
+          const selected = trialModalVariant === v.id;
+          return (
+            <button
+              key={v.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => {
+                setTrialModalVariant(v.id);
+                setTrialModalOpen(true);
+              }}
+              className={cn(
+                "shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition",
+                selected ? "bg-brand-pink text-white" : "text-white/70 hover:bg-white/10 hover:text-white",
+              )}
+            >
+              {v.label}
+            </button>
+          );
+        })}
+        {trialModalOpen && (
+          <button
+            type="button"
+            onClick={() => setTrialModalOpen(false)}
+            className="shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs text-white/50 hover:text-white"
+          >
+            Close
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }
