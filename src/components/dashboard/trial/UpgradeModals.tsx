@@ -236,14 +236,27 @@ function UpgradeButton({ label, onClose, className }: { label: string; onClose: 
 }
 
 /** Sticky phone footer: the upgrade button plus what it costs today. */
-function MobileFooter({ offer, period, label, onClose }: { offer: TrialOffer; period: Period; label: string; onClose: () => void }) {
+function MobileFooter({
+  offer,
+  period,
+  label,
+  onClose,
+  showSave = true,
+}: {
+  offer: TrialOffer;
+  period: Period;
+  label: string;
+  onClose: () => void;
+  /** Off when the button label already states the saving. */
+  showSave?: boolean;
+}) {
   const p = offer.periods[period];
   return (
     <div className="flex flex-col gap-2">
       <UpgradeButton label={label} onClose={onClose} />
       <p className="text-center text-xs text-white/55">
         {p.billed}
-        {p.save && <span className="text-shimmer font-semibold"> • {p.save}</span>}
+        {showSave && p.save && <span className="text-shimmer font-semibold"> • {p.save}</span>}
       </p>
     </div>
   );
@@ -330,12 +343,14 @@ export function PlanPickerModal({ offer, onClose }: ModalProps) {
 
 export function KeepVsLoseModal({ offer, onClose }: ModalProps) {
   const yearly = offer.periods.yearly;
+  // Lead with the saving: "Keep Standard & save $120".
+  const ctaLabel = yearly.save ? `Keep ${offer.plan} & ${yearly.save.toLowerCase()}` : `Keep ${offer.plan}`;
   return (
     <ModalFrame
       labelId="upgrade-keep-title"
       onClose={onClose}
       className="max-w-[720px]"
-      footer={<MobileFooter offer={offer} period="yearly" label={`Keep ${offer.plan}`} onClose={onClose} />}
+      footer={<MobileFooter offer={offer} period="yearly" label={ctaLabel} onClose={onClose} showSave={false} />}
     >
       <div className="flex flex-col gap-6 p-6 md:p-8">
         <div className="flex flex-col gap-3 pr-10">
@@ -392,9 +407,9 @@ export function KeepVsLoseModal({ offer, onClose }: ModalProps) {
         </table>
 
         <div className="flex flex-col gap-3">
-          <UpgradeButton label={`Keep ${offer.plan}: ${yearly.dueToday} today`} onClose={onClose} className="hidden md:flex" />
+          <UpgradeButton label={ctaLabel} onClose={onClose} className="hidden md:flex" />
           <p className="hidden text-center text-xs text-white/55 md:block">
-            ${yearly.perMonth}/mo, {yearly.billed} • {yearly.save}
+            {yearly.dueToday} today • ${yearly.perMonth}/mo, billed yearly
           </p>
           <Dismiss onClose={onClose} label="I’ll lose access when my trial ends" />
         </div>
