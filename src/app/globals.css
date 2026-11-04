@@ -250,3 +250,50 @@ h3 {
     animation: none;
   }
 }
+
+/* Page-load entrance on the marketing pages: hero pieces fade up one after another.
+   Set the stagger with style={{ "--rise-delay": "120ms" }}. */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.rise-in {
+  animation: rise-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--rise-delay, 0ms) both;
+}
+.drop-in {
+  animation: drop-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fade-in-late {
+  animation: fade-in 1.2s ease-out 0.5s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  .drop-in,
+  .fade-in-late {
+    animation: none;
+  }
+}

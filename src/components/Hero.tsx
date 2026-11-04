@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import type { CSSProperties } from "react";
 import HeroBackdrop from "@/components/HeroBackdrop";
 import WaitlistForm from "@/components/WaitlistForm";
 const ASSET = "/assets/hero";
@@ -67,7 +68,7 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
       {/* Decorative floating images (hidden below lg, scaled down below xl) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 mx-auto hidden max-w-[1440px] lg:block"
+        className="fade-in-late pointer-events-none absolute inset-0 mx-auto hidden max-w-[1440px] lg:block"
       >
         {decorations.map((d) => (
           <img
@@ -87,7 +88,7 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
           <div className="flex flex-col items-center gap-10 lg:gap-[clamp(24px,4vh,48px)]">
             <div className="flex w-full max-w-[896px] flex-col items-center gap-4">
               {/* Platforms badge */}
-              <div className="flex max-w-full items-center gap-2 rounded-full bg-[#212121] py-0 pr-3 min-h-[37px]">
+              <div className="rise-in flex max-w-full items-center gap-2 rounded-full bg-[#212121] py-0 pr-3 min-h-[37px]">
                 <ul className="flex shrink-0 items-center" aria-label="Supported platforms">
                   {socialIcons.map((icon, i) => (
                     <li
@@ -108,11 +109,11 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
 
               {/* Heading + discount */}
               <div className="flex flex-col items-center gap-4 px-4 pt-2">
-                <h1 className="text-center text-[44px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-6xl md:text-7xl lg:text-[96px] lg:leading-[119px] lg:whitespace-nowrap">
+                <h1 style={{ "--rise-delay": "90ms" } as CSSProperties} className="rise-in text-center text-[44px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-6xl md:text-7xl lg:text-[96px] lg:leading-[119px] lg:whitespace-nowrap">
                   Our lowest price ever
                 </h1>
 
-                <p className="flex items-end gap-3 sm:gap-4" aria-label="up to 50% OFF on all plans">
+                <p className="rise-in flex items-end gap-3 sm:gap-4" aria-label="up to 50% OFF on all plans" style={{ "--rise-delay": "180ms" } as CSSProperties}>
                   <span className="flex flex-col items-start gap-3" aria-hidden="true">
                     <span className="pl-3 text-lg font-bold leading-none tracking-[-1px] sm:pl-4 sm:text-2xl">
                       up to
@@ -146,9 +147,11 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
 
             {/* CTA: deal button, or the email waitlist field */}
             {variant === "waitlist" ? (
-              <WaitlistForm />
+              <div className="rise-in flex w-full flex-col items-center" style={{ "--rise-delay": "280ms" } as CSSProperties}>
+                <WaitlistForm />
+              </div>
             ) : (
-              <div className="flex w-full flex-col items-center gap-4">
+              <div className="rise-in flex w-full flex-col items-center gap-4" style={{ "--rise-delay": "280ms" } as CSSProperties}>
                 <a
                   href={cta.href}
                   className="flex w-full max-w-[464px] items-center justify-center gap-3 rounded-full px-8 py-4 font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
@@ -166,7 +169,7 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
           </div>
 
           {/* Ratings row */}
-          <ul className="flex flex-wrap items-center justify-center gap-x-8 gap-y-6 py-4 font-sans sm:gap-x-0 lg:py-[clamp(0px,1vh,16px)]">
+          <ul style={{ "--rise-delay": "380ms" } as CSSProperties} className="rise-in flex flex-wrap items-center justify-center gap-x-8 gap-y-6 py-4 font-sans sm:gap-x-0 lg:py-[clamp(0px,1vh,16px)]">
             {ratings.map((r, i) => (
               <li key={r.title} className="flex items-center">
                 {i > 0 && (
