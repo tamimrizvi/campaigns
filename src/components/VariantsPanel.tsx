@@ -11,13 +11,25 @@ import {
   CHOICES,
   MODALS,
   SECTIONS,
-  USER_PLANS,
+  STATUSES,
   VARIANTS,
+  isPaid,
   useVariants,
   type ArrivalModal,
+  type ChoiceId,
+  type PaidPlan,
   type SectionId,
-  type UserPlan,
 } from "@/lib/variants";
+import {
+  GATES,
+  LIMITS,
+  PLAN_SHORT,
+  gatesFor,
+  limitTarget,
+  offersFor,
+  type GateId,
+  type LimitId,
+} from "@/components/dashboard/bf/segments";
 
 // Pages you can jump between while testing.
 const PAGES = [
@@ -31,7 +43,8 @@ export default function VariantsPanel() {
   const { values, setVariant, reset } = useVariants();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  // The dashboard has its own help buttons bottom-right, so settings moves to the top-right there.
+  // The dashboard has help buttons bottom-right and the Black Friday strip along the top, so
+  // settings sits just above the help buttons there.
   const onDashboard = pathname === "/dashboard";
   // The current page's section comes first.
   const currentSection: SectionId = onDashboard ? "dashboard" : "landing";
@@ -58,7 +71,7 @@ export default function VariantsPanel() {
       ref={rootRef}
       className={cn(
         "fixed right-4 z-[60] flex items-end gap-2 font-sans",
-        onDashboard ? "top-4 flex-col-reverse" : "bottom-4 flex-col",
+        onDashboard ? "right-[25px] bottom-[164px] flex-col" : "bottom-4 flex-col",
       )}
     >
       {open && (
@@ -66,7 +79,7 @@ export default function VariantsPanel() {
           id="variants-panel"
           role="dialog"
           aria-label="Page variations"
-          className="max-h-[calc(100svh-80px)] w-[280px] overflow-y-auto rounded-2xl border border-white/10 bg-[#1b1b1b]/95 p-4 text-white shadow-2xl backdrop-blur"
+          className={cn("w-[320px]", onDashboard ? "max-h-[calc(100svh-232px)]" : "max-h-[calc(100svh-80px)]", "max-w-[calc(100vw-32px)] overflow-y-auto rounded-2xl border border-white/10 bg-[#1b1b1b]/95 p-4 text-white shadow-2xl backdrop-blur")}
         >
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-semibold">Page variations</p>
@@ -220,70 +233,265 @@ function ModalSettings({ onPreview }: { onPreview: () => void }) {
   );
 }
 
-// Pick which user you're viewing the dashboard as; the options below apply to that user only.
+// Pick which user you're viewing the dashboard as (plan, then billing and status), see the
+// Black Friday offers that segment gets, then try each surface. Options apply to that user only.
+const FAMILIES = [
+  { value: "trial", label: "Trial" },
+  { value: "standard", label: "Standard" },
+  { value: "advanced", label: "Advanced" },
+  { value: "agency", label: "Agency" },
+] as const;
+type Family = (typeof FAMILIES)[number]["value"];
+
+const TRIALS = [
+  { value: "trial-standard", label: "Standard" },
+  { value: "trial-advanced", label: "Advanced" },
+  { value: "trial-agency", label: "Agency" },
+  { value: "trial-expired", label: "Expired" },
+] as const;
+
 function DashboardUserSettings({ onPreview }: { onPreview: () => void }) {
-  const { user, setUser, choices, setChoice, setTrialModalOpen } = useVariants();
-  const billed = USER_PLANS.find((p) => p.id === user.plan)?.billed;
+  const { user, setUser, choices, setChoice, setTrialModalOpen, setSurface, setPaywallOpen, dashView, setDashView, replaySession } =
+    useVariants();
+  const paid = isPaid(user.plan);
+  const family: Family = paid ? (user.plan as Family) : "trial";
+  const status = STATUSES.find((st) => st.id === user.status)!;
+  const churned = paid && user.status === "churned";
+  const offers = paid ? offersFor(user.plan as PaidPlan, user.billing) : [];
+  const hasDeal = paid && !churned && offers.length > 0;
+  const gates = paid ? gatesFor(user.plan as PaidPlan) : [];
+  const [gate, setGate] = useState<GateId | "">("");
+  const [limit, setLimit] = useState<LimitId>("accounts");
+  const gateValue = gate && gates.includes(gate) ? gate : gates[0];
+
+  const choice = (id: ChoiceId) => {
+    const c = CHOICES.find((x) => x.id === id)!;
+    return (
+      <Segmented
+        label={c.label}
+        options={c.options}
+        value={choices[c.id] as string}
+        onChange={(value) => setChoice(c.id, value as never)}
+        stretch
+      />
+    );
+  };
+  const open = (fn: () => void) => () => {
+    onPreview();
+    setPaywallOpen(false);
+    fn();
+  };
 
   return (
     <div className="flex flex-col gap-3">
-      <label className="flex items-center justify-between gap-3">
-        <span className="text-sm font-medium">Viewing as</span>
-        <select
-          value={user.plan}
-          onChange={(e) => setUser({ ...user, plan: e.target.value as UserPlan })}
-          className="max-w-[150px] shrink-0 cursor-pointer rounded-lg border border-white/15 bg-[#2a2a2a] px-2 py-1 text-xs text-white outline-none focus:border-white/40"
-        >
-          {USER_PLANS.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      {billed && (
+      {/* Who */}
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium">Viewing as</p>
         <Segmented
-          label="Billing period"
-          options={BILLING.map((b) => ({ value: b.id, label: b.label }))}
-          value={user.billing}
-          onChange={(billing) => setUser({ ...user, billing })}
+          label="Plan"
+          options={FAMILIES}
+          value={family}
+          onChange={(f) => setUser({ ...user, plan: f === "trial" ? "trial-standard" : f })}
           stretch
         />
-      )}
-
-      <div className="flex flex-col gap-3 rounded-xl bg-white/5 p-3">
-        {CHOICES.filter((c) => !("onlyFor" in c) || c.onlyFor.includes(user.plan)).map((c) => (
-          <div key={c.id} className="flex flex-col gap-2">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-sm font-medium">{c.label}</p>
-                <p className="text-xs leading-4 text-white/50">{c.description}</p>
-              </div>
-              {c.id === "trialModal" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onPreview();
-                    setTrialModalOpen(true);
-                  }}
-                  className="shrink-0 cursor-pointer rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/80 transition hover:border-white/30 hover:bg-white/10 hover:text-white"
-                >
-                  Preview
-                </button>
-              )}
-            </div>
+        {family === "trial" ? (
+          <Segmented label="Trial" options={TRIALS} value={user.plan as (typeof TRIALS)[number]["value"]} onChange={(plan) => setUser({ ...user, plan })} stretch />
+        ) : (
+          <>
             <Segmented
-              label={c.label}
-              options={c.options}
-              value={choices[c.id]}
-              onChange={(value) => setChoice(c.id, value)}
+              label="Billing period"
+              options={BILLING.map((b) => ({ value: b.id, label: b.label }))}
+              value={user.billing}
+              onChange={(billing) => setUser({ ...user, billing })}
               stretch
             />
-          </div>
-        ))}
+            <div role="radiogroup" aria-label="Subscription status" className="grid grid-cols-2 gap-1 rounded-2xl bg-white/10 p-0.5">
+              {STATUSES.map((st) => {
+                const selected = user.status === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setUser({ ...user, status: st.id })}
+                    className={cn(
+                      "flex cursor-pointer items-center justify-center gap-1 rounded-full px-2 py-1 text-xs font-medium transition",
+                      selected ? "bg-brand-pink text-white" : "text-white/60 hover:text-white",
+                    )}
+                  >
+                    {st.short}
+                    {"later" in st && <span className="rounded bg-white/15 px-1 text-[9px] tracking-wide uppercase">Later</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+        <p className="text-[11px] text-white/35">API users: coming later.</p>
+      </div>
+
+      {/* What this segment gets */}
+      {paid && (
+        <div className="flex flex-col gap-2 rounded-xl bg-white/5 p-3">
+          <p className="text-[11px] font-semibold tracking-[0.06em] text-white/40 uppercase">Black Friday offers</p>
+          {churned ? (
+            <p className="text-xs leading-4 text-white/70">Churned users only see the paywall, with win-back copy on the coupon.</p>
+          ) : offers.length === 0 ? (
+            <p className="text-xs leading-4 text-white/70">None: already on the top plan at the best price. Black Friday surfaces stay hidden.</p>
+          ) : (
+            <ul className="flex flex-wrap gap-1.5">
+              {offers.map((o) => (
+                <li key={o.id} className="rounded-full border border-white/15 px-2 py-0.5 text-[11px] text-white/80">
+                  {PLAN_SHORT[o.plan]} {o.period} <span className="font-semibold text-[#fcb5dd]">-{o.discount}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {"later" in status && (
+            <p className="text-xs leading-4 text-amber-200/80">{status.label}: own flow comes later; showing the active-plan flow for now.</p>
+          )}
+        </div>
+      )}
+
+      {/* Surfaces */}
+      <div className="flex flex-col gap-3 rounded-xl bg-white/5 p-3">
+        <p className="text-[11px] font-semibold tracking-[0.06em] text-white/40 uppercase">Surfaces</p>
+
+        {!paid &&
+          CHOICES.filter((c) => "onlyFor" in c && c.onlyFor.includes(user.plan) || c.id === "upgradeButton").map((c) =>
+            user.plan === "trial-expired" && c.id === "upgradeButton" ? null : (
+              <div key={c.id} className="flex flex-col gap-2">
+                <Row
+                  label={c.label}
+                  description={c.description}
+                  action={c.id === "trialModal" ? { label: "Preview", onClick: open(() => setTrialModalOpen(true)) } : undefined}
+                />
+                {choice(c.id)}
+              </div>
+            ),
+          )}
+        {user.plan === "trial-expired" && <p className="text-xs text-white/60">Expired trials only see the paywall.</p>}
+
+        {churned && (
+          <Row label="Paywall" description="What churned users see instead of the dashboard." />
+        )}
+
+        {paid && !churned && (
+          <>
+            {hasDeal && (
+              <div className="flex flex-col gap-2">
+                <Row
+                  label="Arrival"
+                  description="First visit opens the upgrade modal. Later visits get a 30s snackbar, bottom left."
+                  action={{ label: "Replay", onClick: open(replaySession) }}
+                />
+                {choice("session")}
+              </div>
+            )}
+            {hasDeal && (
+              <div className="flex flex-col gap-2">
+                <Row label="Persistent banner" description="Strip across the top of every page." />
+                {choice("topBanner")}
+              </div>
+            )}
+            <div className="flex flex-col gap-2">
+              <Row label="Upgrade button" description="Next to Compose Post. Opens the upgrade modal." />
+              {choice("upgradeButton")}
+            </div>
+            {hasDeal && (
+              <div className="flex flex-col gap-2">
+                <Row label="Dashboard banner" description="Below Content Creation & Automation Tools." />
+                {choice("homeBanner")}
+              </div>
+            )}
+            {hasDeal && (
+              <Row
+                label="Upgrade modal"
+                description="Nudges to this segment’s offers."
+                action={{ label: "Preview", onClick: open(() => setSurface({ kind: "upgrade" })) }}
+              />
+            )}
+            {hasDeal && (
+              <Row
+                label="Snackbar"
+                description="Returning sessions, 30s."
+                action={{ label: "Preview", onClick: open(() => setSurface({ kind: "snackbar" })) }}
+              />
+            )}
+            {hasDeal && gates.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <Row
+                  label="Feature gate"
+                  description="Also on locked items: Inbox, Approvals, Workspace."
+                  action={{ label: "Preview", onClick: open(() => setSurface({ kind: "gate", gate: gateValue })) }}
+                />
+                <Select value={gateValue} onChange={(v) => setGate(v as GateId)} options={gates.map((g) => ({ value: g, label: GATES[g].label }))} />
+              </div>
+            )}
+            {hasDeal && limitTarget(user.plan as PaidPlan) && (
+              <div className="flex flex-col gap-2">
+                <Row
+                  label="Usage limit hit"
+                  action={{ label: "Preview", onClick: open(() => setSurface({ kind: "limit", limit })) }}
+                />
+                <Select
+                  value={limit}
+                  onChange={(v) => setLimit(v as LimitId)}
+                  options={(Object.keys(LIMITS) as LimitId[]).map((l) => ({ value: l, label: LIMITS[l].label }))}
+                />
+              </div>
+            )}
+            <Row
+              label="Billing & plan page"
+              description="Also from the avatar, bottom of the sidebar."
+              action={
+                dashView === "billing"
+                  ? { label: "Home", onClick: open(() => setDashView("home")) }
+                  : { label: "Open", onClick: open(() => setDashView("billing")) }
+              }
+            />
+            <Row label="Paywall" description="From “View all plans and features”." action={{ label: "Open", onClick: open(() => setPaywallOpen(true)) }} />
+          </>
+        )}
       </div>
     </div>
+  );
+}
+
+function Row({ label, description, action }: { label: string; description?: string; action?: { label: string; onClick: () => void } }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <p className="text-sm font-medium">{label}</p>
+        {description && <p className="text-xs leading-4 text-white/50">{description}</p>}
+      </div>
+      {action && (
+        <button
+          type="button"
+          onClick={action.onClick}
+          className="shrink-0 cursor-pointer rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/80 transition hover:border-white/30 hover:bg-white/10 hover:text-white"
+        >
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+  return (
+    <select
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full cursor-pointer rounded-lg border border-white/15 bg-[#2a2a2a] px-2 py-1.5 text-xs text-white outline-none focus:border-white/40"
+    >
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
   );
 }
 

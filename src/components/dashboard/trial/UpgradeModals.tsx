@@ -35,7 +35,7 @@ type ModalProps = { offer: TrialOffer; onClose: () => void };
 /* Shared pieces                                                       */
 /* ------------------------------------------------------------------ */
 
-function ModalFrame({
+export function ModalFrame({
   labelId,
   onClose,
   className,
@@ -128,7 +128,7 @@ function Badges({ offer, first = "Ends soon" }: { offer: TrialOffer; first?: str
 }
 
 /** One-line countdown, e.g. "Deal ends in 27d 18h 56m 05s". */
-function InlineCountdown({ label = "Deal ends in", className }: { label?: string; className?: string }) {
+export function InlineCountdown({ label = "Deal ends in", className }: { label?: string; className?: string }) {
   const { days, hours, minutes, seconds } = useCountdown();
   return (
     <p className={cn("flex items-center gap-2 text-sm text-white/80", className)}>
@@ -294,7 +294,7 @@ function DueToday({ offer, period }: { offer: TrialOffer; period: Period }) {
   );
 }
 
-function Trust() {
+export function Trust() {
   return (
     <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/55">
       <span className="flex items-center gap-1.5">
@@ -307,7 +307,7 @@ function Trust() {
   );
 }
 
-function Dismiss({ onClose, label = "I’ll pay full price later" }: { onClose: () => void; label?: string }) {
+export function Dismiss({ onClose, label = "I’ll pay full price later" }: { onClose: () => void; label?: string }) {
   return (
     <button type="button" onClick={onClose} className="mx-auto block cursor-pointer text-sm text-white/70 hover:text-white hover:underline">
       {label}

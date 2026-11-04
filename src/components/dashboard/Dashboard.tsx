@@ -17,6 +17,7 @@ import {
   Ellipsis,
   EllipsisVertical,
   ExternalLink,
+  Lock,
   HelpCircle,
   House,
   Image as ImageIcon,
@@ -45,7 +46,10 @@ import {
 import { cn } from "@/lib/utils";
 import Paywall from "@/components/dashboard/Paywall";
 import TrialNudge from "@/components/dashboard/TrialNudge";
-import { useChoice, useVariants } from "@/lib/variants";
+import BillingPage from "@/components/dashboard/bf/BillingPage";
+import { BfHomeBanner, BfSurfaces, BfTopBanner, useBfUser } from "@/components/dashboard/bf/BlackFriday";
+import { GATES, paywallCopy, type GateId } from "@/components/dashboard/bf/segments";
+import { ACTIVE_TRIALS, isPaid, useChoice, useVariants } from "@/lib/variants";
 
 const A = "/assets/dashboard";
 
@@ -53,11 +57,11 @@ const A = "/assets/dashboard";
 /* Data                                                                */
 /* ------------------------------------------------------------------ */
 
-const NAV: { label: string; icon: LucideIcon; active?: boolean }[] = [
+const NAV: { label: string; icon: LucideIcon; active?: boolean; gate?: GateId }[] = [
   { label: "Home", icon: House, active: true },
   { label: "AI Studio", icon: Sparkles },
   { label: "Publisher", icon: CalendarDays },
-  { label: "Inbox", icon: Inbox },
+  { label: "Inbox", icon: Inbox, gate: "inbox" },
   { label: "Analytics", icon: ChartPie },
   { label: "Listening", icon: Rss },
   { label: "Library", icon: Images },
@@ -74,12 +78,12 @@ const TABS: { label: string; icon: LucideIcon }[] = [
   { label: "Content", icon: Newspaper },
 ];
 
-const QUICK_ACTIONS: { label: string; icon: LucideIcon; color: string }[] = [
+const QUICK_ACTIONS: { label: string; icon: LucideIcon; color: string; gate?: GateId }[] = [
   { label: "Post", icon: Send, color: "text-[#2f6fed]" },
   { label: "Write", icon: PenLine, color: "text-[#f08a24]" },
   { label: "Media", icon: ImageIcon, color: "text-[#e2457a]" },
   { label: "Reporting", icon: ChartLine, color: "text-[#22a06b]" },
-  { label: "Workspace", icon: Users, color: "text-[#7b5cf0]" },
+  { label: "Workspace", icon: Users, color: "text-[#7b5cf0]", gate: "workspaces" },
 ];
 
 const CREATIONS: { src: string; caption?: string }[] = [
@@ -106,7 +110,19 @@ const TOOLS: Tool[] = [
 /* Pieces                                                              */
 /* ------------------------------------------------------------------ */
 
+/** Opens the Black Friday gate modal when this user's plan doesn't include the feature. */
+function useGate() {
+  const bf = useBfUser();
+  const { setSurface } = useVariants();
+  return (gate?: GateId) => {
+    if (!gate || !bf || !GATES[gate].needs(bf.plan)) return null;
+    return () => setSurface({ kind: "gate", gate });
+  };
+}
+
 function Sidebar() {
+  const gateFor = useGate();
+  const { dashView, setDashView } = useVariants();
   return (
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[86px] flex-col items-center overflow-y-auto border-r border-[#e9ecf1] bg-white py-3 md:flex">
       <a href="#" className="flex flex-col items-center gap-0.5">
@@ -115,24 +131,34 @@ function Sidebar() {
       </a>
 
       <nav aria-label="Main" className="mt-[clamp(8px,2vh,20px)] flex flex-col items-center gap-[clamp(4px,1.4vh,18px)]">
-        {NAV.map(({ label, icon: Icon, active }) => (
-          <a
-            key={label}
-            href="#"
-            aria-current={active ? "page" : undefined}
-            className="group flex w-[76px] flex-col items-center gap-1.5 text-[12px] leading-4 text-[#3a3f47]"
-          >
-            <span
-              className={cn(
-                "flex size-9 items-center justify-center rounded-xl transition",
-                active ? "bg-[#2f6fed] text-white shadow-[0_4px_10px_rgba(47,111,237,0.35)]" : "text-[#6b7280] group-hover:bg-[#f1f4f9]",
-              )}
+        {NAV.map(({ label, icon: Icon, active, gate }) => {
+          const current = active && dashView === "home";
+          const locked = gateFor(gate);
+          return (
+            <a
+              key={label}
+              href="#"
+              aria-current={current ? "page" : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                if (locked) locked();
+                else if (active) setDashView("home");
+              }}
+              className="group flex w-[76px] flex-col items-center gap-1.5 text-[12px] leading-4 text-[#3a3f47]"
             >
-              <Icon className="size-[18px]" strokeWidth={1.75} />
-            </span>
-            {label}
-          </a>
-        ))}
+              <span
+                className={cn(
+                  "relative flex size-9 items-center justify-center rounded-xl transition",
+                  current ? "bg-[#2f6fed] text-white shadow-[0_4px_10px_rgba(47,111,237,0.35)]" : "text-[#6b7280] group-hover:bg-[#f1f4f9]",
+                )}
+              >
+                <Icon className="size-[18px]" strokeWidth={1.75} />
+                {locked && <LockDot />}
+              </span>
+              {label}
+            </a>
+          );
+        })}
       </nav>
 
       <div className="mt-auto flex flex-col items-center gap-[clamp(6px,1.4vh,16px)] pt-3">
@@ -140,39 +166,74 @@ function Sidebar() {
         <IconButton icon={Workflow} label="Automations" />
         <IconButton icon={BookOpen} label="Guides" />
         <span className="h-px w-12 bg-[#e5e7eb]" />
-        <IconButton icon={Stamp} label="Approvals" />
+        <IconButton icon={Stamp} label="Approvals" onClick={gateFor("approvals")} />
         <div className="relative">
           <IconButton icon={Bell} label="Notifications" />
           <span className="absolute -top-2 -right-2 rounded-full bg-[#e5394b] px-1 text-[9px] leading-[14px] font-bold text-white">
             99+
           </span>
         </div>
-        <span className="flex size-9 items-center justify-center rounded-full bg-[#1a73e8] text-sm font-semibold text-white">T</span>
+        <button
+          type="button"
+          onClick={() => setDashView("billing")}
+          aria-label="Account: Billing & plan"
+          title="Billing & plan"
+          className={cn(
+            "flex size-9 items-center justify-center rounded-full bg-[#1a73e8] text-sm font-semibold text-white transition",
+            dashView === "billing" && "ring-2 ring-[#1a73e8]/40 ring-offset-2",
+          )}
+        >
+          T
+        </button>
       </div>
     </aside>
   );
 }
 
-function IconButton({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+function IconButton({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick?: (() => void) | null }) {
   return (
-    <button type="button" aria-label={label} className="rounded-lg p-1.5 text-[#6b7280] transition hover:bg-[#f1f4f9] hover:text-[#1f2937]">
+    <button
+      type="button"
+      aria-label={onClick ? `${label} (upgrade to unlock)` : label}
+      onClick={onClick ?? undefined}
+      className="relative rounded-lg p-1.5 text-[#6b7280] transition hover:bg-[#f1f4f9] hover:text-[#1f2937]"
+    >
       <Icon className="size-[18px]" strokeWidth={1.75} />
+      {onClick && <LockDot />}
     </button>
+  );
+}
+
+/** Small lock on features the user's plan doesn't include. */
+function LockDot() {
+  return (
+    <span aria-hidden className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-[#b80068] text-white ring-2 ring-white">
+      <Lock className="size-2.5" strokeWidth={2.5} />
+    </span>
   );
 }
 
 // Upgrade touchpoint next to Compose Post. Settings → Dashboard picks the design (or hides it) per user.
 function UpgradeButton() {
   const style = useChoice("upgradeButton");
+  const bf = useBfUser();
+  const { user, setSurface, setTrialModalOpen, setPaywallOpen } = useVariants();
   if (style === "hidden") return null;
-  return style === "old" ? <UpgradeButtonOld /> : <UpgradeButtonNew />;
+  // Paid users get their Black Friday upgrade modal; trials their trial nudge; anyone else the plans.
+  const onClick = () => {
+    if (bf) setSurface({ kind: "upgrade" });
+    else if (ACTIVE_TRIALS.includes(user.plan)) setTrialModalOpen(true);
+    else setPaywallOpen(true);
+  };
+  return style === "old" ? <UpgradeButtonOld onClick={onClick} /> : <UpgradeButtonNew onClick={onClick} />;
 }
 
 // Old: tinted magenta button with a crown and the badge inline.
-function UpgradeButtonOld() {
+function UpgradeButtonOld({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
+      onClick={onClick}
       className="flex h-12 items-center gap-2 rounded-xl border border-[#f3c4de] bg-[#fdeef6] pr-2 pl-4 text-sm font-semibold text-[#b80068] transition hover:border-[#eba6cc] hover:bg-[#fbe2ef]"
     >
       <Crown className="size-[18px]" />
@@ -186,10 +247,11 @@ function UpgradeButtonOld() {
 
 // New: magenta "surface" pill (tinted fill, magenta text) with the blue "50% OFF"
 // badge hanging off its bottom edge, as on the landing-page CTAs.
-function UpgradeButtonNew() {
+function UpgradeButtonNew({ onClick }: { onClick: () => void }) {
   return (
     <button
       type="button"
+      onClick={onClick}
       className="relative flex h-12 items-center rounded-full border border-[#f3c4de] bg-[linear-gradient(180deg,#fdf1f7_0%,#fbe1ee_100%)] px-7 text-[15px] font-semibold text-[#b80068] shadow-[0_6px_14px_rgba(184,0,104,0.12)] transition hover:border-[#eba6cc] hover:brightness-[0.98]"
     >
       Upgrade
@@ -389,12 +451,14 @@ function TokenExpiredToast({ onDismiss }: { onDismiss: () => void }) {
 export default function Dashboard() {
   const [tab, setTab] = useState(TABS[0].label);
   const [toast, setToast] = useState(true);
-  const { user, paywallOpen, setPaywallOpen } = useVariants();
+  const { user, paywallOpen, setPaywallOpen, dashView, surface } = useVariants();
+  const gateFor = useGate();
 
-  // A trial-expired user only sees the paywall. Trial users can open it too ("View all plans
-  // and features"), with a way back to the dashboard.
+  // Trial-expired and churned users only see the paywall (churned with win-back copy). Others
+  // can open it too ("View all plans and features"), with a way back to the dashboard.
   if (user.plan === "trial-expired") return <Paywall />;
-  if (paywallOpen) return <Paywall onBack={() => setPaywallOpen(false)} />;
+  if (isPaid(user.plan) && user.status === "churned") return <Paywall copy={paywallCopy(user)} />;
+  if (paywallOpen) return <Paywall copy={paywallCopy(user)} onBack={() => setPaywallOpen(false)} />;
 
   return (
     <div className="min-h-svh bg-[#f7f8fb] font-sans text-[#1f2937]">
@@ -409,6 +473,12 @@ export default function Dashboard() {
           backgroundSize: "24px 24px, 100% 100%",
         }}
       >
+        <BfTopBanner />
+        {dashView === "billing" ? (
+          <div className="px-4 pt-5 pb-32 md:px-8 lg:pt-8">
+            <BillingPage />
+          </div>
+        ) : (
         <div className="mx-auto flex max-w-[1680px] flex-col px-4 pt-5 pb-48 md:px-8 lg:px-[130px] lg:pt-6">
           {/* Top bar */}
           <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
@@ -458,26 +528,32 @@ export default function Dashboard() {
             </div>
 
             <ul className="mt-6 flex flex-wrap justify-center gap-2.5">
-              {QUICK_ACTIONS.map(({ label, icon: Icon, color }) => (
-                <li key={label}>
-                  <button
-                    type="button"
-                    className="flex h-10 items-center gap-2 rounded-xl border border-[#e6e8ee] bg-white px-4 text-[15px] text-[#1f2937] transition hover:border-[#d2d6de]"
-                  >
-                    <Icon className={cn("size-4", color)} />
-                    {label}
-                    <ChevronDown className="size-4 text-[#4b5563]" />
-                  </button>
-                </li>
-              ))}
+              {QUICK_ACTIONS.map(({ label, icon: Icon, color, gate }) => {
+                const locked = gateFor(gate);
+                return (
+                  <li key={label}>
+                    <button
+                      type="button"
+                      onClick={locked ?? undefined}
+                      className="flex h-10 items-center gap-2 rounded-xl border border-[#e6e8ee] bg-white px-4 text-[15px] text-[#1f2937] transition hover:border-[#d2d6de]"
+                    >
+                      <Icon className={cn("size-4", color)} />
+                      {label}
+                      {locked ? <Lock className="size-3.5 text-[#b80068]" aria-label="Upgrade to unlock" /> : <ChevronDown className="size-4 text-[#4b5563]" />}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           <div className="mt-9 flex flex-col gap-6">
             <RecentCreations />
             <AutomationTools />
+            <BfHomeBanner />
           </div>
         </div>
+        )}
       </main>
 
       {/* Floating assistant + help */}
@@ -498,8 +574,10 @@ export default function Dashboard() {
         </button>
       </div>
 
-      {toast && <TokenExpiredToast onDismiss={() => setToast(false)} />}
+      {/* The Black Friday snackbar sits bottom-left, so the token toast steps aside while it's up. */}
+      {toast && dashView === "home" && surface?.kind !== "snackbar" && <TokenExpiredToast onDismiss={() => setToast(false)} />}
       <TrialNudge />
+      <BfSurfaces />
     </div>
   );
 }

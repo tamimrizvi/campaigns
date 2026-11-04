@@ -8,6 +8,7 @@ import CompareFeatures from "@/components/CompareFeatures";
 import DealCta from "@/components/DealCta";
 import { useCountdown } from "@/lib/deal";
 import { cn } from "@/lib/utils";
+import type { PaywallCopy } from "./bf/segments";
 
 const A = "/assets/paywall";
 
@@ -15,7 +16,7 @@ const A = "/assets/paywall";
  * What a trial-expired user sees instead of the dashboard: the deal banner, plan cards,
  * the API plan, the feature comparison and the closing deal banner.
  */
-export default function Paywall({ onBack }: { onBack?: () => void }) {
+export default function Paywall({ onBack, copy }: { onBack?: () => void; copy?: PaywallCopy }) {
   return (
     <div className="font-scope-dm min-h-svh bg-white">
       {/* Same container as the pricing cards below, so the coupon lines up with them. */}
@@ -31,7 +32,7 @@ export default function Paywall({ onBack }: { onBack?: () => void }) {
           </button>
         )}
         {/* Opened from an active trial (onBack): the trial hasn't ended, so use the deal copy. */}
-        <UnlockedBanner trialEnded={!onBack} />
+        <UnlockedBanner trialEnded={!onBack} copy={copy} />
       </div>
       <div className="pt-4 md:pt-8">
         <Pricing
@@ -70,7 +71,7 @@ const COUPON_NOTCHES: React.CSSProperties = {
   WebkitMaskComposite: "source-in",
 };
 
-function UnlockedBanner({ trialEnded }: { trialEnded: boolean }) {
+function UnlockedBanner({ trialEnded, copy }: { trialEnded: boolean; copy?: PaywallCopy }) {
   const { days, hours, minutes, seconds } = useCountdown();
   const units = [
     { value: days, label: "Days" },
@@ -95,10 +96,20 @@ function UnlockedBanner({ trialEnded }: { trialEnded: boolean }) {
 
       <div className="relative flex w-full flex-col gap-4 xl:flex-1 xl:pl-14">
         <span className="w-fit rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5 text-sm font-semibold italic">
-          {trialEnded ? "Your free trial has ended" : "Limited time offer"}
+          {copy?.badge ?? (trialEnded ? "Your free trial has ended" : "Limited time offer")}
         </span>
         <h2 id="unlocked-title" className="font-display text-[34px] leading-[1.15] font-semibold tracking-[-0.035em] md:text-[48px] md:leading-[56px] xl:text-[44px] xl:leading-[52px]">
-          {trialEnded ? (
+          {copy ? (
+            <>
+              {copy.title[0]}
+              {copy.title[1] && (
+                <>
+                  <br />
+                  <span className="text-[#fcb5dd]">{copy.title[1]}</span>
+                </>
+              )}
+            </>
+          ) : trialEnded ? (
             <>
               Your trial is over.
               <br />
@@ -117,12 +128,14 @@ function UnlockedBanner({ trialEnded }: { trialEnded: boolean }) {
           )}
         </h2>
         <p className="font-display font-semibold tracking-[-0.03em]">
-          <span className="text-[26px] md:text-[36px]">{trialEnded ? "Keep going at up to " : "Up to "}</span>
-          <span className="text-[52px] leading-[48px] text-[#fcb5dd] md:text-[72px]">50%</span>
-          <span className="text-[26px] md:text-[36px]">{trialEnded ? " off." : " off on every plan."}</span>
+          <span className="text-[26px] md:text-[36px]">{copy ? copy.offer[0] : trialEnded ? "Keep going at up to " : "Up to "}</span>
+          <span className="text-[52px] leading-[48px] text-[#fcb5dd] md:text-[72px]">{copy ? copy.offer[1] : "50%"}</span>
+          <span className="text-[26px] md:text-[36px]">{copy ? copy.offer[2] : trialEnded ? " off." : " off on every plan."}</span>
         </p>
         <p className="text-base text-white/75">
-          {trialEnded
+          {copy
+            ? copy.note
+            : trialEnded
             ? "Your posts, drafts and connected accounts are right where you left them."
             : "Everything from your trial carries over to whichever plan you pick."}
         </p>

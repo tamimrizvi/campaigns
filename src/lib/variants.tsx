@@ -49,11 +49,24 @@ export const BILLING = [
   { id: "yearly", label: "Yearly" },
 ] as const;
 
-export type UserPlan = (typeof USER_PLANS)[number]["id"];
-export type Billing = (typeof BILLING)[number]["id"];
-export type DashboardUser = { plan: UserPlan; billing: Billing };
+// Where a paid subscription stands. Only "active" and "churned" have their own flow so far.
+export const STATUSES = [
+  { id: "active", label: "Active", short: "Active" },
+  { id: "cancel-scheduled", label: "Cancel scheduled", short: "Cancelling", later: true },
+  { id: "paused", label: "Paused", short: "Paused", later: true },
+  { id: "churned", label: "Churned (cancelled)", short: "Churned" },
+] as const;
 
-const DEFAULT_USER: DashboardUser = { plan: "trial-standard", billing: "monthly" };
+export type UserPlan = (typeof USER_PLANS)[number]["id"];
+export type PaidPlan = "standard" | "advanced" | "agency";
+export type Billing = (typeof BILLING)[number]["id"];
+export type Status = (typeof STATUSES)[number]["id"];
+export type DashboardUser = { plan: UserPlan; billing: Billing; status: Status };
+
+const DEFAULT_USER: DashboardUser = { plan: "trial-standard", billing: "monthly", status: "active" };
+
+export const PAID_PLANS: readonly UserPlan[] = ["standard", "advanced", "agency"];
+export const isPaid = (plan: UserPlan): plan is PaidPlan => PAID_PLANS.includes(plan);
 
 /** Active trials get the Black Friday nudge modal; "trial-expired" gets the paywall instead. */
 export const ACTIVE_TRIALS: readonly UserPlan[] = ["trial-standard", "trial-advanced", "trial-agency"];
@@ -73,7 +86,9 @@ const TRIAL_VARIANT_KEY = "cs-trial-modal-variant";
 
 /** Storage/lookup key for a user, e.g. "trial-active" or "advanced-yearly". */
 export function userKey(user: DashboardUser): string {
-  return USER_PLANS.find((p) => p.id === user.plan)?.billed ? `${user.plan}-${user.billing}` : user.plan;
+  if (!isPaid(user.plan)) return user.plan;
+  const base = `${user.plan}-${user.billing}`;
+  return user.status === "active" ? base : `${base}-${user.status}`;
 }
 
 // Per-user dashboard variations with several options (e.g. old vs new design).
@@ -104,7 +119,48 @@ export const CHOICES = [
     defaultByUser: {} as Record<string, string>,
     onlyFor: ACTIVE_TRIALS,
   },
+  {
+    id: "session",
+    label: "Session",
+    description: "First session opens the upgrade modal; later sessions get a 30s snackbar instead.",
+    options: [
+      { value: "first", label: "First visit" },
+      { value: "returning", label: "Returning" },
+      { value: "off", label: "Off" },
+    ],
+    defaultValue: "first",
+    defaultByUser: {} as Record<string, string>,
+    onlyFor: PAID_PLANS,
+  },
+  {
+    id: "topBanner",
+    label: "Persistent banner",
+    description: "Thin strip across the top of every page.",
+    options: [
+      { value: "off", label: "Off" },
+      { value: "on", label: "On" },
+    ],
+    defaultValue: "on",
+    defaultByUser: {} as Record<string, string>,
+    onlyFor: PAID_PLANS,
+  },
+  {
+    id: "homeBanner",
+    label: "Dashboard banner",
+    description: "Below Content Creation & Automation Tools.",
+    options: [
+      { value: "off", label: "Off" },
+      { value: "on", label: "On" },
+    ],
+    defaultValue: "on",
+    defaultByUser: {} as Record<string, string>,
+    onlyFor: PAID_PLANS,
+  },
 ] as const;
+
+/** A Black Friday surface opened on the dashboard (by the user, or from settings). */
+export type Surface = { kind: "upgrade" } | { kind: "gate"; gate: string } | { kind: "limit"; limit: string } | { kind: "snackbar" };
+export type DashView = "home" | "billing";
 
 export type ChoiceId = (typeof CHOICES)[number]["id"];
 type ChoiceState = { [C in (typeof CHOICES)[number] as C["id"]]: C["options"][number]["value"] };
@@ -155,6 +211,14 @@ type VariantsContextValue = {
   /** Paywall opened by a trial user (e.g. "View all plans and features"); expired trials always see it. */
   paywallOpen: boolean;
   setPaywallOpen: (open: boolean) => void;
+  /** Paid users' Black Friday modal or snackbar on screen. */
+  surface: Surface | null;
+  setSurface: (surface: Surface | null) => void;
+  dashView: DashView;
+  setDashView: (view: DashView) => void;
+  /** Bumped by "Replay" in settings so the first/returning session plays again. */
+  sessionReplay: number;
+  replaySession: () => void;
   reset: () => void;
   /** Modal currently on screen. */
   activeModal: ModalId | null;
@@ -174,6 +238,9 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
   const [trialModalOpen, setTrialModalOpen] = useState(false);
   const [trialModalVariant, setTrialVariantState] = useState<TrialModalVariant>("photo");
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [surface, setSurface] = useState<Surface | null>(null);
+  const [dashView, setDashView] = useState<DashView>("home");
+  const [sessionReplay, setSessionReplay] = useState(0);
   const [activeModal, setActiveModal] = useState<ModalId | null>(null);
   const [arrivalModal, setArrivalState] = useState<ArrivalModal>("off");
 
@@ -189,6 +256,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       setUserState((u) => ({
         plan: USER_PLANS.some((p) => p.id === saved.plan) ? (saved.plan as UserPlan) : u.plan,
         billing: BILLING.some((b) => b.id === saved.billing) ? (saved.billing as Billing) : u.billing,
+        status: STATUSES.some((st) => st.id === saved.status) ? (saved.status as Status) : u.status,
       }));
       const savedChoices = JSON.parse(localStorage.getItem(USER_CHOICES_KEY) ?? "{}") as Record<string, Record<string, unknown>>;
       setUserChoices(pickUserChoices(savedChoices));
@@ -238,6 +306,10 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
 
   const setUser = useCallback((next: DashboardUser) => {
     setUserState(next);
+    // A different user starts on a clean screen.
+    setSurface(null);
+    setPaywallOpen(false);
+    setTrialModalOpen(false);
     try {
       localStorage.setItem(USER_KEY, JSON.stringify(next));
     } catch {}
@@ -269,6 +341,16 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, []);
 
+  const replaySession = useCallback(() => {
+    try {
+      for (const k of Object.keys(sessionStorage)) if (k.startsWith("cs-bf-session-")) sessionStorage.removeItem(k);
+    } catch {}
+    setSurface(null);
+    setDashView("home");
+    setPaywallOpen(false);
+    setSessionReplay((n) => n + 1);
+  }, []);
+
   const openModal = useCallback((id: ModalId) => setActiveModal(id), []);
   const closeModal = useCallback(() => setActiveModal(null), []);
 
@@ -296,6 +378,12 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       setTrialModalVariant,
       paywallOpen,
       setPaywallOpen,
+      surface,
+      setSurface,
+      dashView,
+      setDashView,
+      sessionReplay,
+      replaySession,
       reset,
       activeModal,
       openModal,
@@ -303,7 +391,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       arrivalModal,
       setArrivalModal,
     }),
-    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, trialModalVariant, setTrialModalVariant, paywallOpen, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
+    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, trialModalVariant, setTrialModalVariant, paywallOpen, surface, dashView, sessionReplay, replaySession, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
   );
   return <VariantsContext.Provider value={ctx}>{children}</VariantsContext.Provider>;
 }
