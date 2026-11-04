@@ -73,6 +73,7 @@ export const ACTIVE_TRIALS: readonly UserPlan[] = ["trial-standard", "trial-adva
 
 // Designs of the trial upgrade modal, switched from the bar at the bottom of the dashboard.
 export const TRIAL_MODAL_VARIANTS = [
+  { id: "plans", label: "All plans" },
   { id: "photo", label: "Photo" },
   { id: "picker", label: "Plan picker" },
   { id: "keep", label: "Keep vs lose" },
@@ -82,7 +83,8 @@ export const TRIAL_MODAL_VARIANTS = [
 ] as const;
 
 export type TrialModalVariant = (typeof TRIAL_MODAL_VARIANTS)[number]["id"];
-const TRIAL_VARIANT_KEY = "cs-trial-modal-variant";
+// v2: "All plans" became the default, so earlier saved picks don't hide it.
+const TRIAL_VARIANT_KEY = "cs-trial-modal-variant-v2";
 
 /** Storage/lookup key for a user, e.g. "trial-active" or "advanced-yearly". */
 export function userKey(user: DashboardUser): string {
@@ -109,8 +111,8 @@ export const CHOICES = [
   },
   {
     id: "trialModal",
-    label: "Black Friday nudge modal",
-    description: "Pops up 1.5s after the dashboard loads, once per browser session.",
+    label: "First-session modal",
+    description: "Every plan at Black Friday prices. Pops up 1.5s after the dashboard loads, once per browser session.",
     options: [
       { value: "off", label: "Off" },
       { value: "arrival", label: "On arrival" },
@@ -142,7 +144,7 @@ export const CHOICES = [
     ],
     defaultValue: "on",
     defaultByUser: {} as Record<string, string>,
-    onlyFor: PAID_PLANS,
+    onlyFor: [...PAID_PLANS, ...ACTIVE_TRIALS],
   },
   {
     id: "homeBanner",
@@ -236,7 +238,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
   const [user, setUserState] = useState<DashboardUser>(DEFAULT_USER);
   const [userChoices, setUserChoices] = useState<UserChoices>({});
   const [trialModalOpen, setTrialModalOpen] = useState(false);
-  const [trialModalVariant, setTrialVariantState] = useState<TrialModalVariant>("photo");
+  const [trialModalVariant, setTrialVariantState] = useState<TrialModalVariant>("plans");
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [surface, setSurface] = useState<Surface | null>(null);
   const [dashView, setDashView] = useState<DashView>("home");

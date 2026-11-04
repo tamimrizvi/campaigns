@@ -144,8 +144,8 @@ export const ALL_PLANS: PlanColumn[] = [
     tagline: "For solo creators managing one brand",
     regular: 29,
     periods: {
-      yearly: { perMonth: 19, billed: "$228 billed yearly", save: "Save $120" },
-      quarterly: { perMonth: 22, billed: "$66 billed quarterly", save: "Save $21" },
+      yearly: { perMonth: 19, billed: "$228 billed yearly", save: "Save $120", discount: "34%" },
+      quarterly: { perMonth: 22, billed: "$66 billed quarterly", save: "Save $21", discount: "25%" },
       monthly: { perMonth: 29, billed: "$29 billed monthly" },
     },
     features: ["5 social accounts", "1 workspace & 1 user", "Unlimited posting", "25,225 AI credits / month", "Planner & analytics"],
@@ -168,8 +168,8 @@ export const ALL_PLANS: PlanColumn[] = [
     tagline: "For agencies running social for clients",
     regular: 139,
     periods: {
-      yearly: { perMonth: 69, billed: "$834 billed yearly", save: "Save $834" },
-      quarterly: { perMonth: 90, billed: "$271.05 billed quarterly", save: "Save $145" },
+      yearly: { perMonth: 69, billed: "$834 billed yearly", save: "Save $834", discount: "50%" },
+      quarterly: { perMonth: 90, billed: "$271.05 billed quarterly", save: "Save $145", discount: "35%" },
       monthly: { perMonth: 139, billed: "$139 billed monthly" },
     },
     features: [

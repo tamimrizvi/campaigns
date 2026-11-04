@@ -40,15 +40,21 @@ export function ModalFrame({
   onClose,
   className,
   footer,
+  tone = "dark",
+  closeClassName,
   children,
 }: {
   labelId: string;
   onClose: () => void;
   className?: string;
+  /** Light panel for the Black Friday plans modal (matches the landing page). */
+  tone?: "dark" | "light";
+  closeClassName?: string;
   /** Phones only: pinned to the bottom of the sheet so the upgrade button is always in view. */
   footer?: ReactNode;
   children: ReactNode;
 }) {
+  const light = tone === "light";
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -92,15 +98,21 @@ export function ModalFrame({
         aria-modal="true"
         aria-labelledby={labelId}
         className={cn(
-          "modal-panel sheet-panel relative max-h-[88svh] w-full overflow-y-auto rounded-t-[24px] border border-b-0 border-[#303030] bg-[#0f0f0f] pb-[env(safe-area-inset-bottom)] font-sans text-white md:max-h-[calc(100svh-112px)] md:rounded-[32px] md:border-b md:pb-0",
+          "modal-panel sheet-panel relative max-h-[88svh] w-full overflow-y-auto rounded-t-[24px] border border-b-0 pb-[env(safe-area-inset-bottom)] font-sans md:max-h-[calc(100svh-112px)] md:rounded-[32px] md:border-b md:pb-0",
+          light ? "border-[#e6e8ee] bg-white text-black" : "border-[#303030] bg-[#0f0f0f] text-white",
           className,
         )}
       >
         {/* Grab handle (phones) */}
-        <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/25 md:hidden" />
+        <div aria-hidden className={cn("mx-auto mt-2.5 h-1 w-10 rounded-full md:hidden", light ? "bg-black/15" : "bg-white/25")} />
         {children}
         {footer && (
-          <div className="sticky bottom-0 z-10 border-t border-white/10 bg-[#0f0f0f]/95 px-5 pt-3 pb-4 backdrop-blur md:hidden">
+          <div
+            className={cn(
+              "sticky bottom-0 z-10 border-t px-5 pt-3 pb-4 backdrop-blur md:hidden",
+              light ? "border-black/10 bg-white/95" : "border-white/10 bg-[#0f0f0f]/95",
+            )}
+          >
             {footer}
           </div>
         )}
@@ -109,7 +121,11 @@ export function ModalFrame({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute top-4 right-4 flex size-9 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white/80 transition hover:bg-white/20 hover:text-white"
+          className={cn(
+            "absolute top-4 right-4 flex size-9 cursor-pointer items-center justify-center rounded-full transition",
+            light ? "bg-black/5 text-black/70 hover:bg-black/10 hover:text-black" : "bg-white/10 text-white/80 hover:bg-white/20 hover:text-white",
+            closeClassName,
+          )}
         >
           <X className="size-5" />
         </button>

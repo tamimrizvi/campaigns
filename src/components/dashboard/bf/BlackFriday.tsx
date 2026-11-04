@@ -5,7 +5,7 @@ import { ArrowUpRight, Check, Clock, Lock, Minus, Sparkles, X } from "lucide-rea
 
 import { useCountdown } from "@/lib/deal";
 import { cn } from "@/lib/utils";
-import { isPaid, useChoice, useVariants, userKey, type Billing, type PaidPlan } from "@/lib/variants";
+import { ACTIVE_TRIALS, isPaid, useChoice, useVariants, userKey, type Billing, type PaidPlan } from "@/lib/variants";
 import { Dismiss, InlineCountdown, ModalFrame, Trust } from "../trial/UpgradeModals";
 import {
   CURRENT_PER_MONTH,
@@ -64,62 +64,92 @@ function ctaFor(bf: BfUser, o: Offer) {
 
 export function BfTopBanner() {
   const bf = useBfUser();
+  const { user, setSurface, setTrialModalOpen } = useVariants();
   const on = useChoice("topBanner") === "on";
-  const { setSurface } = useVariants();
-  const { days, hours, minutes, seconds } = useCountdown();
-  if (!bf || !on) return null;
+  const trial = ACTIVE_TRIALS.includes(user.plan);
+  if (!on || (!bf && !trial)) return null;
+
   // "Black Friday: upgrade and save 40% on Advanced" (bold from the discount on, as in the design).
-  const o = OFFERS[bf.copy.featured];
-  const lead = o.plan === bf.plan ? `go ${o.period} and save ` : "upgrade and save ";
+  // Trials aren't pushed to the plan they're trying: the banner opens every plan.
+  let message;
+  if (bf) {
+    const o = OFFERS[bf.copy.featured];
+    message = (
+      <>
+        {o.plan === bf.plan ? `go ${o.period} and save ` : "upgrade and save "}
+        <span className="font-bold">
+          {o.discount} on {PLAN_SHORT[o.plan]}
+        </span>
+      </>
+    );
+  } else {
+    message = (
+      <>
+        keep everything from your trial for <span className="font-bold">up to 50% off</span>
+      </>
+    );
+  }
+
+  return (
+    <div className="relative z-20 flex items-center justify-center overflow-hidden bg-[#b80068] px-3 py-1.5 text-white">
+      <BannerGlows />
+      <div className="relative flex min-w-0 items-center gap-3 md:gap-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <img src="/assets/banner/hourglass.svg" alt="" aria-hidden className="banner-hourglass hidden size-6 shrink-0 sm:block" />
+          <BannerCountdown className="hidden sm:flex" />
+          <p className="min-w-0 text-[13px] leading-4 tracking-[0.3px] sm:text-base sm:leading-normal sm:tracking-[0.48px] lg:whitespace-nowrap">
+            <span className="font-bold">Black Friday:</span> {message}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => (bf ? setSurface({ kind: "upgrade" }) : setTrialModalOpen(true))}
+          className="banner-cta relative shrink-0 cursor-pointer overflow-hidden rounded-full bg-white px-3 py-1.5 text-[13px] font-medium tracking-[0.48px] whitespace-nowrap text-black drop-shadow-[0px_8px_5px_rgba(45,60,81,0.02)] transition hover:bg-[#fdf1f7] sm:py-2.5 sm:text-base"
+        >
+          Claim now
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Two soft dark glows drifting across the magenta (banner and the trial plans modal). */
+export function BannerGlows() {
+  return (
+    <>
+      <span aria-hidden className="banner-glow-left pointer-events-none absolute top-[20px] left-[-8%] h-[200px] w-[50%] rounded-full bg-black/55 blur-[70px]" />
+      <span aria-hidden className="banner-glow-right pointer-events-none absolute top-[-170px] right-[-18%] h-[200px] w-[66%] rounded-full bg-black/55 blur-[70px]" />
+    </>
+  );
+}
+
+/** d/h/m/s boxes on a dark chip; each digit rolls in when it changes. */
+export function BannerCountdown({ className }: { className?: string }) {
+  const { days, hours, minutes, seconds } = useCountdown();
   const units = [
     { value: days, unit: "d" },
     { value: hours, unit: "h" },
     { value: minutes, unit: "m" },
     { value: seconds, unit: "s" },
   ];
-
   return (
-    <div className="relative z-20 flex items-center justify-center overflow-hidden bg-[#b80068] px-3 py-1.5 text-white">
-      {/* Two soft dark glows drifting across the magenta */}
-      <span aria-hidden className="banner-glow-left pointer-events-none absolute top-[20px] left-[-8%] h-[200px] w-[50%] rounded-full bg-black/55 blur-[70px]" />
-      <span aria-hidden className="banner-glow-right pointer-events-none absolute top-[-170px] right-[-18%] h-[200px] w-[66%] rounded-full bg-black/55 blur-[70px]" />
-
-      <div className="relative flex min-w-0 items-center gap-3 md:gap-5">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <img src="/assets/banner/hourglass.svg" alt="" aria-hidden className="banner-hourglass hidden size-6 shrink-0 sm:block" />
-          <div
-            role="timer"
-            aria-label={`${days} days ${hours} hours ${minutes} minutes left`}
-            className="hidden shrink-0 items-center gap-0.5 rounded-[10px] bg-black/60 px-0.5 sm:flex"
-          >
-            {units.map((u, i) => (
-              <span key={u.unit} className="flex items-center gap-0.5">
-                {i > 0 && <span aria-hidden className="h-[21px] w-px rounded-full bg-[#3e3e3e]" />}
-                <span className="flex items-center gap-1 overflow-hidden px-1.5 py-2 text-base leading-none font-medium tracking-[0.48px] tabular-nums">
-                  {/* Re-keyed on change, so each new value rolls in */}
-                  <span key={u.value} className="banner-digit text-white">
-                    {u.value}
-                  </span>
-                  <span className="text-[#b3b1b1]">{u.unit}</span>
-                </span>
-              </span>
-            ))}
-          </div>
-          <p className="min-w-0 text-[13px] leading-4 tracking-[0.3px] sm:text-base sm:leading-normal sm:tracking-[0.48px] lg:whitespace-nowrap">
-            <span className="font-bold">Black Friday:</span> {lead}
-            <span className="font-bold">
-              {o.discount} on {PLAN_SHORT[o.plan]}
+    <div
+      role="timer"
+      aria-label={`${days} days ${hours} hours ${minutes} minutes left`}
+      className={cn("shrink-0 items-center gap-0.5 rounded-[10px] bg-black/60 px-0.5", className)}
+    >
+      {units.map((u, i) => (
+        <span key={u.unit} className="flex items-center gap-0.5">
+          {i > 0 && <span aria-hidden className="h-[21px] w-px rounded-full bg-[#3e3e3e]" />}
+          <span className="flex items-center gap-1 overflow-hidden px-1.5 py-2 text-base leading-none font-medium tracking-[0.48px] tabular-nums">
+            {/* Re-keyed on change, so each new value rolls in */}
+            <span key={u.value} className="banner-digit text-white">
+              {u.value}
             </span>
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setSurface({ kind: "upgrade" })}
-          className="banner-cta relative shrink-0 cursor-pointer overflow-hidden rounded-full bg-white px-3 py-1.5 text-[13px] font-medium tracking-[0.48px] whitespace-nowrap text-black drop-shadow-[0px_8px_5px_rgba(45,60,81,0.02)] transition hover:bg-[#fdf1f7] sm:py-2.5 sm:text-base"
-        >
-          Claim now
-        </button>
-      </div>
+            <span className="text-[#b3b1b1]">{u.unit}</span>
+          </span>
+        </span>
+      ))}
     </div>
   );
 }

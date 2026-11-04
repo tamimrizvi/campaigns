@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { DealModalView, type ModalContent } from "@/components/modals/DealModal";
 import { cn } from "@/lib/utils";
 import { ACTIVE_TRIALS, TRIAL_MODAL_VARIANTS, useChoice, useVariants, type UserPlan } from "@/lib/variants";
+import { BfPlansModal } from "./trial/BfPlansModal";
 import { TRIAL_OFFERS } from "./trial/offers";
 import {
   AllPlansModal,
@@ -86,8 +87,23 @@ export default function TrialNudge() {
 
   const close = () => setTrialModalOpen(false);
 
-  // Advanced trial users see every plan side by side instead of a single-plan pitch.
-  if (user.plan === "trial-advanced") return trialModalOpen ? <AllPlansModal onClose={close} /> : null;
+  // "All plans" (the default) shows every trial user the three plans at Black Friday prices.
+  if (trialModalVariant === "plans")
+    return trialModalOpen ? (
+      <>
+        <BfPlansModal onClose={close} />
+        <ModalVariantBar />
+      </>
+    ) : null;
+
+  // Older single-plan designs. Advanced trial users get the dark all-plans comparison instead.
+  if (user.plan === "trial-advanced")
+    return trialModalOpen ? (
+      <>
+        <AllPlansModal onClose={close} />
+        <ModalVariantBar />
+      </>
+    ) : null;
 
   const content = TRIAL_CONTENT[user.plan];
   const offer = TRIAL_OFFERS[user.plan];
