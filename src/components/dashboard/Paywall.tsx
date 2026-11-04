@@ -1,7 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
-import { Check, ChevronDown, Info, LayoutDashboard, Image as ImageIcon, Minus, Plus, Unplug, Users } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Info, LayoutDashboard, Image as ImageIcon, Minus, Plus, Unplug, Users } from "lucide-react";
 
 import Pricing, { Guarantee } from "@/components/Pricing";
 import CompareFeatures from "@/components/CompareFeatures";
@@ -15,12 +15,23 @@ const A = "/assets/paywall";
  * What a trial-expired user sees instead of the dashboard: the deal banner, plan cards,
  * the API plan, the feature comparison and the closing deal banner.
  */
-export default function Paywall() {
+export default function Paywall({ onBack }: { onBack?: () => void }) {
   return (
     <div className="font-scope-dm min-h-svh bg-white">
       {/* Same container as the pricing cards below, so the coupon lines up with them. */}
       <div className="mx-auto max-w-[1312px] px-4 pt-4 md:px-8 md:pt-8">
-        <UnlockedBanner />
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            className="mb-4 flex h-10 items-center gap-2 rounded-full border border-[#e6e8ee] px-4 text-sm font-semibold text-[#1f2937] transition hover:bg-[#f7f7f7]"
+          >
+            <ArrowLeft className="size-4" />
+            Back to dashboard
+          </button>
+        )}
+        {/* Opened from an active trial (onBack): the trial hasn't ended, so use the deal copy. */}
+        <UnlockedBanner trialEnded={!onBack} />
       </div>
       <div className="pt-4 md:pt-8">
         <Pricing
@@ -47,7 +58,7 @@ export default function Paywall() {
 }
 
 /* ------------------------------------------------------------------ */
-/* "Your trial is over. Your Black Friday deal isn't." banner                    */
+/* Coupon banner: "Your trial is over…" for expired trials, the deal copy otherwise */
 /* ------------------------------------------------------------------ */
 
 // Coupon shape: a 24px-radius semicircle bitten out of each side, 77px from the top (as in the design).
@@ -59,7 +70,7 @@ const COUPON_NOTCHES: React.CSSProperties = {
   WebkitMaskComposite: "source-in",
 };
 
-function UnlockedBanner() {
+function UnlockedBanner({ trialEnded }: { trialEnded: boolean }) {
   const { days, hours, minutes, seconds } = useCountdown();
   const units = [
     { value: days, label: "Days" },
@@ -84,21 +95,37 @@ function UnlockedBanner() {
 
       <div className="relative flex w-full flex-col gap-4 xl:flex-1 xl:pl-14">
         <span className="w-fit rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5 text-sm font-semibold italic">
-          Your free trial has ended
+          {trialEnded ? "Your free trial has ended" : "Limited time offer"}
         </span>
         <h2 id="unlocked-title" className="font-display text-[34px] leading-[1.15] font-semibold tracking-[-0.035em] md:text-[48px] md:leading-[56px] xl:text-[44px] xl:leading-[52px]">
-          Your trial is over.
-          <br />
-          <span className="xl:whitespace-nowrap">
-            Your <span className="text-[#fcb5dd]">Black Friday</span> deal isn&apos;t.
-          </span>
+          {trialEnded ? (
+            <>
+              Your trial is over.
+              <br />
+              <span className="xl:whitespace-nowrap">
+                Your <span className="text-[#fcb5dd]">Black Friday</span> deal isn&apos;t.
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="xl:whitespace-nowrap">
+                Your <span className="text-[#fcb5dd]">Black Friday</span> discount
+              </span>
+              <br />
+              is unlocked.
+            </>
+          )}
         </h2>
         <p className="font-display font-semibold tracking-[-0.03em]">
-          <span className="text-[26px] md:text-[36px]">Keep going at up to </span>
+          <span className="text-[26px] md:text-[36px]">{trialEnded ? "Keep going at up to " : "Up to "}</span>
           <span className="text-[52px] leading-[48px] text-[#fcb5dd] md:text-[72px]">50%</span>
-          <span className="text-[26px] md:text-[36px]"> off.</span>
+          <span className="text-[26px] md:text-[36px]">{trialEnded ? " off." : " off on every plan."}</span>
         </p>
-        <p className="text-base text-white/75">Your posts, drafts and connected accounts are right where you left them.</p>
+        <p className="text-base text-white/75">
+          {trialEnded
+            ? "Your posts, drafts and connected accounts are right where you left them."
+            : "Everything from your trial carries over to whichever plan you pick."}
+        </p>
       </div>
 
       <div className="relative flex w-full flex-col items-center gap-4 xl:w-[540px] xl:shrink-0 xl:pr-12">

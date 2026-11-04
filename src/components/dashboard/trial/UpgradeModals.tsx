@@ -2,11 +2,26 @@
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Check, Clock, Lock, ShieldCheck, Star, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChartLine,
+  Check,
+  Clock,
+  FolderCheck,
+  Lock,
+  MessageSquareCheck,
+  Repeat,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Users,
+  X,
+} from "lucide-react";
 
 import { useCountdown } from "@/lib/deal";
+import { useVariants } from "@/lib/variants";
 import { cn } from "@/lib/utils";
-import { ALL_PLANS, PERIOD_BADGES, type Period, type PlanColumn, type TrialOffer } from "./offers";
+import { ALL_PLANS, PERIOD_BADGES, type Period, type PlanColumn, type TrialOffer, type ValuePropIcon } from "./offers";
 
 // Upgrade modals for users on an active trial. They share the dark panel, magenta button,
 // pink accent and blue badge of the deal modals, with Manrope headings and Inter body text.
@@ -300,11 +315,10 @@ function Dismiss({ onClose, label = "I’ll pay full price later" }: { onClose: 
   );
 }
 
-/** "With <plan>" vs "When your trial ends" table. `price` overrides the plan's price row
- *  (e.g. to follow the chosen billing period). */
-function KeepTable({ offer, price, compact }: { offer: TrialOffer; price?: string; compact?: boolean }) {
+/** "With <plan>" vs "When your trial ends" table (Keep vs lose). */
+function KeepTable({ offer }: { offer: TrialOffer }) {
   return (
-    <table className={cn("w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-[#303030] text-sm", compact && "text-[13px]")}>
+    <table className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-[#303030] text-sm">
       <thead>
         <tr className="text-left">
           <th scope="col" className="p-3 font-normal text-white/50 md:px-4">
@@ -325,9 +339,7 @@ function KeepTable({ offer, price, compact }: { offer: TrialOffer; price?: strin
               {row.label}
             </th>
             <td className="border-t border-[#303030] bg-[#950054]/15 p-3 text-center md:px-4">
-              {row.label === "Price" && price ? (
-                <span className="font-semibold text-[#fcb5dd]">{price}</span>
-              ) : row.withPlan === true ? (
+              {row.withPlan === true ? (
                 <Check className="mx-auto size-4 text-[#22c55e]" strokeWidth={3} aria-label="Included" />
               ) : (
                 <span className="font-semibold text-[#fcb5dd]">{row.withPlan}</span>
@@ -561,27 +573,43 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
 
 export function PickerCompareModal({ offer, onClose }: ModalProps) {
   const [period, setPeriod] = useState<Period>("yearly");
+  const { setPaywallOpen } = useVariants();
   const p = offer.periods[period];
   // Headline discount follows the chosen period ("-34%" -> "34%"); monthly has none.
   const discount = p.badge?.replace("-", "");
+  const openPaywall = () => {
+    onClose();
+    setPaywallOpen(true);
+    window.scrollTo({ top: 0 });
+  };
   return (
     <ModalFrame
       labelId="upgrade-combo-title"
       onClose={onClose}
-      className="max-w-[1080px]"
+      className="max-w-[1140px]"
       footer={<MobileFooter offer={offer} period={period} label={upgradeLabel(offer, period)} onClose={onClose} showSave={false} />}
     >
       <div className="grid md:grid-cols-[1fr_420px]">
-        <div className="flex flex-col gap-5 p-6 md:p-8">
-          <Badges offer={offer} />
-          <h2 id="upgrade-combo-title" className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] md:text-[32px]">
-            Keep everything you built.
-            <span className="block text-balance text-[#fcb5dd]">
-              {discount ? `Lock in ${offer.plan} at ${discount} off` : `Keep ${offer.plan} going`}
-            </span>
-          </h2>
-          <InlineCountdown />
-          <KeepTable offer={offer} price={`$${p.perMonth}/mo`} compact />
+        <div className="flex flex-col gap-4 p-6 md:px-8 md:py-7">
+          <div className="flex flex-col gap-3">
+            <Badges offer={offer} />
+            <h2 id="upgrade-combo-title" className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] md:text-[32px]">
+              Keep everything you built.
+              <span className="block text-balance text-[#fcb5dd]">
+                {discount ? `Lock in ${offer.plan} at ${discount} off` : `Keep ${offer.plan} going`}
+              </span>
+            </h2>
+            <InlineCountdown />
+          </div>
+          <ValueList offer={offer} />
+          <button
+            type="button"
+            onClick={openPaywall}
+            className="flex w-fit cursor-pointer items-center gap-1.5 text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline"
+          >
+            View all plans and features
+            <ArrowUpRight className="size-4" />
+          </button>
         </div>
         <div className="flex flex-col gap-4 border-t border-white/10 bg-white/[0.03] p-6 md:border-t-0 md:border-l md:p-8 md:pt-16">
           <p className="text-sm font-semibold text-white/80">Choose how you pay</p>
@@ -593,6 +621,86 @@ export function PickerCompareModal({ offer, onClose }: ModalProps) {
         </div>
       </div>
     </ModalFrame>
+  );
+}
+
+const AI_ICONS = [
+  { src: "/assets/modals/openai-icon.svg", name: "OpenAI" },
+  { src: "/assets/modals/claude-icon.svg", name: "Claude" },
+];
+
+const NETWORK_ICONS = [
+  { src: "/assets/hero/facebook.svg", name: "Facebook" },
+  { src: "/assets/hero/instagram.svg", name: "Instagram" },
+  { src: "/assets/hero/youtube.svg", name: "YouTube" },
+];
+
+// Single-icon tiles: lucide icon on a tinted square, like the reference's coloured app icons.
+const TILE: Record<Exclude<ValuePropIcon, "networks" | "ai">, { icon: typeof Check; className: string }> = {
+  brand: { icon: Sparkles, className: "bg-[#fcb5dd]/15 text-[#fcb5dd]" },
+  evergreen: { icon: Repeat, className: "bg-[#22c55e]/15 text-[#4ade80]" },
+  analytics: { icon: ChartLine, className: "bg-[#0099ff]/15 text-[#7cc4ff]" },
+  clients: { icon: Users, className: "bg-[#a78bfa]/15 text-[#c4b5fd]" },
+  approvals: { icon: MessageSquareCheck, className: "bg-[#f59e0b]/15 text-[#fbbf24]" },
+  carry: { icon: FolderCheck, className: "bg-white/10 text-white/85" },
+};
+
+function ValuePropIcons({ icon }: { icon: ValuePropIcon }) {
+  if (icon === "networks" || icon === "ai") {
+    const icons = icon === "networks" ? NETWORK_ICONS : AI_ICONS;
+    return (
+      <span className="flex shrink-0 items-center">
+        {icons.map((n) => (
+          <span key={n.name} className="-mr-1.5 flex size-7 items-center justify-center rounded-full border border-[#0f0f0f] bg-[#424242] p-1 last:mr-0">
+            <img src={n.src} alt={n.name} className="size-[18px]" />
+          </span>
+        ))}
+      </span>
+    );
+  }
+  const { icon: Icon, className } = TILE[icon];
+  return (
+    <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", className)}>
+      <Icon className="size-4" />
+    </span>
+  );
+}
+
+/** The plan's biggest value props, with what's left once the trial ends vs with the plan. */
+function ValueList({ offer }: { offer: TrialOffer }) {
+  const short = offer.plan.split(" ")[0];
+  return (
+    <div>
+      <div className="grid grid-cols-[1fr_52px_52px] items-end gap-x-1 pb-3 text-xs sm:grid-cols-[1fr_84px_84px] sm:gap-x-2 md:text-sm">
+        <span className="text-white/55">What’s included in your plan</span>
+        <span className="text-center text-white/55">Trial ends</span>
+        <span className="text-center font-semibold text-white">{short}</span>
+      </div>
+      <ul className="divide-y divide-white/10 border-t border-white/10">
+        {offer.valueProps.map((v) => (
+          <li key={v.title} className="grid grid-cols-[1fr_52px_52px] items-center gap-x-1 py-2.5 sm:grid-cols-[1fr_84px_84px] sm:gap-x-2">
+            {/* Phones: icon above the text so the title gets the full width. */}
+            <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:gap-3">
+              <ValuePropIcons icon={v.icon} />
+              <div className="min-w-0">
+                <p className="text-[15px] leading-6 font-semibold">{v.title}</p>
+                <p className="text-[13px] leading-[18px] text-white/55">{v.description}</p>
+              </div>
+            </div>
+            <span className="flex justify-center" aria-label={v.afterTrial === "locked" ? "Saved, but locked" : "Not included"}>
+              {v.afterTrial === "locked" ? (
+                <Lock className="size-4 text-white/50" />
+              ) : (
+                <X className="size-4 text-[#f87171]" strokeWidth={2.5} />
+              )}
+            </span>
+            <span className="flex justify-center" aria-label="Included">
+              <Check className="size-4 text-[#22c55e]" strokeWidth={3} />
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

@@ -15,6 +15,17 @@ export type PeriodOffer = {
 
 export type KeepRow = { label: string; withPlan: string | true; afterTrial: string | false };
 
+export type ValuePropIcon = "networks" | "ai" | "brand" | "evergreen" | "analytics" | "clients" | "approvals" | "carry";
+
+/** A headline benefit for the Picker + compare list: what the plan gives them vs once the trial ends. */
+export type ValueProp = {
+  icon: ValuePropIcon;
+  title: string;
+  description: string;
+  /** What's left once the trial ends: nothing, or still there but locked. */
+  afterTrial: "none" | "locked";
+};
+
 export type TrialOffer = {
   plan: string;
   trialBadge: string;
@@ -27,6 +38,8 @@ export type TrialOffer = {
   keep: KeepRow[];
   /** Short reasons to buy now, used by several modals. */
   reasons: string[];
+  /** Biggest value props, as rows with icons (Picker + compare). */
+  valueProps: ValueProp[];
   testimonial: { quote: string; name: string; role: string; avatar: string };
 };
 
@@ -53,6 +66,13 @@ export const TRIAL_OFFERS: Partial<Record<UserPlan, TrialOffer>> = {
       "$19/mo instead of $29, billed yearly: you save $120",
       "Everything from your trial carries over",
       "When the timer hits zero, Standard goes back to $29/mo",
+    ],
+    valueProps: [
+      { icon: "networks", title: "Publish to 12 social networks", description: "Plan everything in one calendar and publish customized posts everywhere", afterTrial: "none" },
+      { icon: "ai", title: "A month of posts in minutes", description: "Turn one idea into ready-to-post content with OpenAI, Claude and Gemini models", afterTrial: "none" },
+      { icon: "brand", title: "AI that knows your brand", description: "Brand voice and knowledge, so every draft already sounds like you", afterTrial: "none" },
+      { icon: "analytics", title: "Analytics you don’t need to decode", description: "Reports that practically write themselves", afterTrial: "none" },
+      { icon: "carry", title: "Everything from your trial", description: "Posts, drafts and connected accounts carry straight over", afterTrial: "locked" },
     ],
     testimonial: {
       quote:
@@ -83,6 +103,15 @@ export const TRIAL_OFFERS: Partial<Record<UserPlan, TrialOffer>> = {
       "$69/mo instead of $139, billed yearly: you save $834",
       "Every client you set up in your trial carries over",
       "When the timer hits zero, Agency Unlimited goes back to $139/mo",
+    ],
+    valueProps: [
+      { icon: "networks", title: "Publish to 12 social networks", description: "Plan everything in one calendar and publish customized posts everywhere", afterTrial: "none" },
+      { icon: "ai", title: "A month of posts in minutes", description: "Turn one idea into ready-to-post content with OpenAI, Claude and Gemini models", afterTrial: "none" },
+      { icon: "brand", title: "AI that knows your brand", description: "Brand voice and knowledge, so every draft already sounds like you", afterTrial: "none" },
+      { icon: "evergreen", title: "Your best posts repost themselves", description: "Evergreen campaigns keep every client’s feed busy", afterTrial: "none" },
+      { icon: "clients", title: "Unlimited workspaces & users", description: "One home for every client, with your whole team on board", afterTrial: "none" },
+      { icon: "approvals", title: "Client approvals & shared inbox", description: "Clients approve in one click; replies live in one inbox", afterTrial: "none" },
+      { icon: "carry", title: "Everything from your trial", description: "Clients, posts, drafts and accounts carry straight over", afterTrial: "locked" },
     ],
     testimonial: {
       quote:

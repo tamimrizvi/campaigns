@@ -152,6 +152,9 @@ type VariantsContextValue = {
   setTrialModalOpen: (open: boolean) => void;
   trialModalVariant: TrialModalVariant;
   setTrialModalVariant: (variant: TrialModalVariant) => void;
+  /** Paywall opened by a trial user (e.g. "View all plans and features"); expired trials always see it. */
+  paywallOpen: boolean;
+  setPaywallOpen: (open: boolean) => void;
   reset: () => void;
   /** Modal currently on screen. */
   activeModal: ModalId | null;
@@ -170,6 +173,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
   const [userChoices, setUserChoices] = useState<UserChoices>({});
   const [trialModalOpen, setTrialModalOpen] = useState(false);
   const [trialModalVariant, setTrialVariantState] = useState<TrialModalVariant>("photo");
+  const [paywallOpen, setPaywallOpen] = useState(false);
   const [activeModal, setActiveModal] = useState<ModalId | null>(null);
   const [arrivalModal, setArrivalState] = useState<ArrivalModal>("off");
 
@@ -290,6 +294,8 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       setTrialModalOpen,
       trialModalVariant,
       setTrialModalVariant,
+      paywallOpen,
+      setPaywallOpen,
       reset,
       activeModal,
       openModal,
@@ -297,7 +303,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       arrivalModal,
       setArrivalModal,
     }),
-    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, trialModalVariant, setTrialModalVariant, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
+    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, trialModalVariant, setTrialModalVariant, paywallOpen, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
   );
   return <VariantsContext.Provider value={ctx}>{children}</VariantsContext.Provider>;
 }

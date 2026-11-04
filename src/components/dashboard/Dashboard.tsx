@@ -389,10 +389,12 @@ function TokenExpiredToast({ onDismiss }: { onDismiss: () => void }) {
 export default function Dashboard() {
   const [tab, setTab] = useState(TABS[0].label);
   const [toast, setToast] = useState(true);
-  const { user } = useVariants();
+  const { user, paywallOpen, setPaywallOpen } = useVariants();
 
-  // A trial-expired user only sees the paywall.
+  // A trial-expired user only sees the paywall. Trial users can open it too ("View all plans
+  // and features"), with a way back to the dashboard.
   if (user.plan === "trial-expired") return <Paywall />;
+  if (paywallOpen) return <Paywall onBack={() => setPaywallOpen(false)} />;
 
   return (
     <div className="min-h-svh bg-[#f7f8fb] font-sans text-[#1f2937]">
