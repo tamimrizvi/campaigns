@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { ImagePlus, Video } from "lucide-react";
+import { Check, ImagePlus, Video } from "lucide-react";
 import WaitlistCta from "@/components/WaitlistCta";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { AccountStepper, DEFAULT_PERIOD, PERIODS, PLANS, type Period, type PeriodPrice, type Plan } from "@/components/pricingPlans";
@@ -18,8 +18,8 @@ const CTA_BEST_PRICE_HREF = "#";
 
 // Same on every plan: what the AI credits unlock.
 const AI_MODELS = [
-  { icon: ImagePlus, highlight: "NanoBanana Pro & 24+ image models", rest: "" },
-  { icon: Video, highlight: "Seedance 2.5 & 20+ video models", rest: "" },
+  { icon: ImagePlus, highlight: "NanoBanana Pro & 24+ image models", logos: `${A}/models-image.png` },
+  { icon: Video, highlight: "Seedance 2.5 & 20+ video models", logos: `${A}/models-video.png` },
 ];
 
 const GUARANTEE_POINTS = [
@@ -133,8 +133,11 @@ function PriceBlock({ p, index }: { p: PeriodPrice; index: number }) {
           </s>
         )}
         <span className="flex items-end gap-1">
-          <span className="text-[48px] leading-9 font-bold tracking-[-1.44px] text-black">
-            <AnimatedNumber value={p.price} prefix="$" />
+          <span className="flex items-end text-black">
+            <span className="pb-0.5 text-[28px] leading-none font-bold">$</span>
+            <span className="text-[48px] leading-9 font-bold tracking-[-1.44px]">
+              <AnimatedNumber value={p.price} />
+            </span>
           </span>
           <span className="text-[16px] font-medium text-[#848484]">/month</span>
         </span>
@@ -182,7 +185,7 @@ function PlanCard({
             <span
               className={`rounded-[10px] px-2.5 text-[12px] font-semibold italic ${
                 hl
-                  ? "bg-gradient-to-r from-[#0099ff] to-[#086eb1] py-1.5 text-white"
+                  ? "bg-gradient-to-r from-[#950054] to-[#cb0976] py-1.5 text-white"
                   : "bg-[rgba(159,212,248,0.3)] py-2 text-[#0061a2]"
               }`}
             >
@@ -190,7 +193,7 @@ function PlanCard({
             </span>
           )}
         </div>
-        <p className="text-[16px] leading-6 whitespace-pre-wrap text-black">{plan.tagline}</p>
+        <p className="text-[16px] leading-6 text-black">{plan.tagline}</p>
       </header>
 
       <PriceBlock p={price} index={index} />
@@ -246,7 +249,6 @@ function PlanCard({
                 {q.text}
               </span>
             )}
-            {q.info && <InfoIcon />}
           </li>
         ))}
       </ul>
@@ -267,10 +269,10 @@ function PlanCard({
         {AI_MODELS.map((m) => (
           <p key={m.highlight} className="flex items-start gap-3 text-[14px] leading-5 font-medium text-[#344054]">
             <m.icon aria-hidden className="mt-0.5 size-4 shrink-0 text-[#5b6473]" />
-            <span>
+            <span className="flex-1">
               Access <strong className="font-semibold text-[#b80068]">{m.highlight}</strong>
-              {m.rest}
             </span>
+            <img src={m.logos} alt="" aria-hidden className="h-7 w-auto shrink-0 mix-blend-multiply" />
           </p>
         ))}
       </div>
@@ -286,12 +288,13 @@ function PlanCard({
           {plan.features.map((f) => {
             const text = typeof f === "string" ? f : f.text;
             return (
-              <li key={text} className="flex items-center gap-1.5 text-[14px] leading-5 text-black">
-                <span className="flex size-3.5 shrink-0 items-center justify-center">
-                  <img src={`${A}/check.svg`} alt="" aria-hidden className="w-[9.5px]" />
-                </span>
-                {text}
-                {typeof f !== "string" && <NetworkIcons icons={f.icons} />}
+              <li key={text} className="flex items-center gap-2 text-[14px] leading-5 text-black">
+                <Check aria-hidden className="size-3.5 shrink-0 text-[#22c55e]" strokeWidth={3} />
+                <span className="flex-1">{text}</span>
+                {typeof f !== "string" && "icons" in f && <NetworkIcons icons={f.icons} />}
+                {typeof f !== "string" && "logo" in f && (
+                  <img src={f.logo} alt="" aria-hidden className="h-7 w-auto shrink-0 mix-blend-multiply" />
+                )}
               </li>
             );
           })}
@@ -306,7 +309,7 @@ function PlanCard({
             <h4 className="text-[16px] leading-[21.7px] font-bold text-black">Add-ons</h4>
             <ul className="flex flex-col gap-3">
               {plan.addOns.map((a) => (
-                <li key={a.name} className="flex items-center justify-between py-2">
+                <li key={a.name} className="flex items-center py-1">
                   <span className="flex items-center gap-2 text-[14px] leading-[21px] text-black">
                     <span className="flex size-5 items-center justify-center">
                       <img src={a.icon} alt="" aria-hidden className="size-4" />
@@ -314,7 +317,6 @@ function PlanCard({
                     {a.name}
                     {a.info && <InfoIcon />}
                   </span>
-                  <Chevron />
                 </li>
               ))}
             </ul>

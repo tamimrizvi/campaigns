@@ -51,7 +51,7 @@ export type Quota =
   | { kind: "stepper"; icon: string; text: string; initial: number; info?: boolean };
 
 /** A feature line; `icons` renders a small overlapping row of network logos after it. */
-export type Feature = string | { text: string; icons: { src: string; name: string }[] };
+export type Feature = string | { text: string; icons: { src: string; name: string }[] } | { text: string; logo: string };
 
 export type AddOn = { icon: string; name: string; info?: boolean };
 
@@ -80,17 +80,11 @@ const ADD_ONS: AddOn[] = [
   { icon: `${A}/shield.svg`, name: "SSO (SAML)", info: true },
 ];
 
-const CONTENT_LIBRARY_NETWORKS = [
-  { src: "/assets/hero/facebook.svg", name: "Facebook" },
-  { src: "/assets/hero/instagram.svg", name: "Instagram" },
-  { src: "/assets/hero/youtube.svg", name: "YouTube" },
-];
-
 export const PLANS: Plan[] = [
   {
     id: "standard",
     name: "Standard",
-    tagline: "For solo creators  managing one brand",
+    tagline: "For solo creators managing one brand",
     cta: "Claim my deal",
     prices: {
       // TODO: monthly & quarterly prices are placeholders (design only shows yearly).
@@ -114,10 +108,10 @@ export const PLANS: Plan[] = [
     },
     credits: "25,225",
     quotas: [
-      { kind: "text", icon: `${A}/at-sign.svg`, strong: "5", text: " social accounts", info: true },
+      { kind: "text", icon: `${A}/at-sign.svg`, text: "5 social accounts" },
       { kind: "text", icon: `${A}/infinity.svg`, text: "Unlimited posting" },
-      { kind: "text", icon: `${A}/workspace.svg`, strong: "1", text: " workspace" },
-      { kind: "text", icon: `${A}/users.svg`, strong: "1", text: " user" },
+      { kind: "text", icon: `${A}/workspace.svg`, text: "1 workspace" },
+      { kind: "text", icon: `${A}/users.svg`, text: "1 user" },
       { kind: "text", icon: `${A}/workspace.svg`, text: "1500 API requests / month" },
     ],
     features: [
@@ -126,7 +120,7 @@ export const PLANS: Plan[] = [
       "AI brand knowledge",
       "X threads",
       "MCP Integration",
-      { text: "Content library", icons: CONTENT_LIBRARY_NETWORKS },
+      "Content library",
       "Audio library",
     ],
     addOns: [],
@@ -150,18 +144,18 @@ export const PLANS: Plan[] = [
       yearly: {
         oldPrice: 69,
         price: 41, // $41.40
-        billed: "$496.80 billed annually",
+        billed: "$496 billed annually",
         saved: "save $331",
         discount: "-40%",
         cta: "Get 40% off",
       },
     },
-    credits: "53,550",
+    credits: "50,550",
     quotas: [
-      { kind: "text", icon: `${A}/at-sign.svg`, strong: "10", text: " social accounts", info: true },
+      { kind: "text", icon: `${A}/at-sign.svg`, text: "10 social accounts" },
       { kind: "text", icon: `${A}/infinity.svg`, text: "Unlimited posting" },
-      { kind: "text", icon: `${A}/workspace.svg`, strong: "2", text: " workspaces", info: true },
-      { kind: "text", icon: `${A}/users.svg`, strong: "2", text: " users", info: true },
+      { kind: "text", icon: `${A}/workspace.svg`, text: "2 workspaces" },
+      { kind: "text", icon: `${A}/users.svg`, text: "2 users" },
       { kind: "text", icon: `${A}/workspace.svg`, text: "3000 API requests / month" },
     ],
     featuresHeading: "Everything in Standard, plus:",
@@ -170,7 +164,7 @@ export const PLANS: Plan[] = [
       "Approval workflows",
       "Competitor analytics",
       "Campaign and label analytics",
-      "Ads analytics",
+      { text: "Ads analytics", logo: "/assets/pricing/models-ads.png" },
     ],
     addOns: [SOCIAL_LISTENING],
   },
@@ -201,12 +195,12 @@ export const PLANS: Plan[] = [
         cta: "Get 50% off",
       },
     },
-    credits: "138,875",
+    credits: "126,375",
     quotas: [
       { kind: "stepper", icon: `${A}/at-sign.svg`, text: "social accounts", initial: 25, info: true },
-      { kind: "text", icon: `${A}/infinity.svg`, text: "Unlimited posting" },
-      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited", text: " workspaces" },
-      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited", text: " users" },
+      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited posting", text: "" },
+      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited workspaces", text: "" },
+      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited users", text: "" },
       { kind: "text", icon: `${A}/workspace.svg`, text: "7500 API requests / month" },
     ],
     featuresHeading: "Everything in ‘Advanced’, plus:",
