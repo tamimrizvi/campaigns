@@ -551,6 +551,8 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
 
 export function AllPlansModal({ onClose }: { onClose: () => void }) {
   const [period, setPeriod] = useState<Period>("yearly");
+  // The headline follows the billing toggle: 40% yearly, 30% quarterly, no discount monthly.
+  const trialDiscount = ALL_PLANS.find((p) => p.id === "advanced")?.periods[period].discount;
   return (
     <ModalFrame labelId="upgrade-plans-title" onClose={onClose} className="max-w-[1040px]">
       <div className="flex flex-col gap-6 p-5 md:p-8">
@@ -561,10 +563,14 @@ export function AllPlansModal({ onClose }: { onClose: () => void }) {
               <span className="rounded-[10px] bg-gradient-to-r from-[#0099ff] to-[#034f82] px-2 py-1.5">Your Advanced trial</span>
             </div>
             <h2 id="upgrade-plans-title" className="font-display text-[26px] leading-[1.2] font-semibold tracking-[-0.02em] md:text-[30px]">
-              Choose your plan
+              Your trial ends soon.
+              <span className="block text-balance text-[#fcb5dd]">
+                {trialDiscount ? `Keep Advanced at ${trialDiscount} off` : "Keep Advanced going"}
+              </span>
             </h2>
-            <p className="text-sm text-white/65">
-              Black Friday prices on every plan. Keep what you set up in your trial, whichever you pick.
+            <p className="max-w-[560px] text-sm leading-6 text-white/70">
+              Your inbox, approval workflows and everything you set up carry straight over. Lock in Black Friday pricing
+              before it’s gone, or switch to the plan that fits.
             </p>
           </div>
           <InlineCountdown className="shrink-0" />

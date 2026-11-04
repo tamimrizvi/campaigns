@@ -103,7 +103,7 @@ export type PlanColumn = {
   name: string;
   tagline: string;
   regular: number;
-  periods: Record<Period, { perMonth: number; billed: string; save?: string }>;
+  periods: Record<Period, { perMonth: number; billed: string; save?: string; discount?: string }>;
   features: string[];
 };
 
@@ -127,8 +127,8 @@ export const ALL_PLANS: PlanColumn[] = [
     tagline: "For growing teams and small agencies",
     regular: 69,
     periods: {
-      yearly: { perMonth: 41, billed: "$496.80 billed yearly", save: "Save $331" },
-      quarterly: { perMonth: 48, billed: "$144.90 billed quarterly", save: "Save $62" },
+      yearly: { perMonth: 41, billed: "$496.80 billed yearly", save: "Save $331", discount: "40%" },
+      quarterly: { perMonth: 48, billed: "$144.90 billed quarterly", save: "Save $62", discount: "30%" },
       monthly: { perMonth: 69, billed: "$69 billed monthly" },
     },
     features: ["10 social accounts", "2 workspaces & 2 users", "Social inbox", "Approval workflows", "53,550 AI credits / month"],
