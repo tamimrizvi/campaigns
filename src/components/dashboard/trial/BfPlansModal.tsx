@@ -139,13 +139,16 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
             <img src="/assets/paywall/glow.svg" alt="" className="absolute -top-[340px] left-1/2 w-[1400px] max-w-none -translate-x-1/2 opacity-60" />
           </div>
         )}
-        <div className="relative flex flex-col gap-4 px-5 pt-4 pb-4 md:gap-[clamp(16px,calc(16px_+_(100vh_-_720px)_*_0.06),36px)] md:px-10 md:pt-[clamp(24px,calc(24px_+_(100vh_-_720px)_*_0.08),52px)] md:pb-[clamp(20px,calc(20px_+_(100vh_-_720px)_*_0.05),36px)]">
+        <div className="relative flex flex-col gap-3 px-5 pt-4 pb-4 md:gap-[clamp(16px,calc(16px_+_(100vh_-_720px)_*_0.06),36px)] md:px-10 md:pt-[clamp(24px,calc(24px_+_(100vh_-_720px)_*_0.06),52px)] md:pb-[clamp(20px,calc(20px_+_(100vh_-_720px)_*_0.05),36px)]">
           <header className="flex flex-col items-center gap-3 px-8 text-center md:gap-[clamp(12px,calc(12px_+_(100vh_-_720px)_*_0.03),20px)]">
             <h2
               id="bf-plans-title"
-              className={cn("font-display text-[24px] leading-none font-semibold tracking-[-0.03em] md:text-[34px] [@media(max-height:920px)]:md:text-[28px]", t.title)}
+              className={cn("font-display text-[22px] leading-[1.15] font-semibold text-balance md:leading-none tracking-[-0.03em] md:text-[34px] [@media(max-height:920px)]:md:text-[26px]", t.title)}
             >
-              Black Friday Pricing
+              Black Friday:{" "}
+              <span className={t.dark ? "text-[#fcb5dd]" : "bg-gradient-to-r from-[#950054] to-[#ee0086] bg-clip-text text-transparent"}>
+                our lowest prices ever
+              </span>
             </h2>
             <div className="flex flex-col items-center gap-2">
               <div role="radiogroup" aria-label="Billing period" className={cn("flex rounded-full border p-0.5", t.toggle)}>
@@ -182,7 +185,7 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
           </div>
 
           {/* Phones: pick a plan, one button */}
-          <div className="flex flex-col gap-3 md:hidden">
+          <div className="flex flex-col gap-2.5 md:hidden">
             <div role="radiogroup" aria-label="Plan" className="flex flex-col gap-2 pt-1">
               {[...PLANS]
                 .sort((a, b) => Number(b.id === HIGHLIGHT) - Number(a.id === HIGHLIGHT))
@@ -432,7 +435,7 @@ function PlanRow({
       aria-checked={selected}
       onClick={onSelect}
       className={cn(
-        "relative flex w-full cursor-pointer items-center gap-3 rounded-[18px] border-[1.5px] px-3.5 py-3 text-left transition",
+        "relative flex w-full cursor-pointer items-center gap-3 rounded-[18px] border-[1.5px] px-3.5 py-2.5 text-left transition",
         selected ? (hl ? t.rowHlOn : t.rowOn) : t.row,
       )}
     >
