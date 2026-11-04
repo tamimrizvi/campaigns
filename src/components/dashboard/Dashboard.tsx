@@ -475,9 +475,7 @@ export default function Dashboard() {
       >
         <BfTopBanner />
         {dashView === "billing" ? (
-          <div className="px-4 pt-5 pb-32 md:px-8 lg:pt-8">
-            <BillingPage />
-          </div>
+          <BillingPage />
         ) : (
         <div className="mx-auto flex max-w-[1680px] flex-col px-4 pt-5 pb-48 md:px-8 lg:px-[130px] lg:pt-6">
           {/* Top bar */}
