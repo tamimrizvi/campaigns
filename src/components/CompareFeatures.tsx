@@ -37,7 +37,7 @@ export default function CompareFeatures({ stickyTop = STICKY_TOP }: { stickyTop?
             id="compare-features-title"
             className={`font-display text-[28px] leading-[1.1] font-bold tracking-[-0.02em] text-black md:text-[34px] md:leading-[34px]`}
           >
-            Compare Features
+            Compare features
           </h2>
           <BillingToggle value={cycle} onChange={setCycle} />
         </div>

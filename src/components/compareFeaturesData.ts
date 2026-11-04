@@ -25,19 +25,19 @@ export const plans: [Plan, Plan, Plan] = [
   {
     name: "Standard",
     price: { monthly: 29, quarterly: 22, yearly: 19 },
-    ctaLabel: "Claim your deal",
+    ctaLabel: "Claim my deal",
     ctaHref: "#pricing",
   },
   {
     name: "Advanced",
     price: { monthly: 69, quarterly: 48, yearly: 41 },
-    ctaLabel: "Claim your deal",
+    ctaLabel: "Claim my deal",
     ctaHref: "#pricing",
   },
   {
     name: "Agency Unlimited",
     price: { monthly: 139, quarterly: 90, yearly: 69 },
-    ctaLabel: "Claim your deal",
+    ctaLabel: "Claim my deal",
     ctaHref: "#pricing",
     featured: true,
   },

@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { ImagePlus, Video } from "lucide-react";
 import WaitlistCta from "@/components/WaitlistCta";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { AccountStepper, DEFAULT_PERIOD, PERIODS, PLANS, type Period, type PeriodPrice, type Plan } from "@/components/pricingPlans";
@@ -14,6 +15,12 @@ const A = "/assets/pricing";
 
 // TODO: point the CTA at the real checkout / signup URL.
 const CTA_BEST_PRICE_HREF = "#";
+
+// Same on every plan: what the AI credits unlock.
+const AI_MODELS = [
+  { icon: ImagePlus, highlight: "NanoBanana Pro & 24+ image models", rest: "" },
+  { icon: Video, highlight: "Seedance 2.5 & 20+ video models", rest: "" },
+];
 
 const GUARANTEE_POINTS = [
   "30-day money-back guarantee",
@@ -246,15 +253,26 @@ function PlanCard({
 
       <Divider />
 
-      {/* AI credits */}
-      <div className="flex items-center justify-between py-2">
-        <span className="flex items-center gap-3 text-[14px] leading-[21px]">
-          <img src={`${A}/sparkle.svg`} alt="" aria-hidden className="size-4" />
-          <span className="font-medium text-[#344054]">
-            <strong className="font-bold text-black">{plan.credits} </strong>AI Credits
+      {/* AI credits and the models they unlock */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between py-1">
+          <span className="flex items-center gap-3 text-[14px] leading-[21px]">
+            <img src={`${A}/sparkle.svg`} alt="" aria-hidden className="size-4" />
+            <span className="font-medium text-[#344054]">
+              <strong className="font-bold text-[#b80068]">{plan.credits} </strong>AI credits / month
+            </span>
           </span>
-        </span>
-        <Chevron />
+          <Chevron />
+        </div>
+        {AI_MODELS.map((m) => (
+          <p key={m.highlight} className="flex items-start gap-3 text-[14px] leading-5 font-medium text-[#344054]">
+            <m.icon aria-hidden className="mt-0.5 size-4 shrink-0 text-[#5b6473]" />
+            <span>
+              Access <strong className="font-semibold text-[#b80068]">{m.highlight}</strong>
+              {m.rest}
+            </span>
+          </p>
+        ))}
       </div>
 
       <Divider />
@@ -285,7 +303,7 @@ function PlanCard({
         <>
           <Divider />
           <div className="flex flex-col gap-3">
-            <h4 className="text-[16px] leading-[21.7px] font-bold text-black">Add Ons</h4>
+            <h4 className="text-[16px] leading-[21.7px] font-bold text-black">Add-ons</h4>
             <ul className="flex flex-col gap-3">
               {plan.addOns.map((a) => (
                 <li key={a.name} className="flex items-center justify-between py-2">
@@ -321,7 +339,7 @@ export function Guarantee() {
         />
         <div className="flex flex-col items-center gap-4 sm:items-start">
           <h3 className="text-[26px] leading-9 font-semibold text-[#202324] md:text-[30px]">
-            Buy with Confidence
+            Buy with confidence
           </h3>
           <ul className="flex flex-col gap-2.5">
             {GUARANTEE_POINTS.map((t) => (

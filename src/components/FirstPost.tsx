@@ -33,14 +33,14 @@ const TABS: Tab[] = [
     label: "Create with AI",
     icon: "/assets/first-post/icon-create-ai.svg",
     iconSize: { w: 26, h: 25 },
-    title: "Accelerate your content creation with our AI powerpack",
+    title: "Create branded posts with AI in mins",
     description:
-      "Stop juggling apps. Generate AI captions, hashtags, and images for the perfect post each time.",
-    primaryCta: { label: "Start Creating", href: "#pricing", variant: "pink", badge: "50% OFF" },
+      "AI learns your brand, turns ideas into images and videos, and schedules them on your social channels.",
+    primaryCta: { label: "Get started", href: "#pricing", variant: "pink", badge: "50% OFF" },
     bullets: [
-      { icon: "/assets/first-post/bullet-1.svg", text: "Not a designer? Turn your ideas into unique AI images" },
-      { icon: "/assets/first-post/bullet-2.svg", text: "Writer’s block? AI generates captions with a single prompt" },
-      { icon: "/assets/first-post/bullet-3.svg", text: "Generate content from images using quick prompts" },
+      { icon: "/assets/first-post/bullet-1.svg", text: "Access to premium AI models to generate images and videos" },
+      { icon: "/assets/first-post/bullet-6.svg", text: "Schedule your months’ post with 1 prompt" },
+      { icon: "/assets/first-post/bullet-3.svg", text: "Generate multi-lingual posts ready for global campaigns across every market you serve." },
     ],
     image: IMAGE,
     imageAlt: "ContentStudio AI Writing Assistant generating captions and hashtags",
@@ -48,7 +48,7 @@ const TABS: Tab[] = [
   },
   {
     id: "schedule",
-    label: "Schedule & Publish",
+    label: "Schedule & publish",
     icon: "/assets/first-post/icon-schedule.svg",
     iconSize: { w: 25, h: 25 },
     title: "Unified content calendar for your social media management",
@@ -67,7 +67,7 @@ const TABS: Tab[] = [
   },
   {
     id: "track",
-    label: "Track Results",
+    label: "Track results",
     icon: "/assets/first-post/icon-track.svg",
     iconSize: { w: 23, h: 23 },
     title: "Start growing by tracking your performance & your competitors",
@@ -86,7 +86,7 @@ const TABS: Tab[] = [
   },
   {
     id: "reply",
-    label: "Reply to Messages",
+    label: "Reply to messages",
     icon: "/assets/first-post/icon-reply.svg",
     iconSize: { w: 26, h: 25 },
     title: "Never miss a Direct Message (DM) or comment again",
@@ -180,7 +180,7 @@ export default function FirstPost() {
           id={`${baseId}-heading`}
           className="text-center text-[30px] font-semibold leading-[1.1] tracking-[-0.22px] text-[#1c1e20] sm:text-[36px] md:text-[44px] md:leading-[46.2px]"
         >
-          Schedule 30 days of content in under 10 minutes
+          Schedule 30 days of content in under 3 minutes
         </h2>
       </div>
 

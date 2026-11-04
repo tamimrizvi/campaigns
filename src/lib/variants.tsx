@@ -268,10 +268,12 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
     } catch {}
 
     // Arrival modal: show the chosen one once per browser session.
-    let arrival: ArrivalModal = "off";
+    // On by default ("Lowest price we've had"); "off" only when it was turned off in settings.
+    let arrival: ArrivalModal = "lowestPrice";
     try {
       const saved = localStorage.getItem(ARRIVAL_KEY);
-      if (MODALS.some((m) => m.id === saved)) arrival = saved as ModalId;
+      if (saved === "off") arrival = "off";
+      else if (MODALS.some((m) => m.id === saved)) arrival = saved as ModalId;
     } catch {}
     setArrivalState(arrival);
     // The deal modals belong to the marketing pages, not the product dashboard.
@@ -337,8 +339,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
   const setArrivalModal = useCallback((value: ArrivalModal) => {
     setArrivalState(value);
     try {
-      if (value === "off") localStorage.removeItem(ARRIVAL_KEY);
-      else localStorage.setItem(ARRIVAL_KEY, value);
+      localStorage.setItem(ARRIVAL_KEY, value);
       // Let the newly chosen modal greet the next fresh session.
       sessionStorage.removeItem(ARRIVAL_SHOWN_KEY);
     } catch {}

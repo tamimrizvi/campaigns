@@ -6,11 +6,12 @@ const ASSET = "/assets/hero";
 const socialIcons = [
   { name: "Facebook", src: `${ASSET}/facebook.svg` },
   { name: "Instagram", src: `${ASSET}/instagram.svg` },
-  { name: "YouTube", src: `${ASSET}/youtube.svg` },
+  { name: "LinkedIn", src: `${ASSET}/linkedin.svg` },
+  { name: "TikTok", src: `${ASSET}/tiktok.svg` },
 ];
 
 const cta = {
-  label: "Claim your deal",
+  label: "Claim my deal",
   href: "#pricing",
   note: "30-day money-back guarantee",
 };
@@ -101,7 +102,7 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
                   ))}
                 </ul>
                 <p className="text-xs font-medium leading-5 tracking-[0.28px] sm:text-sm">
-                  Plan, create and publish across 12 social media platforms
+                  Plan, create and publish across 12 social channels
                 </p>
               </div>
 
@@ -111,10 +112,10 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
                   Our lowest price ever
                 </h1>
 
-                <p className="flex items-end gap-3 sm:gap-4" aria-label="Up to 50% OFF on all plans">
+                <p className="flex items-end gap-3 sm:gap-4" aria-label="up to 50% OFF on all plans">
                   <span className="flex flex-col items-start gap-3" aria-hidden="true">
                     <span className="pl-3 text-lg font-bold leading-none tracking-[-1px] sm:pl-4 sm:text-2xl">
-                      Up to
+                      up to
                     </span>
                     <span className="flex items-end font-extrabold text-[#fcb5dd]">
                       <span className="text-[88px] leading-[0.8] tracking-[-8px] sm:text-[110px] lg:text-[130px] lg:tracking-[-12px]">
@@ -136,7 +137,7 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
                     aria-hidden="true"
                     className="flex flex-col text-xl font-bold leading-[1.18] tracking-[-1px] sm:text-[25px] lg:text-[30px]"
                   >
-                    <span>On</span>
+                    <span>on</span>
                     <span>all plans</span>
                   </span>
                 </p>

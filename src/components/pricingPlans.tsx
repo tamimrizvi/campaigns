@@ -78,7 +78,6 @@ const ADD_ONS: AddOn[] = [
   { ...SOCIAL_LISTENING, info: true },
   { icon: `${A}/palette.svg`, name: "White-label", info: true },
   { icon: `${A}/shield.svg`, name: "SSO (SAML)", info: true },
-  { icon: `${A}/dollar-circle.svg`, name: "White-label reseller", info: true },
 ];
 
 const CONTENT_LIBRARY_NETWORKS = [
@@ -92,7 +91,7 @@ export const PLANS: Plan[] = [
     id: "standard",
     name: "Standard",
     tagline: "For solo creators  managing one brand",
-    cta: "Claim your deal",
+    cta: "Claim my deal",
     prices: {
       // TODO: monthly & quarterly prices are placeholders (design only shows yearly).
       monthly: { price: 29, billed: "$29 billed monthly" },
@@ -102,6 +101,7 @@ export const PLANS: Plan[] = [
         billed: "$66 billed quarterly",
         saved: "save $21",
         discount: "-25%",
+        cta: "Get 25% off",
       },
       yearly: {
         oldPrice: 29,
@@ -109,6 +109,7 @@ export const PLANS: Plan[] = [
         billed: "$228 billed annually",
         saved: "save $120",
         discount: "-34%",
+        cta: "Get 34% off",
       },
     },
     credits: "25,225",
@@ -121,9 +122,8 @@ export const PLANS: Plan[] = [
     ],
     features: [
       "Multi-view content planner",
-      "Social media analytics",
-      "AI Models",
-      "AI brand knowledge & voice",
+      "Social analytics",
+      "AI brand knowledge",
       "X threads",
       "MCP Integration",
       { text: "Content library", icons: CONTENT_LIBRARY_NETWORKS },
@@ -135,7 +135,7 @@ export const PLANS: Plan[] = [
     id: "advanced",
     name: "Advanced",
     tagline: "For growing teams and small agencies",
-    cta: "Claim your deal",
+    cta: "Claim my deal",
     prices: {
       // From the discount pricing sheet: $69/mo regular, 30% off quarterly, 40% off yearly.
       monthly: { price: 69, billed: "$69 billed monthly" },
@@ -167,10 +167,10 @@ export const PLANS: Plan[] = [
     featuresHeading: "Everything in Standard, plus:",
     features: [
       "Social inbox",
-      "Approval Workflows",
-      "Ads analytics",
+      "Approval workflows",
       "Competitor analytics",
       "Campaign and label analytics",
+      "Ads analytics",
     ],
     addOns: [SOCIAL_LISTENING],
   },
@@ -180,7 +180,7 @@ export const PLANS: Plan[] = [
     tagline: "For agencies running social for multiple clients",
     highlighted: true,
     ribbon: "Our lowest price ever",
-    cta: "Claim your deal",
+    cta: "Claim my deal",
     prices: {
       // From the discount pricing sheet: $139/mo regular, 35% off quarterly, 50% off yearly.
       monthly: { price: 139, billed: "$139 billed monthly" },
@@ -190,6 +190,7 @@ export const PLANS: Plan[] = [
         billed: "$271.05 billed quarterly",
         saved: "save $145",
         discount: "-35%",
+        cta: "Get 35% off",
       },
       yearly: {
         oldPrice: 139,
@@ -197,6 +198,7 @@ export const PLANS: Plan[] = [
         billed: "$834 billed annually",
         saved: "save $834",
         discount: "-50%",
+        cta: "Get 50% off",
       },
     },
     credits: "138,875",
@@ -208,7 +210,7 @@ export const PLANS: Plan[] = [
       { kind: "text", icon: `${A}/workspace.svg`, text: "7500 API requests / month" },
     ],
     featuresHeading: "Everything in ‘Advanced’, plus:",
-    features: ["EasyConnect", "Live training", "Priority Support"],
+    features: ["EasyConnect", "Live training", "Priority support"],
     addOns: ADD_ONS,
   },
 ];

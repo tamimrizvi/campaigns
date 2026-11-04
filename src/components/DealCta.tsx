@@ -58,14 +58,13 @@ export default function DealCta() {
           <div className="flex flex-col gap-4">
             <div className="flex flex-col items-start gap-2">
               <span className="rounded-[10px] bg-gradient-to-r from-[#950054] to-[#cb0976] px-2 py-1.5 text-[14px] font-semibold text-white italic">
-                Black Friday Offer
+                Black Friday offer
               </span>
               <h2
                 id="deal-cta-heading"
                 className="text-[28px] leading-[36px] font-semibold tracking-[-0.48px] text-white sm:text-[40px] sm:leading-[48px]"
               >
-                Save up to <span className="text-[#fcb5dd]">$834</span> before
-                it ends
+                The clock&apos;s on: save up to <span className="text-[#fcb5dd]">$834</span>
               </h2>
             </div>
             <div className="flex justify-center">
@@ -83,7 +82,7 @@ export default function DealCta() {
                   ))}
                 </ul>
                 <p className="py-1 text-[12px] leading-[18px] font-medium tracking-[0.28px] text-white sm:text-[14px] sm:leading-5">
-                  Plan, create and publish to 12 social media platforms
+                  Plan, create and publish to 12 social channels
                 </p>
               </div>
             </div>
@@ -95,7 +94,7 @@ export default function DealCta() {
             </p>
             <div className="flex flex-col items-center gap-3">
               <p className="text-[16px] leading-[18.5px] font-medium text-[#e3e3e3]">
-                Get it before it leaves:
+                Offer ends in:
               </p>
               <CountdownBoxes />
             </div>
@@ -111,10 +110,10 @@ export default function DealCta() {
               }}
             >
               <img src={`${A}/gift.svg`} alt="" width={24} height={24} className="size-6" />
-              Grab my Discount
+              Claim my deal
             </a>
             <p className="text-[14px] leading-5 font-medium tracking-[0.28px] text-white">
-              This is the best offer you will get
+              Managing social media doesn&apos;t get cheaper than this
             </p>
           </div>
         </div>
