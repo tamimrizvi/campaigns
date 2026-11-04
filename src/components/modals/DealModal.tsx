@@ -94,10 +94,13 @@ export function DealModalView({
   content: c,
   labelId,
   onClose,
+  sheet = false,
 }: {
   content: ModalContent;
   labelId: string;
   onClose: () => void;
+  /** Show as a bottom sheet on phones (the dashboard's trial modals). */
+  sheet?: boolean;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -162,7 +165,10 @@ export function DealModalView({
 
   return (
     <div
-      className="modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-[6px]"
+      className={cn(
+        "modal-backdrop fixed inset-0 z-[70] flex justify-center bg-black/60 backdrop-blur-[6px]",
+        sheet ? "items-end md:items-center md:p-4" : "items-center p-4",
+      )}
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -170,7 +176,12 @@ export function DealModalView({
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelId}
-        className="modal-panel relative flex max-h-[calc(100svh-32px)] w-full max-w-[900px] flex-col-reverse overflow-x-hidden overflow-y-auto rounded-[24px] border border-[#303030] bg-[#0f0f0f] font-display text-white md:min-h-[540px] md:flex-row md:overflow-hidden md:rounded-[32px]"
+        className={cn(
+          "modal-panel relative flex w-full max-w-[900px] flex-col-reverse overflow-x-hidden overflow-y-auto border border-[#303030] bg-[#0f0f0f] font-display text-white md:max-h-[calc(100svh-32px)] md:min-h-[540px] md:flex-row md:overflow-hidden md:rounded-[32px] md:border-b",
+          sheet
+            ? "sheet-panel max-h-[88svh] rounded-t-[24px] border-b-0 pb-[env(safe-area-inset-bottom)] md:pb-0"
+            : "max-h-[calc(100svh-32px)] rounded-[24px]",
+        )}
       >
         {/* Copy */}
         <div
@@ -235,7 +246,13 @@ export function DealModalView({
         </div>
 
         {/* Image */}
-        <div className="relative h-[180px] shrink-0 overflow-hidden sm:h-[240px] md:h-auto md:flex-1">
+        {/* As a phone bottom sheet the photo is dropped so the copy and button fit on screen. */}
+        <div
+          className={cn(
+            "relative h-[180px] shrink-0 overflow-hidden sm:h-[240px] md:h-auto md:flex-1",
+            sheet && "hidden md:block",
+          )}
+        >
           <img src={c.image.src} alt={c.image.alt} className={cn("absolute inset-0 size-full", c.image.className)} />
         </div>
 

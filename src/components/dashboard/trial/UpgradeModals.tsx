@@ -23,11 +23,14 @@ function ModalFrame({
   labelId,
   onClose,
   className,
+  footer,
   children,
 }: {
   labelId: string;
   onClose: () => void;
   className?: string;
+  /** Phones only: pinned to the bottom of the sheet so the upgrade button is always in view. */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -63,7 +66,8 @@ function ModalFrame({
 
   return (
     <div
-      className="modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 pb-20 backdrop-blur-[6px]"
+      // Phones: a bottom sheet flush with the bottom edge. md+: a centred modal.
+      className="modal-backdrop fixed inset-0 z-[70] flex items-end justify-center bg-black/60 backdrop-blur-[6px] md:items-center md:p-4 md:pb-20"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -72,11 +76,18 @@ function ModalFrame({
         aria-modal="true"
         aria-labelledby={labelId}
         className={cn(
-          "modal-panel relative max-h-[calc(100svh-112px)] w-full overflow-y-auto rounded-[24px] border border-[#303030] bg-[#0f0f0f] font-sans text-white md:rounded-[32px]",
+          "modal-panel sheet-panel relative max-h-[88svh] w-full overflow-y-auto rounded-t-[24px] border border-b-0 border-[#303030] bg-[#0f0f0f] pb-[env(safe-area-inset-bottom)] font-sans text-white md:max-h-[calc(100svh-112px)] md:rounded-[32px] md:border-b md:pb-0",
           className,
         )}
       >
+        {/* Grab handle (phones) */}
+        <div aria-hidden className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-white/25 md:hidden" />
         {children}
+        {footer && (
+          <div className="sticky bottom-0 z-10 border-t border-white/10 bg-[#0f0f0f]/95 px-5 pt-3 pb-4 backdrop-blur md:hidden">
+            {footer}
+          </div>
+        )}
         <button
           ref={closeRef}
           type="button"
@@ -208,16 +219,33 @@ function PlanOptions({ offer, value, onChange }: { offer: TrialOffer; value: Per
   );
 }
 
-function UpgradeButton({ label, onClose }: { label: string; onClose: () => void }) {
+function UpgradeButton({ label, onClose, className }: { label: string; onClose: () => void; className?: string }) {
   return (
     <a
       href={UPGRADE_HREF}
       onClick={onClose}
-      className="flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110"
+      className={cn(
+        "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110",
+        className,
+      )}
     >
       <img src="/assets/modals/gift.svg" alt="" aria-hidden className="size-5" />
       {label}
     </a>
+  );
+}
+
+/** Sticky phone footer: the upgrade button plus what it costs today. */
+function MobileFooter({ offer, period, label, onClose }: { offer: TrialOffer; period: Period; label: string; onClose: () => void }) {
+  const p = offer.periods[period];
+  return (
+    <div className="flex flex-col gap-2">
+      <UpgradeButton label={label} onClose={onClose} />
+      <p className="text-center text-xs text-white/55">
+        {p.billed}
+        {p.save && <span className="text-shimmer font-semibold"> • {p.save}</span>}
+      </p>
+    </div>
   );
 }
 
@@ -262,7 +290,12 @@ function Dismiss({ onClose, label = "I’ll pay full price later" }: { onClose: 
 export function PlanPickerModal({ offer, onClose }: ModalProps) {
   const [period, setPeriod] = useState<Period>("yearly");
   return (
-    <ModalFrame labelId="upgrade-picker-title" onClose={onClose} className="max-w-[920px]">
+    <ModalFrame
+      labelId="upgrade-picker-title"
+      onClose={onClose}
+      className="max-w-[920px]"
+      footer={<MobileFooter offer={offer} period={period} label={`Upgrade to ${offer.plan}`} onClose={onClose} />}
+    >
       <div className="grid md:grid-cols-[1fr_440px]">
         <div className="flex flex-col gap-6 p-6 md:p-8">
           <Badges offer={offer} />
@@ -282,7 +315,7 @@ export function PlanPickerModal({ offer, onClose }: ModalProps) {
           <p className="text-sm font-semibold text-white/80">Choose how you pay</p>
           <PlanOptions offer={offer} value={period} onChange={setPeriod} />
           <DueToday offer={offer} period={period} />
-          <UpgradeButton label={`Upgrade to ${offer.plan}`} onClose={onClose} />
+          <UpgradeButton label={`Upgrade to ${offer.plan}`} onClose={onClose} className="hidden md:flex" />
           <Trust />
           <Dismiss onClose={onClose} />
         </div>
@@ -298,7 +331,12 @@ export function PlanPickerModal({ offer, onClose }: ModalProps) {
 export function KeepVsLoseModal({ offer, onClose }: ModalProps) {
   const yearly = offer.periods.yearly;
   return (
-    <ModalFrame labelId="upgrade-keep-title" onClose={onClose} className="max-w-[720px]">
+    <ModalFrame
+      labelId="upgrade-keep-title"
+      onClose={onClose}
+      className="max-w-[720px]"
+      footer={<MobileFooter offer={offer} period="yearly" label={`Keep ${offer.plan}`} onClose={onClose} />}
+    >
       <div className="flex flex-col gap-6 p-6 md:p-8">
         <div className="flex flex-col gap-3 pr-10">
           <Badges offer={offer} />
@@ -354,8 +392,8 @@ export function KeepVsLoseModal({ offer, onClose }: ModalProps) {
         </table>
 
         <div className="flex flex-col gap-3">
-          <UpgradeButton label={`Keep ${offer.plan}: ${yearly.dueToday} today`} onClose={onClose} />
-          <p className="text-center text-xs text-white/55">
+          <UpgradeButton label={`Keep ${offer.plan}: ${yearly.dueToday} today`} onClose={onClose} className="hidden md:flex" />
+          <p className="hidden text-center text-xs text-white/55 md:block">
             ${yearly.perMonth}/mo, {yearly.billed} • {yearly.save}
           </p>
           <Dismiss onClose={onClose} label="I’ll lose access when my trial ends" />
@@ -432,7 +470,12 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
   const [period, setPeriod] = useState<Period>("yearly");
   const t = offer.testimonial;
   return (
-    <ModalFrame labelId="upgrade-proof-title" onClose={onClose} className="max-w-[920px]">
+    <ModalFrame
+      labelId="upgrade-proof-title"
+      onClose={onClose}
+      className="max-w-[920px]"
+      footer={<MobileFooter offer={offer} period={period} label={`Upgrade to ${offer.plan}`} onClose={onClose} />}
+    >
       <div className="grid md:grid-cols-[1fr_440px]">
         <div className="flex flex-col gap-6 bg-[linear-gradient(160deg,rgba(149,0,84,0.35)_0%,rgba(15,15,15,0)_60%)] p-6 md:p-8">
           <Badges offer={offer} first="Black Friday offer" />
@@ -474,7 +517,7 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
           <InlineCountdown />
           <PlanOptions offer={offer} value={period} onChange={setPeriod} />
           <DueToday offer={offer} period={period} />
-          <UpgradeButton label={`Upgrade to ${offer.plan}`} onClose={onClose} />
+          <UpgradeButton label={`Upgrade to ${offer.plan}`} onClose={onClose} className="hidden md:flex" />
           <Trust />
           <Dismiss onClose={onClose} />
         </div>

@@ -104,9 +104,23 @@ h3 {
   }
 }
 
+/* Bottom-sheet modals (trial upgrade modals) slide up from the bottom edge on phones. */
+@media (max-width: 767.98px) {
+  .modal-panel.sheet-panel {
+    animation: sheet-up 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .modal-backdrop,
-  .modal-panel {
+  .modal-panel,
+  .modal-panel.sheet-panel {
     animation: none;
   }
 }

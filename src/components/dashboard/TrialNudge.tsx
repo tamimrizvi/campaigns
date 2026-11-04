@@ -86,7 +86,7 @@ export default function TrialNudge() {
     <>
       {trialModalOpen && (
         <>
-          {trialModalVariant === "photo" && <DealModalView content={content} labelId="trial-nudge-title" onClose={close} />}
+          {trialModalVariant === "photo" && <DealModalView content={content} labelId="trial-nudge-title" onClose={close} sheet />}
           {trialModalVariant === "picker" && <PlanPickerModal offer={offer} onClose={close} />}
           {trialModalVariant === "keep" && <KeepVsLoseModal offer={offer} onClose={close} />}
           {trialModalVariant === "compact" && <CompactModal offer={offer} onClose={close} />}
@@ -99,11 +99,12 @@ export default function TrialNudge() {
 }
 
 // Testing aid: switch between the upgrade modal designs. Shows only while one is open,
-// sitting above the modal backdrop.
+// sitting above the modal backdrop: at the top on phones (the modal is a bottom sheet there),
+// at the bottom from md up.
 function ModalVariantBar() {
   const { setTrialModalOpen, trialModalVariant, setTrialModalVariant } = useVariants();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 top-3 z-[80] flex justify-center px-4 md:top-auto md:bottom-4">
       <div
         role="radiogroup"
         aria-label="Upgrade modal design"
