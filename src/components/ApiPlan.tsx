@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Info, LayoutDashboard, Image as ImageIcon, Minus, Plus, Unplug, Users } from "lucide-react";
 
+import { openCheckout } from "@/lib/checkout";
 import { cn } from "@/lib/utils";
 
 // The social media API plan card (Figma), shown under the plan cards on the landing and
@@ -152,13 +153,14 @@ export default function ApiPlan() {
           </div>
 
           <div className="flex w-full flex-col items-center gap-3 pt-8">
-            <a
-              href="#"
-              className="flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-[20px] font-medium tracking-[0.15px] text-white transition hover:brightness-110"
+            <button
+              type="button"
+              onClick={() => openCheckout({ plan: "api", period })}
+              className="flex h-[55.625px] w-full cursor-pointer items-center justify-center gap-3 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-[20px] font-medium tracking-[0.15px] text-white transition hover:brightness-110"
             >
               <img src="/assets/pricing/gift-white.svg" alt="" aria-hidden className="size-6" />
               {price.cta}
-            </a>
+            </button>
             {price.saved && <p className="text-shimmer text-base font-semibold">{price.saved}</p>}
           </div>
           <p className="pt-3 text-center text-xs font-medium text-[#667085]">No long term commitment • Cancel anytime</p>

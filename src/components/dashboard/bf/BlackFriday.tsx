@@ -7,6 +7,7 @@ import { useCountdown } from "@/lib/deal";
 import { cn } from "@/lib/utils";
 import { ACTIVE_TRIALS, isPaid, useChoice, useVariants, userKey, type Billing, type PaidPlan } from "@/lib/variants";
 import { Dismiss, InlineCountdown, ModalFrame, Trust } from "../trial/UpgradeModals";
+import { openCheckout } from "@/lib/checkout";
 import {
   CURRENT_PER_MONTH,
   GATES,
@@ -31,7 +32,6 @@ import {
 // offers come from segments.ts.
 
 // Where the upgrade button goes for now (the landing page's plan cards).
-const UPGRADE_HREF = "/landing#pricing";
 const ARRIVAL_DELAY_MS = 1500;
 const SNACKBAR_MS = 30_000;
 
@@ -56,6 +56,12 @@ const offerName = (o: Offer) => `${PLAN_SHORT[o.plan]} ${PERIOD_LABEL[o.period]}
 /** "Switch & save $331" on the same plan, "Upgrade & save $834" when moving up. */
 function ctaFor(bf: BfUser, o: Offer) {
   return `${o.plan === bf.plan ? "Switch" : "Upgrade"} & save ${o.save}`;
+}
+
+/** Close the surface, then open the checkout on the offer's plan and period. */
+function checkout(offer: Offer, onClose: () => void) {
+  onClose();
+  openCheckout({ plan: offer.plan, period: offer.period });
 }
 
 /* ------------------------------------------------------------------ */
@@ -396,7 +402,7 @@ function BfUpgradeModal({ bf, onClose }: { bf: BfUser; onClose: () => void }) {
       className="md:max-w-[940px]"
       footer={
         <div className="flex flex-col gap-2">
-          <CtaButton label={cta} href={UPGRADE_HREF} onClick={onClose} />
+          <CtaButton label={cta} onClick={() => checkout(offer, onClose)} />
           <p className="text-center text-xs text-white/55">{offer.billed}</p>
         </div>
       }
@@ -436,7 +442,7 @@ function BfUpgradeModal({ bf, onClose }: { bf: BfUser; onClose: () => void }) {
               <span className="text-sm text-white/60">Due today</span>
               <span className="font-display text-xl font-semibold tabular-nums">{offer.upfront}</span>
             </div>
-            <CtaButton label={cta} href={UPGRADE_HREF} onClick={onClose} />
+            <CtaButton label={cta} onClick={() => checkout(offer, onClose)} />
           </div>
           <Trust />
           <Dismiss onClose={onClose} label="Maybe later" />
@@ -598,7 +604,7 @@ function SmallModal({
             <s className="text-xs text-white/40 tabular-nums">{fmtPrice(offer.regular)}/mo</s>
           </span>
         </div>
-        <CtaButton label={cta} href={UPGRADE_HREF} onClick={onClose} />
+        <CtaButton label={cta} onClick={() => checkout(offer, onClose)} />
         <InlineCountdown label="Black Friday price ends in" className="justify-center text-xs" />
         <button
           type="button"

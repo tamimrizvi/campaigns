@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check, ImagePlus, Video } from "lucide-react";
 import WaitlistCta from "@/components/WaitlistCta";
+import { openCheckout, toCheckoutPlan } from "@/lib/checkout";
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { AccountStepper, DEFAULT_PERIOD, PERIODS, PLANS, type Period, type PeriodPrice, type Plan } from "@/components/pricingPlans";
 
@@ -12,9 +13,6 @@ const A = "/assets/pricing";
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
 /* ------------------------------------------------------------------ */
-
-// TODO: point the CTA at the real checkout / signup URL.
-const CTA_BEST_PRICE_HREF = "#";
 
 // Same on every plan: what the AI credits unlock.
 const AI_MODELS = [
@@ -209,9 +207,10 @@ function PlanCard({
             onOpenChange={onTrayChange}
           />
         ) : (
-          <a
-            href={CTA_BEST_PRICE_HREF}
-            className={`flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full text-[20px] font-medium tracking-[0.15px] transition ${
+          <button
+            type="button"
+            onClick={() => openCheckout({ plan: toCheckoutPlan(plan.id), period })}
+            className={`flex h-[55.625px] w-full cursor-pointer items-center justify-center gap-3 rounded-full text-[20px] font-medium tracking-[0.15px] transition ${
               hl
                 ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
                 : "border border-[#c3c3c3] bg-[#e7e7e7] text-black hover:bg-[#dedede]"
@@ -226,7 +225,7 @@ function PlanCard({
                 {price.cta ?? plan.cta}
               </>
             )}
-          </a>
+          </button>
         )}
         {price.saved && <p className="text-shimmer text-[16px] font-semibold whitespace-pre">{price.saved}</p>}
       </div>

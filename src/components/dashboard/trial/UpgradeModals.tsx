@@ -22,12 +22,10 @@ import { useCountdown } from "@/lib/deal";
 import { useVariants } from "@/lib/variants";
 import { cn } from "@/lib/utils";
 import { ALL_PLANS, PERIOD_BADGES, type Period, type PlanColumn, type TrialOffer, type ValuePropIcon } from "./offers";
+import { openCheckout, toCheckoutPlan } from "@/lib/checkout";
 
 // Upgrade modals for users on an active trial. They share the dark panel, magenta button,
 // pink accent and blue badge of the deal modals, with Manrope headings and Inter body text.
-
-// Where the upgrade button goes for now (the landing page's plan cards).
-const UPGRADE_HREF = "/landing#pricing";
 
 type ModalProps = { offer: TrialOffer; onClose: () => void };
 
@@ -251,19 +249,35 @@ function PlanOptions({ offer, value, onChange }: { offer: TrialOffer; value: Per
   );
 }
 
-function UpgradeButton({ label, onClose, className }: { label: string; onClose: () => void; className?: string }) {
+function UpgradeButton({
+  label,
+  onClose,
+  className,
+  plan,
+  period,
+}: {
+  label: string;
+  onClose: () => void;
+  className?: string;
+  /** Plan name or id and billing period the checkout opens on. */
+  plan: string;
+  period: Period;
+}) {
   return (
-    <a
-      href={UPGRADE_HREF}
-      onClick={onClose}
+    <button
+      type="button"
+      onClick={() => {
+        onClose();
+        openCheckout({ plan: toCheckoutPlan(plan), period });
+      }}
       className={cn(
-        "flex h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110",
+        "flex h-[52px] w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110",
         className,
       )}
     >
       <img src="/assets/modals/gift.svg" alt="" aria-hidden className="size-5" />
       {label}
-    </a>
+    </button>
   );
 }
 
@@ -285,7 +299,7 @@ function MobileFooter({
   const p = offer.periods[period];
   return (
     <div className="flex flex-col gap-2">
-      <UpgradeButton label={label} onClose={onClose} />
+      <UpgradeButton label={label} onClose={onClose} plan={offer.plan} period={period} />
       <p className="text-center text-xs text-white/55">
         {p.billed}
         {showSave && p.save && <span className="text-shimmer font-semibold"> • {p.save}</span>}
@@ -410,7 +424,7 @@ export function PlanPickerModal({ offer, onClose }: ModalProps) {
           <p className="text-sm font-semibold text-white/80">Choose how you pay</p>
           <PlanOptions offer={offer} value={period} onChange={setPeriod} />
           <DueToday offer={offer} period={period} />
-          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" />
+          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" plan={offer.plan} period={period} />
           <Trust />
           <Dismiss onClose={onClose} />
         </div>
@@ -449,7 +463,7 @@ export function KeepVsLoseModal({ offer, onClose }: ModalProps) {
         <KeepTable offer={offer} />
 
         <div className="flex flex-col gap-3">
-          <UpgradeButton label={ctaLabel} onClose={onClose} className="hidden md:flex" />
+          <UpgradeButton label={ctaLabel} onClose={onClose} className="hidden md:flex" plan={offer.plan} period="yearly" />
           <p className="hidden text-center text-xs text-white/55 md:block">
             {yearly.dueToday} today • ${yearly.perMonth}/mo, billed yearly
           </p>
@@ -511,7 +525,7 @@ export function CompactModal({ offer, onClose }: ModalProps) {
         </div>
 
         <InlineCountdown label="Black Friday price ends in" className="justify-center" />
-        <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} />
+        <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} plan={offer.plan} period={period} />
         <Trust />
         <Dismiss onClose={onClose} />
       </div>
@@ -574,7 +588,7 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
           <InlineCountdown />
           <PlanOptions offer={offer} value={period} onChange={setPeriod} />
           <DueToday offer={offer} period={period} />
-          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" />
+          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" plan={offer.plan} period={period} />
           <Trust />
           <Dismiss onClose={onClose} />
         </div>
@@ -631,7 +645,7 @@ export function PickerCompareModal({ offer, onClose }: ModalProps) {
           <p className="text-sm font-semibold text-white/80">Choose how you pay</p>
           <PlanOptions offer={offer} value={period} onChange={setPeriod} />
           <DueToday offer={offer} period={period} />
-          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" />
+          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" plan={offer.plan} period={period} />
           <Trust />
           <Dismiss onClose={onClose} />
         </div>
@@ -853,18 +867,21 @@ function PlanCard({
           </li>
         ))}
       </ul>
-      <a
-        href={UPGRADE_HREF}
-        onClick={onClose}
+      <button
+        type="button"
+        onClick={() => {
+          onClose();
+          openCheckout({ plan: toCheckoutPlan(plan.id), period });
+        }}
         className={cn(
-          "mt-auto flex h-11 w-full items-center justify-center rounded-full px-3 text-center text-[15px] font-medium transition",
+          "mt-auto flex h-11 w-full cursor-pointer items-center justify-center rounded-full px-3 text-center text-[15px] font-medium transition",
           current
             ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
             : "border border-white/20 text-white hover:bg-white/10",
         )}
       >
         {label}
-      </a>
+      </button>
     </div>
   );
 }

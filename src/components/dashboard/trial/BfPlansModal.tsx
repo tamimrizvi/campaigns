@@ -10,6 +10,7 @@ import { useCountdown } from "@/lib/deal";
 import { cn } from "@/lib/utils";
 import { useVariants, type UserPlan } from "@/lib/variants";
 import { ModalFrame } from "./UpgradeModals";
+import { openCheckout, toCheckoutPlan } from "@/lib/checkout";
 
 // First-session modal for every active trial: all three plans at Black Friday prices. The cards
 // read the landing pricing section's plan data (prices, quotas, the social-account stepper), so
@@ -20,7 +21,6 @@ import { ModalFrame } from "./UpgradeModals";
 // phones. Vertical spacing grows with screen height from the tight values at 720px (clamp), and
 // the [@media(max-height:920px)] classes drop the taglines on short laptop screens.
 
-const UPGRADE_HREF = "/landing#pricing";
 const P = "/assets/pricing";
 
 // [headline, rest]; phones show only the headline so the line fits.
@@ -268,11 +268,14 @@ function GetButton({ plan, period, onClose }: { plan: Plan; period: Period; onCl
   const hl = plan.id === HIGHLIGHT;
   const label = period === "monthly" ? `Get ${shortName(plan)}` : (plan.prices[period].cta ?? plan.cta);
   return (
-    <a
-      href={UPGRADE_HREF}
-      onClick={onClose}
+    <button
+      type="button"
+      onClick={() => {
+        onClose();
+        openCheckout({ plan: toCheckoutPlan(plan.id), period });
+      }}
       className={cn(
-        "flex h-11 w-full shrink-0 items-center justify-center gap-2.5 rounded-full text-[15px] font-medium transition",
+        "flex h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2.5 rounded-full text-[15px] font-medium transition",
         hl
           ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
           : t.button,
@@ -280,7 +283,7 @@ function GetButton({ plan, period, onClose }: { plan: Plan; period: Period; onCl
     >
       {period !== "monthly" && <img src={`${P}/${hl || t.dark ? "gift-white" : "gift-dark"}.svg`} alt="" aria-hidden className="size-5" />}
       {label}
-    </a>
+    </button>
   );
 }
 

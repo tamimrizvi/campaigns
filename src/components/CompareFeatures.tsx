@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useId, useState } from "react";
+import { openCheckout, toCheckoutPlan } from "@/lib/checkout";
 import {
   billingCycles,
   featureCategories,
@@ -124,13 +125,14 @@ function PlanHeader({ plan, cycle, stickyTop }: { plan: Plan; cycle: BillingCycl
         <span className="text-sm leading-5 md:text-lg md:leading-[27px]">${plan.price[cycle]}</span>
         <span className="text-[11px] leading-5 font-normal text-[#667085] md:text-sm md:leading-[21px]"> /mo</span>
       </p>
-      <a
-        href={plan.ctaHref}
-        className={`mt-2 flex w-full max-w-[180px] items-center justify-center rounded-full border px-1 py-1.5 text-center text-[11px] leading-4 font-semibold transition md:whitespace-nowrap hover:brightness-95 sm:text-xs md:mt-4 md:px-4 md:py-2.5 md:text-sm md:leading-[21px] border-transparent bg-[#950054] bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%)] text-white hover:brightness-110`}
+      <button
+        type="button"
+        onClick={() => openCheckout({ plan: toCheckoutPlan(plan.name), period: cycle })}
+        className={`mt-2 flex cursor-pointer w-full max-w-[180px] items-center justify-center rounded-full border px-1 py-1.5 text-center text-[11px] leading-4 font-semibold transition md:whitespace-nowrap hover:brightness-95 sm:text-xs md:mt-4 md:px-4 md:py-2.5 md:text-sm md:leading-[21px] border-transparent bg-[#950054] bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%)] text-white hover:brightness-110`}
       >
         {cycle === "monthly" ? `Get ${plan.name}` : plan.ctaLabel}
         <span className="sr-only"> ({plan.name})</span>
-      </a>
+      </button>
     </div>
   );
 }

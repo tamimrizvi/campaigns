@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DM_Sans, Inter, Manrope } from "next/font/google";
+import CheckoutHost from "@/components/CheckoutModal";
 import VariantsPanel from "@/components/VariantsPanel";
 import ModalHost from "@/components/modals/ModalHost";
 import { VariantsProvider } from "@/lib/variants";
@@ -38,6 +39,7 @@ export default function RootLayout({
           {children}
           <VariantsPanel />
           <ModalHost />
+          <CheckoutHost />
         </VariantsProvider>
       </body>
     </html>
