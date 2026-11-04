@@ -9,6 +9,7 @@ import CompareFeatures from "@/components/CompareFeatures";
 import Testimonials from "@/components/Testimonials";
 import DealCta from "@/components/DealCta";
 import Footer from "@/components/Footer";
+import PageSwitch from "@/components/PageSwitch";
 
 export const metadata: Metadata = {
   title: "Join the waitlist · ContentStudio Black Friday",
@@ -28,6 +29,7 @@ export default function Waitlist() {
       <Testimonials />
       <DealCta />
       <Footer />
+      <PageSwitch />
     </main>
   );
 }

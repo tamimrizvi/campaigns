@@ -8,6 +8,7 @@ import CompareFeatures from "@/components/CompareFeatures";
 import Testimonials from "@/components/Testimonials";
 import DealCta from "@/components/DealCta";
 import Footer from "@/components/Footer";
+import PageSwitch from "@/components/PageSwitch";
 
 export default function Home() {
   return (
@@ -23,6 +24,7 @@ export default function Home() {
       <Testimonials />
       <DealCta />
       <Footer />
+      <PageSwitch />
     </main>
   );
 }
