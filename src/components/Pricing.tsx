@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import WaitlistCta from "@/components/WaitlistCta";
+import { AnimatedNumber } from "@/components/ui/animated-number";
 
 const A = "/assets/pricing";
 
@@ -361,7 +362,9 @@ function PriceBlock({ p, index }: { p: PeriodPrice; index: number }) {
           </s>
         )}
         <span className="flex items-end gap-1">
-          <span className="text-[48px] leading-9 font-bold tracking-[-1.44px] text-black">${p.price}</span>
+          <span className="text-[48px] leading-9 font-bold tracking-[-1.44px] text-black">
+            <AnimatedNumber value={p.price} prefix="$" />
+          </span>
           <span className="text-[16px] font-medium text-[#848484]">/month</span>
         </span>
       </p>

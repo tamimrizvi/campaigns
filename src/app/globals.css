@@ -124,3 +124,25 @@ h3 {
     animation: none;
   }
 }
+
+/* Price drop on the pricing cards: a quick lift and a flash of brand pink while it counts down. */
+.price-pop {
+  transform-origin: center bottom;
+  animation: price-pop 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes price-pop {
+  25% {
+    transform: scale(1.06);
+    color: var(--color-brand-pink);
+  }
+  60% {
+    color: var(--color-brand-pink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-pop {
+    animation: none;
+  }
+}
