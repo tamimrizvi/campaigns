@@ -300,6 +300,56 @@ function Dismiss({ onClose, label = "I’ll pay full price later" }: { onClose: 
   );
 }
 
+/** "With <plan>" vs "When your trial ends" table. `price` overrides the plan's price row
+ *  (e.g. to follow the chosen billing period). */
+function KeepTable({ offer, price, compact }: { offer: TrialOffer; price?: string; compact?: boolean }) {
+  return (
+    <table className={cn("w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-[#303030] text-sm", compact && "text-[13px]")}>
+      <thead>
+        <tr className="text-left">
+          <th scope="col" className="p-3 font-normal text-white/50 md:px-4">
+            <span className="sr-only">Feature</span>
+          </th>
+          <th scope="col" className="bg-[#950054]/25 p-3 text-center font-semibold md:px-4">
+            With {offer.plan}
+          </th>
+          <th scope="col" className="p-3 text-center font-semibold text-white/60 md:px-4">
+            When your trial ends
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {offer.keep.map((row) => (
+          <tr key={row.label}>
+            <th scope="row" className="border-t border-[#303030] p-3 text-left font-normal text-white/85 md:px-4">
+              {row.label}
+            </th>
+            <td className="border-t border-[#303030] bg-[#950054]/15 p-3 text-center md:px-4">
+              {row.label === "Price" && price ? (
+                <span className="font-semibold text-[#fcb5dd]">{price}</span>
+              ) : row.withPlan === true ? (
+                <Check className="mx-auto size-4 text-[#22c55e]" strokeWidth={3} aria-label="Included" />
+              ) : (
+                <span className="font-semibold text-[#fcb5dd]">{row.withPlan}</span>
+              )}
+            </td>
+            <td className="border-t border-[#303030] p-3 text-center text-white/55 md:px-4">
+              {row.afterTrial === false ? (
+                <X className="mx-auto size-4 text-[#f87171]" strokeWidth={3} aria-label="Not included" />
+              ) : (
+                <span className="inline-flex items-center gap-1.5">
+                  {row.label === "Price" ? null : <Lock className="size-3.5" />}
+                  {row.afterTrial}
+                </span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* 2. Plan picker: urgency left, choose a billing period right         */
 /* ------------------------------------------------------------------ */
@@ -368,47 +418,7 @@ export function KeepVsLoseModal({ offer, onClose }: ModalProps) {
           <InlineCountdown />
         </div>
 
-        <table className="w-full border-separate border-spacing-0 overflow-hidden rounded-2xl border border-[#303030] text-sm">
-          <thead>
-            <tr className="text-left">
-              <th scope="col" className="p-3 font-normal text-white/50 md:px-4">
-                <span className="sr-only">Feature</span>
-              </th>
-              <th scope="col" className="bg-[#950054]/25 p-3 text-center font-semibold md:px-4">
-                With {offer.plan}
-              </th>
-              <th scope="col" className="p-3 text-center font-semibold text-white/60 md:px-4">
-                When your trial ends
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {offer.keep.map((row) => (
-              <tr key={row.label}>
-                <th scope="row" className="border-t border-[#303030] p-3 text-left font-normal text-white/85 md:px-4">
-                  {row.label}
-                </th>
-                <td className="border-t border-[#303030] bg-[#950054]/15 p-3 text-center md:px-4">
-                  {row.withPlan === true ? (
-                    <Check className="mx-auto size-4 text-[#22c55e]" strokeWidth={3} aria-label="Included" />
-                  ) : (
-                    <span className="font-semibold text-[#fcb5dd]">{row.withPlan}</span>
-                  )}
-                </td>
-                <td className="border-t border-[#303030] p-3 text-center text-white/55 md:px-4">
-                  {row.afterTrial === false ? (
-                    <X className="mx-auto size-4 text-[#f87171]" strokeWidth={3} aria-label="Not included" />
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5">
-                      {row.label === "Price" ? null : <Lock className="size-3.5" />}
-                      {row.afterTrial}
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <KeepTable offer={offer} />
 
         <div className="flex flex-col gap-3">
           <UpgradeButton label={ctaLabel} onClose={onClose} className="hidden md:flex" />
@@ -534,6 +544,47 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
         </div>
         <div className="flex flex-col gap-4 border-t border-white/10 p-6 md:border-t-0 md:border-l md:p-8 md:pt-16">
           <InlineCountdown />
+          <PlanOptions offer={offer} value={period} onChange={setPeriod} />
+          <DueToday offer={offer} period={period} />
+          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" />
+          <Trust />
+          <Dismiss onClose={onClose} />
+        </div>
+      </div>
+    </ModalFrame>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 6. Picker + compare: what they keep on the left, choose and pay right */
+/* ------------------------------------------------------------------ */
+
+export function PickerCompareModal({ offer, onClose }: ModalProps) {
+  const [period, setPeriod] = useState<Period>("yearly");
+  const p = offer.periods[period];
+  // Headline discount follows the chosen period ("-34%" -> "34%"); monthly has none.
+  const discount = p.badge?.replace("-", "");
+  return (
+    <ModalFrame
+      labelId="upgrade-combo-title"
+      onClose={onClose}
+      className="max-w-[1080px]"
+      footer={<MobileFooter offer={offer} period={period} label={upgradeLabel(offer, period)} onClose={onClose} showSave={false} />}
+    >
+      <div className="grid md:grid-cols-[1fr_420px]">
+        <div className="flex flex-col gap-5 p-6 md:p-8">
+          <Badges offer={offer} />
+          <h2 id="upgrade-combo-title" className="font-display text-[28px] leading-[1.15] font-semibold tracking-[-0.02em] md:text-[32px]">
+            Keep everything you built.
+            <span className="block text-balance text-[#fcb5dd]">
+              {discount ? `Lock in ${offer.plan} at ${discount} off` : `Keep ${offer.plan} going`}
+            </span>
+          </h2>
+          <InlineCountdown />
+          <KeepTable offer={offer} price={`$${p.perMonth}/mo`} compact />
+        </div>
+        <div className="flex flex-col gap-4 border-t border-white/10 bg-white/[0.03] p-6 md:border-t-0 md:border-l md:p-8 md:pt-16">
+          <p className="text-sm font-semibold text-white/80">Choose how you pay</p>
           <PlanOptions offer={offer} value={period} onChange={setPeriod} />
           <DueToday offer={offer} period={period} />
           <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" />

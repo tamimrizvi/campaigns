@@ -65,6 +65,7 @@ export const TRIAL_MODAL_VARIANTS = [
   { id: "keep", label: "Keep vs lose" },
   { id: "compact", label: "Compact" },
   { id: "proof", label: "Social proof" },
+  { id: "combo", label: "Picker + compare" },
 ] as const;
 
 export type TrialModalVariant = (typeof TRIAL_MODAL_VARIANTS)[number]["id"];

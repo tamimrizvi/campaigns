@@ -6,7 +6,14 @@ import { DealModalView, type ModalContent } from "@/components/modals/DealModal"
 import { cn } from "@/lib/utils";
 import { ACTIVE_TRIALS, TRIAL_MODAL_VARIANTS, useChoice, useVariants, type UserPlan } from "@/lib/variants";
 import { TRIAL_OFFERS } from "./trial/offers";
-import { AllPlansModal, CompactModal, KeepVsLoseModal, PlanPickerModal, SocialProofModal } from "./trial/UpgradeModals";
+import {
+  AllPlansModal,
+  CompactModal,
+  KeepVsLoseModal,
+  PickerCompareModal,
+  PlanPickerModal,
+  SocialProofModal,
+} from "./trial/UpgradeModals";
 
 const A = "/assets/modals";
 
@@ -94,6 +101,7 @@ export default function TrialNudge() {
           {trialModalVariant === "keep" && <KeepVsLoseModal offer={offer} onClose={close} />}
           {trialModalVariant === "compact" && <CompactModal offer={offer} onClose={close} />}
           {trialModalVariant === "proof" && <SocialProofModal offer={offer} onClose={close} />}
+          {trialModalVariant === "combo" && <PickerCompareModal offer={offer} onClose={close} />}
           <ModalVariantBar />
         </>
       )}
