@@ -131,7 +131,7 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
         labelId="bf-plans-title"
         onClose={onClose}
         tone={tone}
-        className="max-w-[1120px] overflow-hidden"
+        className="font-scope-dm max-w-[1120px] overflow-hidden"
         closeClassName="top-2.5 right-3 size-8 bg-transparent md:top-5 md:right-5 md:size-9"
       >
         {t.dark && (
