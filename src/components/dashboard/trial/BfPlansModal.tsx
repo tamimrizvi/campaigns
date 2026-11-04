@@ -1,7 +1,8 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-import { useState } from "react";
+import { createContext, useContext, useState } from "react";
 import Link from "next/link";
+import { Check, Sparkles } from "lucide-react";
 
 import { AnimatedNumber } from "@/components/ui/animated-number";
 import { useCountdown } from "@/lib/deal";
@@ -11,11 +12,11 @@ import { ALL_PLANS, type Period, type PlanColumn } from "./offers";
 import { ModalFrame } from "./UpgradeModals";
 
 // First-session modal for every active trial: all three plans at Black Friday prices. A sleek
-// layout in the landing pricing section's colours, with Black Friday named in the title. It
-// doesn't push the plan they're trying; Agency Unlimited, the biggest discount, is the
-// highlighted "Best value" card. Sized to fit the screen without scrolling: three cards from md
-// up, a compact plan picker on phones. The [@media(max-height:800px)] classes tighten it on
-// short laptop screens.
+// layout with Black Friday named in the title, in two tones: light (the landing pricing
+// section's colours) and dark (the campaign's black and magenta). It doesn't push the plan
+// they're trying; Agency Unlimited, the biggest discount, is the highlighted "Best value" card.
+// Sized to fit the screen without scrolling: three cards from md up, a compact plan picker on
+// phones. The [@media(max-height:800px)] classes tighten it on short laptop screens.
 
 const UPGRADE_HREF = "/#pricing";
 const P = "/assets/pricing";
@@ -57,7 +58,79 @@ const HIGHLIGHT: PlanColumn["id"] = "agency";
 
 const shortName = (plan: PlanColumn) => plan.name.split(" ")[0];
 
-export function BfPlansModal({ onClose }: { onClose: () => void }) {
+/* ------------------------------------------------------------------ */
+/* Tones                                                               */
+/* ------------------------------------------------------------------ */
+
+const LIGHT = {
+  dark: false,
+  title: "text-black",
+  strong: "text-black",
+  body: "text-[#344054]",
+  muted: "text-[#707070]",
+  per: "text-[#848484]",
+  pink: "text-[#b80068]",
+  strike: "text-[rgba(183,10,13,0.5)]",
+  toggle: "border-[#dfe3e8] bg-[#f3f4f6]",
+  toggleOn: "bg-white text-[#1d6fdf] shadow-[0px_2px_4px_rgba(16,24,40,0.08)]",
+  toggleOff: "text-[#5b6473] hover:bg-white/60",
+  card: "border border-[#e6e8ee] bg-[#f7f7f7]",
+  cardHl: "border-2 border-[#98085a] bg-[#f2ebef]",
+  button: "border border-[#c3c3c3] bg-[#e7e7e7] text-black hover:bg-[#dedede]",
+  chip: "bg-[rgba(159,212,248,0.3)] text-[#0061a2]",
+  trial: "bg-black/[0.06] text-black/60",
+  credits: "bg-white",
+  divider: "border-black/10",
+  row: "border-[#e6e8ee] bg-[#f7f7f7]",
+  rowOn: "border-[#1d6fdf] bg-white",
+  rowHlOn: "border-[#98085a] bg-[#f2ebef]",
+  radio: "border-[#c3c3c3]",
+  radioOn: "border-[#1d6fdf]",
+  dotOn: "bg-[#1d6fdf]",
+  radioHl: "border-[#98085a]",
+  dotHl: "bg-[#98085a]",
+};
+
+type Tone = typeof LIGHT;
+
+// Black panel, magenta glow and pink accents, like the dashboard's Black Friday cards.
+const DARK: Tone = {
+  dark: true,
+  title: "text-white",
+  strong: "text-white",
+  body: "text-white/75",
+  muted: "text-white/55",
+  per: "text-white/55",
+  pink: "text-[#fcb5dd]",
+  strike: "text-[rgba(252,181,221,0.5)]",
+  toggle: "border-white/10 bg-white/10",
+  toggleOn: "bg-white text-[#0f0f0f]",
+  toggleOff: "text-white/70 hover:text-white",
+  card: "border border-[#303030] bg-[#1b1b1b]",
+  cardHl: "border-2 border-[#cb0976] bg-[linear-gradient(180deg,#3c0022_0%,#1b1b1b_55%)] shadow-[0_0_40px_rgba(203,9,118,0.25)]",
+  button: "border border-white/20 bg-white/5 text-white hover:bg-white/10",
+  chip: "bg-[#0099ff]/15 text-[#7cc4ff]",
+  trial: "bg-white/10 text-white/70",
+  credits: "bg-white/[0.06]",
+  divider: "border-white/10",
+  row: "border-[#303030] bg-[#1b1b1b]",
+  rowOn: "border-white bg-[#1b1b1b]",
+  rowHlOn: "border-[#cb0976] bg-[#2a0a1c]",
+  radio: "border-white/30",
+  radioOn: "border-white",
+  dotOn: "bg-white",
+  radioHl: "border-[#ee0086]",
+  dotHl: "bg-[#ee0086]",
+};
+
+const ToneCtx = createContext<Tone>(LIGHT);
+const useTone = () => useContext(ToneCtx);
+
+/* ------------------------------------------------------------------ */
+/* Modal                                                               */
+/* ------------------------------------------------------------------ */
+
+export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void; tone?: "light" | "dark" }) {
   const { user } = useVariants();
   const [period, setPeriod] = useState<Period>("yearly");
   // Phones: one plan picked at a time, best value first.
@@ -65,117 +138,140 @@ export function BfPlansModal({ onClose }: { onClose: () => void }) {
   const trialPlan = user.plan.replace("trial-", "");
   const trialName = ALL_PLANS.find((p) => p.id === trialPlan)?.name;
   const pickedPlan = ALL_PLANS.find((p) => p.id === picked)!;
+  const t = tone === "dark" ? DARK : LIGHT;
 
   return (
-    <ModalFrame
-      labelId="bf-plans-title"
-      onClose={onClose}
-      tone="light"
-      className="max-w-[1040px] overflow-hidden"
-      closeClassName="top-2.5 right-3 size-8 bg-transparent md:top-5 md:right-5 md:size-9"
-    >
-      <div className="flex flex-col gap-4 px-5 pt-4 pb-4 md:gap-6 md:px-8 md:pt-9 md:pb-7 [@media(max-height:800px)]:md:gap-4 [@media(max-height:800px)]:md:pt-7 [@media(max-height:800px)]:md:pb-5">
-        <header className="flex flex-col items-center gap-3 px-8 text-center md:gap-4 [@media(max-height:800px)]:md:gap-3">
-          <h2 id="bf-plans-title" className="font-display text-[24px] leading-none font-semibold tracking-[-0.03em] text-black md:text-[34px] [@media(max-height:800px)]:md:text-[30px]">
-            Black Friday Pricing
-          </h2>
-          <div className="flex flex-col items-center gap-2">
-            <div role="radiogroup" aria-label="Billing period" className="flex rounded-full border border-[#dfe3e8] bg-[#f3f4f6] p-0.5">
-              {PERIODS.map((p) => {
-                const active = p.id === period;
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => setPeriod(p.id)}
-                    className={cn(
-                      "flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors md:px-4",
-                      active ? "bg-white text-[#1d6fdf] shadow-[0px_2px_4px_rgba(16,24,40,0.08)]" : "text-[#5b6473] hover:bg-white/60",
-                    )}
-                  >
-                    {p.label}
-                    {/* Phones: each plan row shows its own discount */}
-                    {p.badge && <span className={cn("hidden rounded-[8px] px-1.5 py-0.5 text-[11px] font-semibold text-white italic md:inline", p.badgeClass)}>{p.badge}</span>}
-                  </button>
-                );
-              })}
+    <ToneCtx.Provider value={t}>
+      <ModalFrame
+        labelId="bf-plans-title"
+        onClose={onClose}
+        tone={tone}
+        className="max-w-[1040px] overflow-hidden"
+        closeClassName="top-2.5 right-3 size-8 bg-transparent md:top-5 md:right-5 md:size-9"
+      >
+        {t.dark && (
+          <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+            <img src="/assets/paywall/glow.svg" alt="" className="absolute -top-[340px] left-1/2 w-[1400px] max-w-none -translate-x-1/2 opacity-60" />
+          </div>
+        )}
+        <div className="relative flex flex-col gap-4 px-5 pt-4 pb-4 md:gap-6 md:px-8 md:pt-9 md:pb-7 [@media(max-height:800px)]:md:gap-4 [@media(max-height:800px)]:md:pt-7 [@media(max-height:800px)]:md:pb-5">
+          <header className="flex flex-col items-center gap-3 px-8 text-center md:gap-4 [@media(max-height:800px)]:md:gap-3">
+            <h2
+              id="bf-plans-title"
+              className={cn("font-display text-[24px] leading-none font-semibold tracking-[-0.03em] md:text-[34px] [@media(max-height:800px)]:md:text-[30px]", t.title)}
+            >
+              Black Friday Pricing
+            </h2>
+            <div className="flex flex-col items-center gap-2">
+              <div role="radiogroup" aria-label="Billing period" className={cn("flex rounded-full border p-0.5", t.toggle)}>
+                {PERIODS.map((p) => {
+                  const active = p.id === period;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={active}
+                      onClick={() => setPeriod(p.id)}
+                      className={cn(
+                        "flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-[14px] font-semibold transition-colors",
+                        active ? t.toggleOn : t.toggleOff,
+                      )}
+                    >
+                      {p.label}
+                      {/* Phones: each plan row shows its own discount */}
+                      {p.badge && <span className={cn("hidden rounded-[8px] px-1.5 py-0.5 text-[11px] font-semibold text-white italic md:inline", p.badgeClass)}>{p.badge}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              <Countdown period={period} />
             </div>
-            <Countdown period={period} />
-          </div>
-        </header>
+          </header>
 
-        {/* md+: three cards side by side */}
-        <div className="hidden gap-3 md:grid md:grid-cols-3">
-          {ALL_PLANS.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} period={period} trial={plan.id === trialPlan} onClose={onClose} />
-          ))}
-        </div>
-
-        {/* Phones: pick a plan, one button */}
-        <div className="flex flex-col gap-3 md:hidden">
-          <div role="radiogroup" aria-label="Plan" className="flex flex-col gap-2 pt-1">
-            {[...ALL_PLANS]
-              .sort((a, b) => Number(b.id === HIGHLIGHT) - Number(a.id === HIGHLIGHT))
-              .map((plan) => (
-                <PlanRow
-                  key={plan.id}
-                  plan={plan}
-                  period={period}
-                  trial={plan.id === trialPlan}
-                  selected={plan.id === picked}
-                  onSelect={() => setPicked(plan.id)}
-                />
-              ))}
+          {/* md+: three cards side by side */}
+          <div className="hidden gap-3 md:grid md:grid-cols-3">
+            {ALL_PLANS.map((plan) => (
+              <PlanCard key={plan.id} plan={plan} period={period} trial={plan.id === trialPlan} onClose={onClose} />
+            ))}
           </div>
-          <p className="flex items-center justify-center gap-1.5 text-[13px] text-[#344054]">
-            <img src={`${P}/sparkle.svg`} alt="" aria-hidden className="size-3.5" />
-            <strong className="font-semibold text-black">{CARD[picked].credits}</strong> AI credits / month ·{" "}
-            <Link href="/#compare-features" onClick={onClose} className="font-medium text-black underline underline-offset-4">
-              All features
+
+          {/* Phones: pick a plan, one button */}
+          <div className="flex flex-col gap-3 md:hidden">
+            <div role="radiogroup" aria-label="Plan" className="flex flex-col gap-2 pt-1">
+              {[...ALL_PLANS]
+                .sort((a, b) => Number(b.id === HIGHLIGHT) - Number(a.id === HIGHLIGHT))
+                .map((plan) => (
+                  <PlanRow
+                    key={plan.id}
+                    plan={plan}
+                    period={period}
+                    trial={plan.id === trialPlan}
+                    selected={plan.id === picked}
+                    onSelect={() => setPicked(plan.id)}
+                  />
+                ))}
+            </div>
+            <p className={cn("flex items-center justify-center gap-1.5 text-[13px]", t.body)}>
+              <SparkleIcon className="size-3.5" />
+              <strong className={cn("font-semibold", t.strong)}>{CARD[picked].credits}</strong> AI credits / month ·{" "}
+              <Link href="/#compare-features" onClick={onClose} className={cn("font-medium underline underline-offset-4", t.strong)}>
+                All features
+              </Link>
+            </p>
+            <GetButton plan={pickedPlan} onClose={onClose} />
+          </div>
+
+          <p className={cn("flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px]", t.muted)}>
+            <span>30-day money-back guarantee</span>
+            {trialName && (
+              <>
+                <span aria-hidden className="hidden md:inline">·</span>
+                <span>Your {trialName} trial work carries over</span>
+              </>
+            )}
+            <span aria-hidden className="hidden md:inline">·</span>
+            <Link href="/#compare-features" onClick={onClose} className={cn("hidden underline underline-offset-4 md:inline", t.strong)}>
+              Compare every feature
             </Link>
           </p>
-          <GetButton plan={pickedPlan} onClose={onClose} />
         </div>
-
-        <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[13px] text-[#707070]">
-          <span>30-day money-back guarantee</span>
-          {trialName && (
-            <>
-              <span aria-hidden className="hidden md:inline">·</span>
-              <span>Your {trialName} trial work carries over</span>
-            </>
-          )}
-          <span aria-hidden className="hidden md:inline">·</span>
-          <Link href="/#compare-features" onClick={onClose} className="hidden text-black underline underline-offset-4 md:inline">
-            Compare every feature
-          </Link>
-        </p>
-      </div>
-    </ModalFrame>
+      </ModalFrame>
+    </ToneCtx.Provider>
   );
 }
 
+/* ------------------------------------------------------------------ */
+/* Pieces                                                              */
+/* ------------------------------------------------------------------ */
+
 /** "Up to 50% off with yearly billing · ends in 27d 11h 40m 05s", under the toggle. */
 function Countdown({ period }: { period: Period }) {
+  const t = useTone();
   const { days, hours, minutes, seconds } = useCountdown();
   return (
-    <p className="text-[13px] text-black/60 md:text-[14px]">
-      <span className="font-medium text-[#b80068]">
+    <p className={cn("text-[13px] md:text-[14px]", t.muted)}>
+      <span className={cn("font-medium", t.pink)}>
         {PERIOD_LINE[period][0]}
         <span className="hidden sm:inline">{PERIOD_LINE[period][1]}</span>
       </span>
       <span className="hidden sm:inline"> · ends in </span>
       <span className="sm:hidden"> · </span>
-      <span className="font-medium text-black tabular-nums">
+      <span className={cn("font-medium tabular-nums", t.strong)}>
         {days}d {hours}h {minutes}m <span className="hidden sm:inline">{seconds}s</span>
       </span>
     </p>
   );
 }
 
+/** The landing page's sparkle on light; a pink icon on dark (the svg is dark ink). */
+function SparkleIcon({ className }: { className?: string }) {
+  const t = useTone();
+  return t.dark ? <Sparkles className={cn("text-[#fcb5dd]", className)} /> : <img src={`${P}/sparkle.svg`} alt="" aria-hidden className={className} />;
+}
+
 function GetButton({ plan, onClose }: { plan: PlanColumn; onClose: () => void }) {
+  const t = useTone();
   const hl = plan.id === HIGHLIGHT;
   return (
     <a
@@ -185,7 +281,7 @@ function GetButton({ plan, onClose }: { plan: PlanColumn; onClose: () => void })
         "flex h-11 w-full shrink-0 items-center justify-center rounded-full text-[15px] font-medium transition",
         hl
           ? "bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] text-white hover:brightness-110"
-          : "border border-[#c3c3c3] bg-[#e7e7e7] text-black hover:bg-[#dedede]",
+          : t.button,
       )}
     >
       Get {plan.id === "agency" ? plan.name : shortName(plan)}
@@ -194,35 +290,37 @@ function GetButton({ plan, onClose }: { plan: PlanColumn; onClose: () => void })
 }
 
 function Price({ plan, period, size }: { plan: PlanColumn; period: Period; size: "lg" | "sm" }) {
+  const t = useTone();
   const p = plan.periods[period];
   const deal = p.perMonth < plan.regular;
   return (
     <p className="flex items-baseline gap-1.5">
       {/* Phone rows are narrow: the discount chip says it there */}
       {deal && size === "lg" && (
-        <s className={cn("font-medium text-[rgba(183,10,13,0.5)] tabular-nums", size === "lg" ? "text-[20px]" : "text-[13px]")}>
+        <s className={cn("text-[20px] font-medium tabular-nums", t.strike)}>
           <span className="sr-only">Regular price </span>${plan.regular}
         </s>
       )}
       <AnimatedNumber
         value={p.perMonth}
         prefix="$"
-        className={cn("font-bold tracking-[-0.03em] text-black", size === "lg" ? "text-[40px] leading-none" : "text-[22px] leading-none")}
+        className={cn("font-bold tracking-[-0.03em]", t.strong, size === "lg" ? "text-[40px] leading-none" : "text-[22px] leading-none")}
       />
-      <span className={cn("font-medium text-[#848484]", size === "lg" ? "text-[17px]" : "text-[12px]")}>{size === "lg" ? "/month" : "/mo"}</span>
+      <span className={cn("font-medium", t.per, size === "lg" ? "text-[17px]" : "text-[12px]")}>{size === "lg" ? "/month" : "/mo"}</span>
     </p>
   );
 }
 
 /** "-50%" next to the plan name, only on discounted periods. */
 function Discount({ plan, period }: { plan: PlanColumn; period: Period }) {
+  const t = useTone();
   const p = plan.periods[period];
   if (p.perMonth >= plan.regular || !p.discount) return null;
   return (
     <span
       className={cn(
         "rounded-[8px] px-2 py-1 text-[11px] leading-none font-semibold italic",
-        plan.id === HIGHLIGHT ? "bg-gradient-to-r from-[#0099ff] to-[#086eb1] text-white" : "bg-[rgba(159,212,248,0.3)] text-[#0061a2]",
+        plan.id === HIGHLIGHT ? "bg-gradient-to-r from-[#0099ff] to-[#086eb1] text-white" : t.chip,
       )}
     >
       -{p.discount}
@@ -230,11 +328,13 @@ function Discount({ plan, period }: { plan: PlanColumn; period: Period }) {
   );
 }
 
-const TrialChip = () => (
-  <span className="w-fit rounded-full bg-black/[0.06] px-2 py-0.5 text-[11px] font-medium whitespace-nowrap text-black/60">Your trial</span>
-);
+function TrialChip() {
+  const t = useTone();
+  return <span className={cn("w-fit rounded-full px-2 py-0.5 text-[11px] font-medium whitespace-nowrap", t.trial)}>Your trial</span>;
+}
 
 function PlanCard({ plan, period, trial, onClose }: { plan: PlanColumn; period: Period; trial: boolean; onClose: () => void }) {
+  const t = useTone();
   const p = plan.periods[period];
   const hl = plan.id === HIGHLIGHT;
   const { tagline, credits, features } = CARD[plan.id];
@@ -243,7 +343,7 @@ function PlanCard({ plan, period, trial, onClose }: { plan: PlanColumn; period: 
     <article
       className={cn(
         "relative flex flex-col gap-5 rounded-[24px] p-6 [@media(max-height:800px)]:gap-3.5 [@media(max-height:800px)]:py-5",
-        hl ? "border-2 border-[#98085a] bg-[#f2ebef]" : "border border-[#e6e8ee] bg-[#f7f7f7]",
+        hl ? t.cardHl : t.card,
       )}
     >
       {hl && (
@@ -254,7 +354,7 @@ function PlanCard({ plan, period, trial, onClose }: { plan: PlanColumn; period: 
 
       <header className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <h3 className="text-[18px] font-bold text-black">{plan.name}</h3>
+          <h3 className={cn("text-[18px] font-bold", t.strong)}>{plan.name}</h3>
           <Discount plan={plan} period={period} />
           {trial && (
             <span className="ml-auto">
@@ -262,12 +362,12 @@ function PlanCard({ plan, period, trial, onClose }: { plan: PlanColumn; period: 
             </span>
           )}
         </div>
-        <p className="text-[14px] text-[#707070]">{tagline}</p>
+        <p className={cn("text-[14px]", t.muted)}>{tagline}</p>
       </header>
 
       <div className="flex flex-col gap-2">
         <Price plan={plan} period={period} size="lg" />
-        <p className="text-[13px] text-[#707070]">
+        <p className={cn("text-[13px]", t.muted)}>
           {p.billed}
           {p.save && <span className="text-shimmer font-semibold"> · {p.save.toLowerCase()}</span>}
         </p>
@@ -275,16 +375,20 @@ function PlanCard({ plan, period, trial, onClose }: { plan: PlanColumn; period: 
 
       <GetButton plan={plan} onClose={onClose} />
 
-      <p className="flex items-center gap-2.5 rounded-xl bg-white px-4 py-3 text-[14px] text-[#344054] [@media(max-height:800px)]:py-2">
-        <img src={`${P}/sparkle.svg`} alt="" aria-hidden className="size-4" />
-        <strong className="font-bold text-black">{credits}</strong> AI credits / month
+      <p className={cn("flex items-center gap-2.5 rounded-xl px-4 py-3 text-[14px] [@media(max-height:800px)]:py-2", t.credits, t.body)}>
+        <SparkleIcon className="size-4" />
+        <strong className={cn("font-bold", t.strong)}>{credits}</strong> AI credits / month
       </p>
 
-      <ul className="flex flex-col gap-2.5 border-t border-black/10 pt-5 [@media(max-height:800px)]:gap-2 [@media(max-height:800px)]:pt-3">
+      <ul className={cn("flex flex-col gap-2.5 border-t pt-5 [@media(max-height:800px)]:gap-2 [@media(max-height:800px)]:pt-3", t.divider)}>
         {features.map((f) => (
-          <li key={f} className="flex items-center gap-2.5 text-[14px] text-black">
+          <li key={f} className={cn("flex items-center gap-2.5 text-[14px]", t.strong)}>
             <span className="flex size-[18px] shrink-0 items-center justify-center">
-              <img src={`${P}/check.svg`} alt="" aria-hidden className="w-[10px]" />
+              {t.dark ? (
+                <Check className="size-3.5 text-[#fcb5dd]" strokeWidth={3} />
+              ) : (
+                <img src={`${P}/check.svg`} alt="" aria-hidden className="w-[10px]" />
+              )}
             </span>
             {f}
           </li>
@@ -307,6 +411,7 @@ function PlanRow({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const t = useTone();
   const hl = plan.id === HIGHLIGHT;
   return (
     <button
@@ -316,7 +421,7 @@ function PlanRow({
       onClick={onSelect}
       className={cn(
         "relative flex w-full cursor-pointer items-center gap-3 rounded-[18px] border-[1.5px] px-3.5 py-3 text-left transition",
-        selected ? (hl ? "border-[#98085a] bg-[#f2ebef]" : "border-[#1d6fdf] bg-white") : "border-[#e6e8ee] bg-[#f7f7f7]",
+        selected ? (hl ? t.rowHlOn : t.rowOn) : t.row,
       )}
     >
       {hl && (
@@ -324,15 +429,18 @@ function PlanRow({
           Best value
         </span>
       )}
-      <span aria-hidden className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border-2", selected ? (hl ? "border-[#98085a]" : "border-[#1d6fdf]") : "border-[#c3c3c3]")}>
-        {selected && <span className={cn("size-2.5 rounded-full", hl ? "bg-[#98085a]" : "bg-[#1d6fdf]")} />}
+      <span
+        aria-hidden
+        className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border-2", selected ? (hl ? t.radioHl : t.radioOn) : t.radio)}
+      >
+        {selected && <span className={cn("size-2.5 rounded-full", hl ? t.dotHl : t.dotOn)} />}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="flex items-center gap-1.5">
-          <span className="text-[15px] font-bold whitespace-nowrap text-black">{plan.name}</span>
+          <span className={cn("text-[15px] font-bold whitespace-nowrap", t.strong)}>{plan.name}</span>
           <Discount plan={plan} period={period} />
         </span>
-        {trial ? <TrialChip /> : <span className="truncate text-[12px] text-[#707070]">{plan.periods[period].billed}</span>}
+        {trial ? <TrialChip /> : <span className={cn("truncate text-[12px]", t.muted)}>{plan.periods[period].billed}</span>}
       </span>
       <Price plan={plan} period={period} size="sm" />
     </button>

@@ -74,6 +74,7 @@ export const ACTIVE_TRIALS: readonly UserPlan[] = ["trial-standard", "trial-adva
 // Designs of the trial upgrade modal, switched from the bar at the bottom of the dashboard.
 export const TRIAL_MODAL_VARIANTS = [
   { id: "plans", label: "All plans" },
+  { id: "plans-dark", label: "All plans · Dark" },
   { id: "photo", label: "Photo" },
   { id: "picker", label: "Plan picker" },
   { id: "keep", label: "Keep vs lose" },

@@ -87,11 +87,11 @@ export default function TrialNudge() {
 
   const close = () => setTrialModalOpen(false);
 
-  // "All plans" (the default) shows every trial user the three plans at Black Friday prices.
-  if (trialModalVariant === "plans")
+  // "All plans" (the default, light or dark) shows every trial user the three plans at Black Friday prices.
+  if (trialModalVariant === "plans" || trialModalVariant === "plans-dark")
     return trialModalOpen ? (
       <>
-        <BfPlansModal onClose={close} />
+        <BfPlansModal onClose={close} tone={trialModalVariant === "plans-dark" ? "dark" : "light"} />
         <ModalVariantBar />
       </>
     ) : null;
