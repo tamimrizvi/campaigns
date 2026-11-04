@@ -91,17 +91,17 @@ export default function TrialNudge() {
           {trialModalVariant === "keep" && <KeepVsLoseModal offer={offer} onClose={close} />}
           {trialModalVariant === "compact" && <CompactModal offer={offer} onClose={close} />}
           {trialModalVariant === "proof" && <SocialProofModal offer={offer} onClose={close} />}
+          <ModalVariantBar />
         </>
       )}
-      <ModalVariantBar />
     </>
   );
 }
 
-// Testing aid: switch between the upgrade modal designs. Shows only where there are variations
-// (trial users on the dashboard) and sits above the modal backdrop so it works while one is open.
+// Testing aid: switch between the upgrade modal designs. Shows only while one is open,
+// sitting above the modal backdrop.
 function ModalVariantBar() {
-  const { trialModalOpen, setTrialModalOpen, trialModalVariant, setTrialModalVariant } = useVariants();
+  const { setTrialModalOpen, trialModalVariant, setTrialModalVariant } = useVariants();
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex justify-center px-4">
       <div
@@ -131,15 +131,13 @@ function ModalVariantBar() {
             </button>
           );
         })}
-        {trialModalOpen && (
-          <button
-            type="button"
-            onClick={() => setTrialModalOpen(false)}
-            className="shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs text-white/50 hover:text-white"
-          >
-            Close
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setTrialModalOpen(false)}
+          className="shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-xs text-white/50 hover:text-white"
+        >
+          Close
+        </button>
       </div>
     </div>
   );
