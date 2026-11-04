@@ -104,7 +104,7 @@ export function BfTopBanner() {
         <button
           type="button"
           onClick={() => (bf ? setSurface({ kind: "upgrade" }) : setTrialModalOpen(true))}
-          className="banner-cta relative shrink-0 cursor-pointer overflow-hidden rounded-full bg-white px-3 py-1.5 text-[13px] font-medium tracking-[0.48px] whitespace-nowrap text-black drop-shadow-[0px_8px_5px_rgba(45,60,81,0.02)] transition hover:bg-[#fdf1f7] sm:py-2.5 sm:text-base"
+          className="banner-cta relative shrink-0 cursor-pointer overflow-hidden rounded-full bg-white px-3 py-1 text-[13px] font-medium tracking-[0.48px] whitespace-nowrap text-black drop-shadow-[0px_8px_5px_rgba(45,60,81,0.02)] transition hover:bg-[#fdf1f7] sm:px-4 sm:py-1.5 sm:text-base"
         >
           Claim now
         </button>
