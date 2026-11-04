@@ -262,15 +262,18 @@ function MobileFooter({
   );
 }
 
+/** Button label that leads with the saving, e.g. "Upgrade & save $120"; plain when there's none (monthly). */
+function upgradeLabel(offer: TrialOffer, period: Period) {
+  const save = offer.periods[period].save;
+  return save ? `Upgrade & ${save.toLowerCase()}` : `Upgrade to ${offer.plan}`;
+}
+
 function DueToday({ offer, period }: { offer: TrialOffer; period: Period }) {
-  const p = offer.periods[period];
+  // The saving lives on the button right below, so this row is just the amount.
   return (
     <div className="flex items-center justify-between border-t border-white/10 pt-4">
       <span className="text-sm text-white/60">Due today</span>
-      <span className="flex items-center gap-2">
-        {p.save && <span className="text-shimmer text-sm font-semibold">{p.save}</span>}
-        <span className="font-display text-xl font-semibold tabular-nums">{p.dueToday}</span>
-      </span>
+      <span className="font-display text-xl font-semibold tabular-nums">{offer.periods[period].dueToday}</span>
     </div>
   );
 }
@@ -307,7 +310,7 @@ export function PlanPickerModal({ offer, onClose }: ModalProps) {
       labelId="upgrade-picker-title"
       onClose={onClose}
       className="max-w-[920px]"
-      footer={<MobileFooter offer={offer} period={period} label={`Upgrade to ${offer.plan}`} onClose={onClose} />}
+      footer={<MobileFooter offer={offer} period={period} label={upgradeLabel(offer, period)} onClose={onClose} showSave={false} />}
     >
       <div className="grid md:grid-cols-[1fr_440px]">
         <div className="flex flex-col gap-6 p-6 md:p-8">
@@ -328,7 +331,7 @@ export function PlanPickerModal({ offer, onClose }: ModalProps) {
           <p className="text-sm font-semibold text-white/80">Choose how you pay</p>
           <PlanOptions offer={offer} value={period} onChange={setPeriod} />
           <DueToday offer={offer} period={period} />
-          <UpgradeButton label={`Upgrade to ${offer.plan}`} onClose={onClose} className="hidden md:flex" />
+          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" />
           <Trust />
           <Dismiss onClose={onClose} />
         </div>
@@ -469,7 +472,7 @@ export function CompactModal({ offer, onClose }: ModalProps) {
         </div>
 
         <InlineCountdown label="Black Friday price ends in" className="justify-center" />
-        <UpgradeButton label={`Upgrade: ${p.dueToday} today`} onClose={onClose} />
+        <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} />
         <Trust />
         <Dismiss onClose={onClose} />
       </div>
@@ -489,7 +492,7 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
       labelId="upgrade-proof-title"
       onClose={onClose}
       className="max-w-[920px]"
-      footer={<MobileFooter offer={offer} period={period} label={`Upgrade to ${offer.plan}`} onClose={onClose} />}
+      footer={<MobileFooter offer={offer} period={period} label={upgradeLabel(offer, period)} onClose={onClose} showSave={false} />}
     >
       <div className="grid md:grid-cols-[1fr_440px]">
         <div className="flex flex-col gap-6 bg-[linear-gradient(160deg,rgba(149,0,84,0.35)_0%,rgba(15,15,15,0)_60%)] p-6 md:p-8">
@@ -532,7 +535,7 @@ export function SocialProofModal({ offer, onClose }: ModalProps) {
           <InlineCountdown />
           <PlanOptions offer={offer} value={period} onChange={setPeriod} />
           <DueToday offer={offer} period={period} />
-          <UpgradeButton label={`Upgrade to ${offer.plan}`} onClose={onClose} className="hidden md:flex" />
+          <UpgradeButton label={upgradeLabel(offer, period)} onClose={onClose} className="hidden md:flex" />
           <Trust />
           <Dismiss onClose={onClose} />
         </div>
