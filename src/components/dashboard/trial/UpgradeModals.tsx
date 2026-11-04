@@ -27,7 +27,7 @@ import { ALL_PLANS, PERIOD_BADGES, type Period, type PlanColumn, type TrialOffer
 // pink accent and blue badge of the deal modals, with Manrope headings and Inter body text.
 
 // Where the upgrade button goes for now (the landing page's plan cards).
-const UPGRADE_HREF = "/#pricing";
+const UPGRADE_HREF = "/landing#pricing";
 
 type ModalProps = { offer: TrialOffer; onClose: () => void };
 
@@ -783,7 +783,7 @@ export function AllPlansModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="flex flex-col items-center gap-2">
-          <Link href="/#compare-features" onClick={onClose} className="text-sm text-white/75 underline-offset-4 hover:text-white hover:underline">
+          <Link href="/landing#compare-features" onClick={onClose} className="text-sm text-white/75 underline-offset-4 hover:text-white hover:underline">
             Compare every feature
           </Link>
           <Trust />

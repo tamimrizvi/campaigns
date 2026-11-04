@@ -33,8 +33,8 @@ import {
 
 // Pages you can jump between while testing.
 const PAGES = [
-  { href: "/", label: "Landing" },
-  { href: "/waitlist", label: "Waitlist" },
+  { href: "/", label: "Waitlist" },
+  { href: "/landing", label: "Landing" },
   { href: "/dashboard", label: "Dashboard" },
 ];
 
@@ -95,7 +95,7 @@ export default function VariantsPanel() {
 
           <nav aria-label="Pages" className="mb-4 grid grid-cols-3 gap-1 rounded-full bg-white/10 p-1">
             {PAGES.map((p) => {
-              const current = pathname === p.href;
+              const current = pathname === p.href || (p.href === "/" && pathname === "/waitlist");
               return (
                 <Link
                   key={p.href}

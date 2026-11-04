@@ -19,7 +19,7 @@ import { ModalFrame } from "./UpgradeModals";
 // Sized to fit the screen without scrolling: three cards from md up, a compact plan picker on
 // phones. The [@media(max-height:920px)] classes tighten it on short laptop screens.
 
-const UPGRADE_HREF = "/#pricing";
+const UPGRADE_HREF = "/landing#pricing";
 const P = "/assets/pricing";
 
 // [headline, rest]; phones show only the headline so the line fits.
@@ -203,7 +203,7 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
             <p className={cn("-mt-1 flex items-center justify-center gap-1.5 text-[13px]", t.body)}>
               <SparkleIcon className="size-3.5" />
               <strong className={cn("font-semibold", t.strong)}>{pickedPlan.credits}</strong> AI credits / month ·{" "}
-              <Link href="/#compare-features" onClick={onClose} className={cn("font-medium underline underline-offset-4", t.strong)}>
+              <Link href="/landing#compare-features" onClick={onClose} className={cn("font-medium underline underline-offset-4", t.strong)}>
                 All features
               </Link>
             </p>
@@ -219,7 +219,7 @@ export function BfPlansModal({ onClose, tone = "light" }: { onClose: () => void;
               </>
             )}
             <span aria-hidden className="hidden md:inline">·</span>
-            <Link href="/#compare-features" onClick={onClose} className={cn("hidden underline underline-offset-4 md:inline", t.strong)}>
+            <Link href="/landing#compare-features" onClick={onClose} className={cn("hidden underline underline-offset-4 md:inline", t.strong)}>
               Compare every feature
             </Link>
           </p>

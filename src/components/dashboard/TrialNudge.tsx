@@ -33,7 +33,7 @@ const SHARED = {
   compactTitle: true,
   countdownLabel: "This price disappears in:",
   countdownPosition: "before-cta",
-  ctaHref: "/#pricing",
+  ctaHref: "/landing#pricing",
   dismissLabel: "I’ll pay full price later",
   image: WOMAN_ORANGE,
 } satisfies Partial<ModalContent>;

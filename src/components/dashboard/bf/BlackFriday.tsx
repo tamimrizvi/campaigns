@@ -31,7 +31,7 @@ import {
 // offers come from segments.ts.
 
 // Where the upgrade button goes for now (the landing page's plan cards).
-const UPGRADE_HREF = "/#pricing";
+const UPGRADE_HREF = "/landing#pricing";
 const ARRIVAL_DELAY_MS = 1500;
 const SNACKBAR_MS = 30_000;
 
