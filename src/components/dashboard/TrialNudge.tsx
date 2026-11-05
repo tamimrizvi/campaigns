@@ -65,12 +65,39 @@ const TRIAL_CONTENT: Partial<Record<UserPlan, ModalContent>> = {
   },
 };
 
+// First session: a Black Friday announcement for every trial. It sells the moment, not a plan;
+// its button opens the upgrade modal (all plans), which is also what Upgrade and the banner open.
+const TRIAL_NAMES: Partial<Record<UserPlan, string>> = {
+  "trial-standard": "Standard",
+  "trial-advanced": "Advanced",
+  "trial-agency": "Agency",
+};
+
+function introContent(plan: UserPlan, onCta: () => void): ModalContent {
+  return {
+    badges: ["Black Friday", `Your ${TRIAL_NAMES[plan] ?? ""} trial`.replace("  ", " ")],
+    title: "Black Friday is here.",
+    subtitle: "Up to 50% off every plan",
+    bullets: [
+      { text: "Our lowest prices ever, on every plan and billing period" },
+      { text: "Everything from your trial carries over to whichever plan you pick" },
+      { text: "Your Black Friday price stays locked in for your whole first term" },
+    ],
+    countdownLabel: "Black Friday ends in:",
+    countdownPosition: "before-cta",
+    ctaLabel: "See my Black Friday deals",
+    onCta,
+    dismissLabel: "Maybe later",
+    image: WOMAN_ORANGE,
+  };
+}
+
 export default function TrialNudge() {
-  const { user, trialModalOpen, setTrialModalOpen, trialModalVariant } = useVariants();
+  const { user, trialIntroOpen, setTrialIntroOpen, setTrialModalOpen } = useVariants();
   const arrival = useChoice("trialModal") === "arrival";
   const isTrial = ACTIVE_TRIALS.includes(user.plan);
 
-  // Show on arrival, once per browser session for each trial user.
+  // Show the announcement on arrival, once per browser session for each trial user.
   useEffect(() => {
     if (!isTrial || !arrival) return;
     try {
@@ -80,11 +107,29 @@ export default function TrialNudge() {
       try {
         sessionStorage.setItem(SHOWN_KEY(user.plan), "1");
       } catch {}
-      setTrialModalOpen(true);
+      setTrialIntroOpen(true);
     }, ARRIVAL_DELAY_MS);
     return () => clearTimeout(t);
-  }, [isTrial, arrival, user.plan, setTrialModalOpen]);
+  }, [isTrial, arrival, user.plan, setTrialIntroOpen]);
 
+  return (
+    <>
+      {isTrial && trialIntroOpen && (
+        <DealModalView
+          content={introContent(user.plan, () => setTrialModalOpen(true))}
+          labelId="trial-intro-title"
+          onClose={() => setTrialIntroOpen(false)}
+          sheet
+        />
+      )}
+      <UpgradeModal />
+    </>
+  );
+}
+
+/** The upgrade modal for trial users: all plans by default, or one of the older designs. */
+function UpgradeModal() {
+  const { user, trialModalOpen, setTrialModalOpen, trialModalVariant } = useVariants();
   const close = () => setTrialModalOpen(false);
 
   // "All plans" (the default, light or dark) shows every trial user the three plans at Black Friday prices.

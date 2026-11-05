@@ -251,7 +251,7 @@ const TRIALS = [
 ] as const;
 
 function DashboardUserSettings({ onPreview }: { onPreview: () => void }) {
-  const { user, setUser, choices, setChoice, setTrialModalOpen, setSurface, setPaywallOpen, dashView, setDashView, replaySession } =
+  const { user, setUser, choices, setChoice, setTrialModalOpen, setTrialIntroOpen, setSurface, setPaywallOpen, dashView, setDashView, replaySession } =
     useVariants();
   const paid = isPaid(user.plan);
   const family: Family = paid ? (user.plan as Family) : "trial";
@@ -365,12 +365,19 @@ function DashboardUserSettings({ onPreview }: { onPreview: () => void }) {
                 <Row
                   label={c.label}
                   description={c.description}
-                  action={c.id === "trialModal" ? { label: "Preview", onClick: open(() => setTrialModalOpen(true)) } : undefined}
+                  action={c.id === "trialModal" ? { label: "Preview", onClick: open(() => setTrialIntroOpen(true)) } : undefined}
                 />
                 {choice(c.id)}
               </div>
             ),
           )}
+        {!paid && user.plan !== "trial-expired" && (
+          <Row
+            label="Upgrade modal"
+            description="Every plan at Black Friday prices. Opens from the announcement, Upgrade and the banner."
+            action={{ label: "Preview", onClick: open(() => setTrialModalOpen(true)) }}
+          />
+        )}
         {user.plan === "trial-expired" && <p className="text-xs text-white/60">Expired trials only see the paywall.</p>}
 
         {churned && (

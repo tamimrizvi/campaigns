@@ -113,7 +113,7 @@ export const CHOICES = [
   {
     id: "trialModal",
     label: "First-session modal",
-    description: "Every plan at Black Friday prices. Pops up 1.5s after the dashboard loads, once per browser session.",
+    description: "Black Friday announcement, 1.5s after the dashboard loads, once per browser session. Its button opens the upgrade modal.",
     options: [
       { value: "off", label: "Off" },
       { value: "arrival", label: "On arrival" },
@@ -209,6 +209,9 @@ type VariantsContextValue = {
   /** Dashboard trial nudge modal on screen (from arrival or a settings preview). */
   trialModalOpen: boolean;
   setTrialModalOpen: (open: boolean) => void;
+  /** Trial users' first-session Black Friday announcement; its button opens the upgrade modal. */
+  trialIntroOpen: boolean;
+  setTrialIntroOpen: (open: boolean) => void;
   trialModalVariant: TrialModalVariant;
   setTrialModalVariant: (variant: TrialModalVariant) => void;
   /** Paywall opened by a trial user (e.g. "View all plans and features"); expired trials always see it. */
@@ -239,6 +242,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
   const [user, setUserState] = useState<DashboardUser>(DEFAULT_USER);
   const [userChoices, setUserChoices] = useState<UserChoices>({});
   const [trialModalOpen, setTrialModalOpen] = useState(false);
+  const [trialIntroOpen, setTrialIntroOpen] = useState(false);
   const [trialModalVariant, setTrialVariantState] = useState<TrialModalVariant>("plans");
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [surface, setSurface] = useState<Surface | null>(null);
@@ -315,6 +319,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
     setSurface(null);
     setPaywallOpen(false);
     setTrialModalOpen(false);
+    setTrialIntroOpen(false);
     try {
       localStorage.setItem(USER_KEY, JSON.stringify(next));
     } catch {}
@@ -378,6 +383,8 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       setChoice,
       trialModalOpen,
       setTrialModalOpen,
+      trialIntroOpen,
+      setTrialIntroOpen,
       trialModalVariant,
       setTrialModalVariant,
       paywallOpen,
@@ -395,7 +402,7 @@ export function VariantsProvider({ children }: { children: React.ReactNode }) {
       arrivalModal,
       setArrivalModal,
     }),
-    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, trialModalVariant, setTrialModalVariant, paywallOpen, surface, dashView, sessionReplay, replaySession, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
+    [values, setVariant, user, setUser, choices, setChoice, trialModalOpen, trialIntroOpen, trialModalVariant, setTrialModalVariant, paywallOpen, surface, dashView, sessionReplay, replaySession, reset, activeModal, openModal, closeModal, arrivalModal, setArrivalModal],
   );
   return <VariantsContext.Provider value={ctx}>{children}</VariantsContext.Provider>;
 }

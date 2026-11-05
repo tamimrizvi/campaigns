@@ -47,6 +47,8 @@ export type ModalContent = {
   ctaLabel?: string;
   /** Where the button goes; defaults to the plan cards. */
   ctaHref?: string;
+  /** Run instead of following ctaHref (e.g. open the dashboard's upgrade modal). */
+  onCta?: () => void;
   image: { src: string; alt: string; className: string };
 };
 
@@ -145,7 +147,13 @@ export function DealModalView({
     <div className="flex w-full flex-col items-center gap-1.5">
       <a
         href={c.ctaHref ?? CTA_HREF}
-        onClick={onClose}
+        onClick={(e) => {
+          if (c.onCta) {
+            e.preventDefault();
+            c.onCta();
+          }
+          onClose();
+        }}
         className="flex h-[55.625px] w-full items-center justify-center gap-3 rounded-full bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%),linear-gradient(#950054,#950054)] font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
       >
         <img src={`${A}/gift.svg`} alt="" aria-hidden className="size-6" />
