@@ -12,7 +12,12 @@ type LogoItem = {
 };
 
 const LOGOS: LogoItem[] = [
-  { name: "MINT Social", src: "/assets/trusted-by/mint-social.png", width: 136, height: 29 },
+  {
+    name: "MINT Social",
+    src: "/assets/trusted-by/mint-social.png",
+    width: 136,
+    height: 29,
+  },
   {
     name: "The Modern Firm",
     src: "/assets/trusted-by/modern-firm-icon.svg",
@@ -20,9 +25,24 @@ const LOGOS: LogoItem[] = [
     height: 27,
     text: "themodernfirm",
   },
-  { name: "marinet", src: "/assets/trusted-by/marinet.png", width: 106, height: 41 },
-  { name: "Qabiria", src: "/assets/trusted-by/qabiria.svg", width: 120, height: 24 },
-  { name: "userpilot", src: "/assets/trusted-by/userpilot.png", width: 141, height: 29 },
+  {
+    name: "marinet",
+    src: "/assets/trusted-by/marinet.png",
+    width: 106,
+    height: 41,
+  },
+  {
+    name: "Qabiria",
+    src: "/assets/trusted-by/qabiria.svg",
+    width: 120,
+    height: 24,
+  },
+  {
+    name: "userpilot",
+    src: "/assets/trusted-by/userpilot.png",
+    width: 141,
+    height: 29,
+  },
   {
     name: "EcoCarrier",
     src: "/assets/trusted-by/ecocarrier.svg",
@@ -30,17 +50,50 @@ const LOGOS: LogoItem[] = [
     height: 28,
     imgClassName: "-scale-y-100",
   },
-  { name: "Doppler", src: "/assets/trusted-by/doppler.svg", width: 132, height: 21 },
-  { name: "webeing", src: "/assets/trusted-by/webeing.svg", width: 120, height: 35 },
-  { name: "getdone", src: "/assets/trusted-by/getdone.svg", width: 113, height: 29 },
-  { name: "Modern TV", src: "/assets/trusted-by/modern-tv.png", width: 129, height: 29 },
-  { name: "Decathlon", src: "/assets/trusted-by/decathlon.png", width: 138, height: 22 },
-  { name: "RoseHosting", src: "/assets/trusted-by/rosehosting.png", width: 138, height: 27 },
+  {
+    name: "Doppler",
+    src: "/assets/trusted-by/doppler.svg",
+    width: 132,
+    height: 21,
+  },
+  {
+    name: "webeing",
+    src: "/assets/trusted-by/webeing.svg",
+    width: 120,
+    height: 35,
+  },
+  {
+    name: "getdone",
+    src: "/assets/trusted-by/getdone.svg",
+    width: 113,
+    height: 29,
+  },
+  {
+    name: "Modern TV",
+    src: "/assets/trusted-by/modern-tv.png",
+    width: 129,
+    height: 29,
+  },
+  {
+    name: "Decathlon",
+    src: "/assets/trusted-by/decathlon.png",
+    width: 138,
+    height: 22,
+  },
+  {
+    name: "RoseHosting",
+    src: "/assets/trusted-by/rosehosting.png",
+    width: 138,
+    height: 27,
+  },
 ];
 
 function Logo({ logo, hidden }: { logo: LogoItem; hidden?: boolean }) {
   return (
-    <li className="flex shrink-0 items-center gap-[5px]" aria-hidden={hidden || undefined}>
+    <li
+      className="flex shrink-0 items-center gap-[5px]"
+      aria-hidden={hidden || undefined}
+    >
       <img
         src={logo.src}
         alt={hidden || logo.text ? "" : logo.name}
@@ -91,7 +144,10 @@ export default function TrustedBy() {
               <Logo key={logo.name} logo={logo} />
             ))}
           </ul>
-          <ul className="trusted-by-dup flex shrink-0 items-center gap-10 pr-10 md:gap-[55px] md:pr-[55px]" aria-hidden="true">
+          <ul
+            className="trusted-by-dup flex shrink-0 items-center gap-10 pr-10 md:gap-[55px] md:pr-[55px]"
+            aria-hidden="true"
+          >
             {LOGOS.map((logo) => (
               <Logo key={`dup-${logo.name}`} logo={logo} hidden />
             ))}

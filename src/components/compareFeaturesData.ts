@@ -3,7 +3,11 @@
 
 export type BillingCycle = "monthly" | "quarterly" | "yearly";
 
-export const billingCycles: { id: BillingCycle; label: string; badge?: string }[] = [
+export const billingCycles: {
+  id: BillingCycle;
+  label: string;
+  badge?: string;
+}[] = [
   { id: "monthly", label: "Monthly" },
   { id: "quarterly", label: "Quarterly", badge: "-35%" },
   { id: "yearly", label: "Yearly", badge: "-50%" },
@@ -105,14 +109,36 @@ export const featureCategories: FeatureCategory[] = [
     title: "Publishing & Scheduling",
     rows: [
       { feature: "Social networks", networks: true },
-      { feature: "Workspaces", info: true, values: ["1", { text: "2", info: true, tooltip: "$10 per extra workspace" }, U] },
+      {
+        feature: "Workspaces",
+        info: true,
+        values: [
+          "1",
+          { text: "2", info: true, tooltip: "$10 per extra workspace" },
+          U,
+        ],
+      },
       {
         feature: "Social accounts",
-        values: ["5", { text: "10", info: true, tooltip: "$5 per extra social account" }, { text: "25", info: true, emphasis: true }],
+        values: [
+          "5",
+          { text: "10", info: true, tooltip: "$5 per extra social account" },
+          { text: "25", info: true, emphasis: true },
+        ],
       },
-      { feature: "Users", values: ["1", { text: "2", info: true, tooltip: "$10 per extra user" }, U] },
+      {
+        feature: "Users",
+        values: [
+          "1",
+          { text: "2", info: true, tooltip: "$10 per extra user" },
+          U,
+        ],
+      },
       { feature: "Posts per month", values: [U, U, U] },
-      { feature: "Media storage", values: ["10 GB", "15 GB", { text: "25 GB", emphasis: true }] },
+      {
+        feature: "Media storage",
+        values: ["10 GB", "15 GB", { text: "25 GB", emphasis: true }],
+      },
       { feature: "Post customization", values: [yes, yes, yes] },
       { feature: "AI Studio", values: [yes, yes, yes] },
       { feature: "Audio library", values: [yes, yes, yes] },
@@ -122,7 +148,11 @@ export const featureCategories: FeatureCategory[] = [
       { feature: "Custom video thumbnails", values: [yes, yes, yes] },
       { feature: "Auto first comment", info: true, values: [yes, yes, yes] },
       { feature: "Content categories", values: [no, yes, yes] },
-      { feature: "Third party integrations (PostNitro, Bit.Ly, Pocket, Replug, Canva, VistaCreate)", values: [yes, yes, yes] },
+      {
+        feature:
+          "Third party integrations (PostNitro, Bit.Ly, Pocket, Replug, Canva, VistaCreate)",
+        values: [yes, yes, yes],
+      },
       { feature: "Evergreen campaigns", info: true, values: [no, yes, yes] },
       { feature: "RSS auto-post", info: true, values: [no, yes, yes] },
       { feature: "Bulk schedule", info: true, values: [no, yes, yes] },
@@ -136,7 +166,11 @@ export const featureCategories: FeatureCategory[] = [
       { feature: "Instagram grid view", values: [no, yes, yes] },
       { feature: "TikTok grid view", values: [no, yes, yes] },
       { feature: "Instagram collaboration post", values: [no, yes, yes] },
-      { feature: "Multi-layered approval workflow", info: true, values: [no, yes, yes] },
+      {
+        feature: "Multi-layered approval workflow",
+        info: true,
+        values: [no, yes, yes],
+      },
       { feature: "Shareable planner link", values: [no, yes, yes] },
       { feature: "Team approvals", values: [no, yes, yes] },
       { feature: "Client approvals", values: [no, no, yes] },
@@ -146,11 +180,19 @@ export const featureCategories: FeatureCategory[] = [
     title: "Creating & Automating with AI",
     rows: [
       { feature: "AI content library", info: true, values: [yes, yes, yes] },
-      { feature: "AI text credits (words)", info: true, values: ["25,000", "50,000", "125,000"] },
+      {
+        feature: "AI text credits (words)",
+        info: true,
+        values: ["25,000", "50,000", "125,000"],
+      },
       { feature: "AI image credits", info: true, values: ["25", "50", "125"] },
       { feature: "AI video credits", values: ["100", "200", "500"] },
       { feature: "AI video clipping credits", values: ["100", "200", "500"] },
-      { feature: "ContentStudio API request limits", info: true, values: ["1,500", "3,000", "7,500"] },
+      {
+        feature: "ContentStudio API request limits",
+        info: true,
+        values: ["1,500", "3,000", "7,500"],
+      },
     ],
   },
   {
@@ -176,7 +218,10 @@ export const featureCategories: FeatureCategory[] = [
       { feature: "Reply to comments", values: [no, yes, yes] },
       { feature: "Team assignment", info: true, values: [no, yes, yes] },
       { feature: "Tagging & labels", info: true, values: [no, yes, yes] },
-      { feature: "AI auto replies", values: [no, { text: "100", info: true }, { text: "250", info: true }] },
+      {
+        feature: "AI auto replies",
+        values: [no, { text: "100", info: true }, { text: "250", info: true }],
+      },
       { feature: "Saved replies", info: true, values: [no, yes, yes] },
       { feature: "Internal notes", info: true, values: [no, yes, yes] },
     ],

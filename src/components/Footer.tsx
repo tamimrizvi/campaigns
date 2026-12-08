@@ -35,12 +35,23 @@ const networks = [
 type FooterLink = { label: string; href: string; underline?: boolean };
 type LinkColumn = { title: string; links: FooterLink[] };
 
-const l = (label: string, underline = false): FooterLink => ({ label, href: "#", underline });
+const l = (label: string, underline = false): FooterLink => ({
+  label,
+  href: "#",
+  underline,
+});
 
 const linkColumns: LinkColumn[] = [
   {
     title: "Product",
-    links: [l("Publishing"), l("AI Studio"), l("Analytics"), l("Inbox"), l("Social Listening"), l("Discover")],
+    links: [
+      l("Publishing"),
+      l("AI Studio"),
+      l("Analytics"),
+      l("Inbox"),
+      l("Social Listening"),
+      l("Discover"),
+    ],
   },
   {
     title: "Features",
@@ -56,7 +67,15 @@ const linkColumns: LinkColumn[] = [
   },
   {
     title: "Developers",
-    links: [l("Integrations"), l("API"), l("MCP Server"), l("ContentStudio CLI"), l("Zapier"), l("Make"), l("n8n")],
+    links: [
+      l("Integrations"),
+      l("API"),
+      l("MCP Server"),
+      l("ContentStudio CLI"),
+      l("Zapier"),
+      l("Make"),
+      l("n8n"),
+    ],
   },
   {
     title: "AI Agents",
@@ -113,17 +132,63 @@ const linkColumns: LinkColumn[] = [
 ];
 
 const appBadges = [
-  { label: "Download on the App Store", src: `${A}/badge-app-store.svg`, w: 123, href: "#" },
-  { label: "Get it on Google Play", src: `${A}/badge-google-play.svg`, w: 112, href: "#" },
+  {
+    label: "Download on the App Store",
+    src: `${A}/badge-app-store.svg`,
+    w: 123,
+    href: "#",
+  },
+  {
+    label: "Get it on Google Play",
+    src: `${A}/badge-google-play.svg`,
+    w: 112,
+    href: "#",
+  },
 ];
 
 const socialIcons = [
-  { label: "ContentStudio on Facebook", src: `${A}/social-facebook.svg`, w: 9, h: 16, href: "#" },
-  { label: "ContentStudio on X (Twitter)", src: `${A}/social-x.svg`, w: 16, h: 16, href: "#" },
-  { label: "ContentStudio on Instagram", src: `${A}/social-instagram.svg`, w: 16, h: 16, href: "#" },
-  { label: "ContentStudio on LinkedIn", src: `${A}/social-linkedin.svg`, w: 16, h: 16, href: "#" },
-  { label: "ContentStudio on YouTube", src: `${A}/social-youtube.svg`, w: 16, h: 11.29, href: "#" },
-  { label: "ContentStudio on TikTok", src: `${A}/social-tiktok.svg`, w: 16, h: 18.28, href: "#" },
+  {
+    label: "ContentStudio on Facebook",
+    src: `${A}/social-facebook.svg`,
+    w: 9,
+    h: 16,
+    href: "#",
+  },
+  {
+    label: "ContentStudio on X (Twitter)",
+    src: `${A}/social-x.svg`,
+    w: 16,
+    h: 16,
+    href: "#",
+  },
+  {
+    label: "ContentStudio on Instagram",
+    src: `${A}/social-instagram.svg`,
+    w: 16,
+    h: 16,
+    href: "#",
+  },
+  {
+    label: "ContentStudio on LinkedIn",
+    src: `${A}/social-linkedin.svg`,
+    w: 16,
+    h: 16,
+    href: "#",
+  },
+  {
+    label: "ContentStudio on YouTube",
+    src: `${A}/social-youtube.svg`,
+    w: 16,
+    h: 11.29,
+    href: "#",
+  },
+  {
+    label: "ContentStudio on TikTok",
+    src: `${A}/social-tiktok.svg`,
+    w: 16,
+    h: 18.28,
+    href: "#",
+  },
 ];
 
 const trustBadges = [
@@ -159,7 +224,8 @@ function NewsletterCard() {
         Grow faster on social, every single week
       </h3>
       <p className="mt-3 max-w-[448px] text-[15px] leading-[22.5px] text-[#adb5bd]">
-        Get insights, emerging platform trends, AI strategies, and product updates trusted by 100,000+ marketers.
+        Get insights, emerging platform trends, AI strategies, and product
+        updates trusted by 100,000+ marketers.
       </p>
       <form className="mt-6 flex gap-3" action="#">
         <label htmlFor="footer-email" className="sr-only">
@@ -185,11 +251,17 @@ function NewsletterCard() {
               key={a.name}
               className={`size-12 overflow-hidden rounded-full border border-[#6b7280] ${i > 0 ? "-ml-3" : ""}`}
             >
-              <img src={a.src} alt={a.name} className="size-full object-cover" />
+              <img
+                src={a.src}
+                alt={a.name}
+                className="size-full object-cover"
+              />
             </li>
           ))}
         </ul>
-        <p className="max-w-[134px] text-[15px] leading-[22.5px] text-[#adb5bd]">100,000+ marketers subscribed</p>
+        <p className="max-w-[134px] text-[15px] leading-[22.5px] text-[#adb5bd]">
+          100,000+ marketers subscribed
+        </p>
       </div>
     </div>
   );
@@ -197,20 +269,33 @@ function NewsletterCard() {
 
 function YoutubeCard() {
   return (
-    <div className={`${card} grid items-center gap-6 p-6 md:grid-cols-[260px_1fr] md:p-8`}>
+    <div
+      className={`${card} grid items-center gap-6 p-6 md:grid-cols-[260px_1fr] md:p-8`}
+    >
       <div>
         <div className="flex items-center gap-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[red]">
-            <img src={`${A}/youtube-play.svg`} alt="" className="h-5 w-[22.5px]" />
+            <img
+              src={`${A}/youtube-play.svg`}
+              alt=""
+              className="h-5 w-[22.5px]"
+            />
           </span>
           <div>
-            <p className="text-[20px] font-medium leading-5 text-white">ContentStudio</p>
-            <p className="pt-1 text-[12px] leading-4 text-[#adb5bd]">5.3K subscribers</p>
+            <p className="text-[20px] font-medium leading-5 text-white">
+              ContentStudio
+            </p>
+            <p className="pt-1 text-[12px] leading-4 text-[#adb5bd]">
+              5.3K subscribers
+            </p>
           </div>
         </div>
         <ul className="mt-5 space-y-2">
           {youtubeBullets.map((b) => (
-            <li key={b} className="flex gap-2 text-[15px] leading-[22.5px] text-[#adb5bd]">
+            <li
+              key={b}
+              className="flex gap-2 text-[15px] leading-[22.5px] text-[#adb5bd]"
+            >
               <span aria-hidden>•</span>
               <span>{b}</span>
             </li>
@@ -251,7 +336,12 @@ function NetworksCard() {
               className={`${chip} flex h-[44.5px] items-center gap-2 rounded-[12px] px-4 text-[15px] leading-[22.5px] text-white transition-colors hover:bg-white/10`}
             >
               <span className="flex size-5 items-center justify-center">
-                <img src={n.icon} alt="" style={{ width: n.size, height: n.size }} className="object-contain" />
+                <img
+                  src={n.icon}
+                  alt=""
+                  style={{ width: n.size, height: n.size }}
+                  className="object-contain"
+                />
               </span>
               {n.label}
             </a>
@@ -270,14 +360,18 @@ function LinkDirectory() {
     >
       {linkColumns.map((col) => (
         <div key={col.title}>
-          <p className="text-[16px] font-semibold leading-6 text-white">{col.title}</p>
+          <p className="text-[16px] font-semibold leading-6 text-white">
+            {col.title}
+          </p>
           <ul className="mt-4 space-y-3">
             {col.links.map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}
                   className={`text-[15px] leading-[23px] text-white/90 transition-colors hover:text-white ${
-                    link.underline ? "underline underline-offset-4" : "hover:underline"
+                    link.underline
+                      ? "underline underline-offset-4"
+                      : "hover:underline"
                   }`}
                 >
                   {link.label}
@@ -297,7 +391,11 @@ function BottomBar() {
       {/* Row 1: logo + app badges | social icons */}
       <div className="flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
         <div className="flex flex-col items-center gap-6 md:flex-row">
-          <a href="#" aria-label="ContentStudio home" className="block px-[3px]">
+          <a
+            href="#"
+            aria-label="ContentStudio home"
+            className="block px-[3px]"
+          >
             <Logo className="!w-[212px]" />
           </a>
           <ul className="flex gap-3">
@@ -308,7 +406,12 @@ function BottomBar() {
                   aria-label={b.label}
                   className={`${chip} flex h-[60px] w-[150px] items-center justify-center rounded-[12px] transition-colors hover:bg-white/10 sm:w-[162px]`}
                 >
-                  <img src={b.src} alt={b.label} className="h-8" style={{ width: b.w }} />
+                  <img
+                    src={b.src}
+                    alt={b.label}
+                    className="h-8"
+                    style={{ width: b.w }}
+                  />
                 </a>
               </li>
             ))}
@@ -332,8 +435,12 @@ function BottomBar() {
       {/* Row 2: rating + brands | trust badges */}
       <div className="mt-10 flex flex-col items-center gap-6 lg:flex-row lg:justify-between">
         <div className="flex flex-col items-center gap-4 sm:flex-row">
-          <div className={`${chip} flex h-14 w-[173px] items-center justify-center gap-3 rounded-[12px]`}>
-            <span className="text-[28px] font-bold leading-[42px] text-white">4.7</span>
+          <div
+            className={`${chip} flex h-14 w-[173px] items-center justify-center gap-3 rounded-[12px]`}
+          >
+            <span className="text-[28px] font-bold leading-[42px] text-white">
+              4.7
+            </span>
             <img
               src={`${A}/rating-stars.png`}
               alt="4.7 star rating, 25,000+ reviews on Capterra and G2"
@@ -351,7 +458,12 @@ function BottomBar() {
               key={t.label}
               className={`${chip} flex h-[52px] w-[110px] items-center justify-center rounded-[12px] sm:w-[143px]`}
             >
-              <img src={t.src} alt={t.label} className="w-[80px] sm:w-24" style={{ height: "auto", maxHeight: t.h }} />
+              <img
+                src={t.src}
+                alt={t.label}
+                className="w-[80px] sm:w-24"
+                style={{ height: "auto", maxHeight: t.h }}
+              />
             </li>
           ))}
         </ul>
@@ -361,7 +473,9 @@ function BottomBar() {
 
       {/* Row 3: copyright | legal */}
       <div className="flex flex-col-reverse items-center gap-4 py-8 md:flex-row md:justify-between">
-        <p className="text-[12px] leading-4 text-[#adb5bd]">© 2026 ContentStudio. All Rights Reserved.</p>
+        <p className="text-[12px] leading-4 text-[#adb5bd]">
+          © 2026 ContentStudio. All Rights Reserved.
+        </p>
         <ul className="flex flex-wrap justify-center gap-y-2 text-[12px] font-medium leading-4 text-white">
           {legalLinks.map((link, i) => (
             <li key={link.label} className="flex items-center">

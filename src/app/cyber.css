@@ -1,0 +1,1797 @@
+/*
+ * Cyber Monday theming: the deal's magenta becomes the campaign purple. Nothing else moves.
+ *
+ * Theme only. No markup, copy or behaviour changes, and the black, white and grey surfaces stay as
+ * they are: only what was magenta or pink (buttons, banners, tags, accents, tints, glows) is
+ * re-coloured. Those colours are written into the components as fixed values (bg-[#950054],
+ * text-[#fcb5dd], …), so each one is matched by its class and pointed at a variable below.
+ *
+ * Picked in the settings panel (src/lib/theme.ts) and set on <html>:
+ *   data-theme="flat-purple"    the purple from the Figma campaign page, in place of the magenta
+ *   data-theme="neon-magenta"   the magenta kept as it is, with the discount lit up (at the end)
+ *   data-theme="flat-green-neon" the magenta swapped for neon green, discount lit up (at the end)
+ *   data-theme="flat-forest"     the dark green variant from the Figma campaign page (at the end)
+ *   data-theme="flat-volt"       the neon yellow variant of that design (shares its rules)
+ *   data-theme="flat-lime"       the lime variant of that design (shares its rules; at the end)
+ * No attribute = Black Friday. These rules are unlayered
+ * on purpose, so they win over Tailwind's utilities.
+ */
+
+/* ------------------------------------------------------------------ */
+/* The colours                                                          */
+/* ------------------------------------------------------------------ */
+
+/* The purple from the Figma campaign page (the newest plans modal there): #9005bb on the button,
+   its border and the highlighted card (#fbedff), #9028b1 on the tag, #a400d7 on the banner. */
+html[data-theme="flat-purple"] {
+  --cm-fill: #9005bb;
+  --cm-fill-2: #9005bb;
+  --cm-fill-text: #ffffff;
+  --cm-icon: none;
+  --cm-accent: #e89cff;
+  /* The Figma keeps its magenta headline text; only fills, borders and tints go purple. */
+  --cm-on-light: #b80068;
+  --cm-deep: #a400d7;
+  --cm-tint: #fbedff;
+  --cm-tint-border: #e6c3f3;
+  --cm-img: hue-rotate(-32deg) saturate(1.2) brightness(1.05);
+}
+
+/* Lines and soft shadows take the fill colour. */
+html[data-theme^="flat"] {
+  --cm-neon: var(--cm-fill);
+}
+
+/* Worked out the same way for every theme. */
+html[data-theme^="flat"] {
+  --cm-neon-glow: color-mix(in srgb, var(--cm-neon) 75%, transparent);
+  --cm-neon-soft: color-mix(in srgb, var(--cm-neon) 28%, transparent);
+  /* Tailwind's own token for the deal colour, which the components use by name. */
+  --color-brand-pink: var(--cm-fill);
+}
+
+/* ------------------------------------------------------------------ */
+/* The main button                                                      */
+/* ------------------------------------------------------------------ */
+
+/* The same bar with the same sheen, in the new colour. */
+html[data-theme^="flat"]
+  :is(
+    [class*="linear-gradient(#950054,#950054)"],
+    [class*="linear-gradient(#b80068,#b80068)"],
+    [style*="#950054 0%, #950054 100%"],
+    [style*="rgb(149, 0, 84) 0%, rgb(149, 0, 84) 100%"],
+    [style*="100%), #b80068"],
+    [style*="100%), rgb(184, 0, 104)"]
+  ) {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    linear-gradient(90deg, var(--cm-fill), var(--cm-fill-2)) !important;
+  color: var(--cm-fill-text) !important;
+}
+html[data-theme^="flat"]
+  :is(
+    [class*="linear-gradient(#950054,#950054)"],
+    [class*="linear-gradient(#b80068,#b80068)"],
+    [style*="#950054 0%, #950054 100%"],
+    [style*="rgb(149, 0, 84) 0%, rgb(149, 0, 84) 100%"]
+  )
+  img {
+  filter: var(--cm-icon);
+}
+
+/* ------------------------------------------------------------------ */
+/* Other fills: dots, selected states, tags, chips, offer panels        */
+/* ------------------------------------------------------------------ */
+
+/* Solid fills */
+html[data-theme^="flat"]
+  :is(
+    [class~="bg-[#950054]"],
+    [class~="bg-[#b80068]"],
+    [class~="bg-[#ee0086]"],
+    [class~="bg-[#cb0976]"],
+    .bg-brand-pink
+  ) {
+  background-color: var(--cm-fill);
+  color: var(--cm-fill-text);
+}
+
+/* Gradient fills: the new colour, edge to edge. */
+html[data-theme^="flat"]
+  :is([class~="from-[#950054]"], [class~="from-[#b80068]"]) {
+  --tw-gradient-from: var(--cm-fill);
+  color: var(--cm-fill-text);
+}
+html[data-theme^="flat"]
+  :is(
+    [class~="to-[#cb0976]"],
+    [class~="to-[#ee0086]"],
+    [class~="to-[#980075]"],
+    [class~="to-[#6d0045]"]
+  ) {
+  --tw-gradient-to: var(--cm-fill-2);
+}
+
+/* The same colour at part strength (tinted tiles on black) keeps its own text colour. */
+html[data-theme^="flat"] [class*="from-[#950054]/"] {
+  --tw-gradient-from: color-mix(in srgb, var(--cm-neon) 22%, transparent);
+}
+html[data-theme^="flat"] [class*="to-[#950054]/"] {
+  --tw-gradient-to: color-mix(in srgb, var(--cm-neon) 5%, transparent);
+}
+/* A band that fades to the deal colour in the middle keeps white text: use the deep tone. */
+html[data-theme^="flat"] [class*="via-brand-pink"] {
+  --tw-gradient-via: var(--cm-deep);
+}
+
+/* Readability: whatever was written in white, or in the pale pink accent, inside a deal-coloured
+   fill takes the fill's own text colour (dark on a bright fill, white on a deep one). */
+html[data-theme^="flat"]
+  :is(
+    [class*="linear-gradient(#950054,#950054)"],
+    [class*="linear-gradient(#b80068,#b80068)"],
+    [class~="bg-[#950054]"],
+    [class~="bg-[#b80068]"],
+    .bg-brand-pink,
+    [class~="from-[#950054]"],
+    [class~="from-[#b80068]"]
+  )
+  :is(.text-white, [class*="text-white/"], [class~="text-[#fcb5dd]"]) {
+  color: inherit;
+  text-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* The deal colour as text and line                                     */
+/* ------------------------------------------------------------------ */
+
+/* On black: the pale pink headline accent */
+html[data-theme^="flat"] [class~="text-[#fcb5dd]"] {
+  color: var(--cm-accent);
+}
+html[data-theme^="flat"] [class~="bg-[#fcb5dd]"] {
+  background-color: var(--cm-neon);
+}
+html[data-theme^="flat"] [class~="border-[#fcb5dd]"],
+html[data-theme^="flat"] [class*="outline-[#fcb5dd]"] {
+  border-color: var(--cm-neon);
+  outline-color: var(--cm-neon);
+}
+
+/* On white: the deep pink text and lines */
+html[data-theme^="flat"]
+  :is(
+    [class~="text-[#b80068]"],
+    [class~="text-[#98085a]"],
+    [class~="text-[#99095a]"],
+    [class~="text-[#9d1462]"],
+    [class~="text-[#8f0a5c]"]
+  ) {
+  color: var(--cm-on-light);
+}
+html[data-theme^="flat"]
+  :is(
+    [class~="border-[#ee0086]"],
+    [class~="border-[#cb0976]"],
+    [class~="border-[#98085a]"],
+    [class~="border-[#b80068]"],
+    [class*="border-[#950054]"]
+  ) {
+  border-color: var(--cm-neon);
+}
+html[data-theme^="flat"]
+  :is(
+    [class~="border-[#f3d3e5]"],
+    [class~="border-[#f3c4de]"],
+    [class~="border-[#eba6cc]"]
+  ) {
+  border-color: var(--cm-tint-border);
+}
+
+/* The pale pink tints behind offers on light screens */
+html[data-theme^="flat"]
+  :is(
+    [class~="bg-[#fdeaf4]"],
+    [class~="bg-[#fff6fb]"],
+    [class~="bg-[#fff5fa]"],
+    [class~="bg-[#fdf1f7]"],
+    [class~="bg-[#fbeef4]"],
+    [class~="bg-[#f2ebef]"],
+    [class~="bg-[#fdeef6]"],
+    [class~="bg-[#fde7f3]"],
+    [class~="bg-[#fbe2ef]"]
+  ) {
+  background-color: var(--cm-tint);
+}
+
+/* Shadows that were tinted pink: a soft one in the new colour */
+html[data-theme^="flat"]
+  :is([class*="rgba(184,0,104"], [class*="rgba(238,0,134"])[class*="shadow-["] {
+  --tw-shadow: 0 8px 24px var(--cm-neon-soft);
+}
+
+/* ------------------------------------------------------------------ */
+/* One-off gradients drawn with the deal colours (the black stays)      */
+/* ------------------------------------------------------------------ */
+
+html[data-theme^="flat"] [class*="#3a0a2a_0%,#0f0f0f_60%"] {
+  background-image: radial-gradient(
+    120% 80% at 50% 0%,
+    color-mix(in srgb, var(--cm-neon) 14%, #0f0f0f) 0%,
+    #0f0f0f 60%
+  );
+}
+html[data-theme^="flat"] [class*="#b80068_0%,#3a0a2a_55%"] {
+  background-image: radial-gradient(
+    120% 140% at 0% 0%,
+    var(--cm-deep) 0%,
+    color-mix(in srgb, var(--cm-neon) 14%, #0f0f0f) 55%,
+    #0f0f0f 100%
+  );
+}
+html[data-theme^="flat"] [class*="conic-gradient(from_200deg,#950054"] {
+  background-image: conic-gradient(
+    from 200deg,
+    var(--cm-neon),
+    var(--cm-accent),
+    #ffffff,
+    var(--cm-accent),
+    var(--cm-neon)
+  );
+}
+html[data-theme^="flat"]
+  [class*="repeating-conic-gradient(from_0deg,rgba(238,0,134"] {
+  background-image: repeating-conic-gradient(
+    from 0deg,
+    var(--cm-neon-soft) 0deg 8deg,
+    transparent 8deg 22deg
+  );
+}
+html[data-theme^="flat"] [class*="linear-gradient(160deg,rgba(149,0,84"] {
+  background-image: linear-gradient(
+    160deg,
+    var(--cm-neon-soft) 0%,
+    transparent 60%
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Artwork and small parts                                              */
+/* ------------------------------------------------------------------ */
+
+/* The hero's floating tags, gifts and sparkles, and the plan ribbon, shifted from pink */
+html[data-theme^="flat"]
+  img:is(
+    [src*="/assets/hero/deco-"],
+    [src*="/assets/hero/sparkle-"],
+    [src*="/assets/paywall/ribbon"],
+    [src*="/assets/paywall/glow"]
+  ) {
+  filter: var(--cm-img);
+}
+
+/* The credit slider's thumb */
+html[data-theme^="flat"] .ltd-range::-webkit-slider-thumb {
+  border-color: var(--cm-neon);
+}
+html[data-theme^="flat"] .ltd-range::-moz-range-thumb {
+  border-color: var(--cm-neon);
+}
+
+/* ------------------------------------------------------------------ */
+/* Gradient text                                                        */
+/* ------------------------------------------------------------------ */
+
+/* Headline words painted with the deal gradient (the gradient is clipped to the letters). These
+   are text, not fills: keep the letters see-through, drop the fill's glow, and run the gradient
+   in the accent the theme uses for text on white. */
+html[data-theme^="flat"] [class~="bg-clip-text"] {
+  color: transparent !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  /* A theme can name the two ends (--cm-head-1/2); otherwise they come from the text accent. */
+  --tw-gradient-from: var(--cm-head-1, var(--cm-on-light)) !important;
+  --tw-gradient-to: var(
+    --cm-head-2,
+    color-mix(in srgb, var(--cm-on-light) 72%, #ffffff)
+  ) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Magenta neon                                                         */
+/* ------------------------------------------------------------------ */
+
+/* data-theme="neon-magenta": Black Friday exactly as built, same magenta, with one addition. The
+   places that carry the discount light up like a neon sign so they are the first thing seen:
+   the highlighted discount text ("50% OFF", "Up to 50% off", "our lowest prices ever") and the
+   discount tags and chips ("Black Friday Offer", "-50%", "50% OFF"). Buttons, cards, prices and
+   everything else are untouched. */
+html[data-theme="neon-magenta"] {
+  --nm: #ff3fae;
+  --nm-core: #ffe6f4;
+  --nm-glow: rgba(255, 47, 160, 0.85);
+  --nm-soft: rgba(238, 0, 134, 0.45);
+}
+
+/* The discount on black: a near-white core in a magenta glow, like a lit tube. */
+html[data-theme="neon-magenta"] [class~="text-[#fcb5dd]"] {
+  color: var(--nm-core);
+  text-shadow:
+    0 0 4px var(--nm),
+    0 0 12px var(--nm),
+    0 0 28px var(--nm-glow),
+    0 0 60px var(--nm-soft);
+  animation: nm-breathe 2.6s ease-in-out infinite;
+}
+
+/* The discount on white: the same magenta letters with a glow behind them. */
+html[data-theme="neon-magenta"]
+  :is(
+    [class~="text-[#b80068]"],
+    [class~="text-[#98085a]"],
+    [class~="text-[#99095a]"],
+    [class~="text-[#9d1462]"]
+  ) {
+  text-shadow: 0 0 10px rgba(238, 0, 134, 0.26);
+}
+/* Headline words painted with the deal gradient: the glow goes round the letters. */
+html[data-theme="neon-magenta"]
+  [class~="bg-clip-text"][class~="from-[#950054]"] {
+  filter: drop-shadow(0 0 6px rgba(238, 0, 134, 0.55))
+    drop-shadow(0 0 16px rgba(238, 0, 134, 0.3));
+}
+
+/* Discount tags and chips: the same magenta pill, untouched, with a thin halo. No rim, no glow on
+   the letters, no movement: at this size anything more smears the label. */
+html[data-theme="neon-magenta"]
+  :is(
+    [class~="from-[#950054]"],
+    [class~="from-[#b80068]"],
+    [class~="bg-[#950054]"],
+    [class~="bg-[#b80068]"],
+    [class~="bg-[#ee0086]"]
+  ):not([class~="bg-clip-text"]) {
+  box-shadow: 0 0 8px rgba(238, 0, 134, 0.38);
+  /* A tag inside pink text would inherit that text's glow onto its own white letters. */
+  text-shadow: none;
+}
+
+/* The glow swells and settles; it never drops out, so nothing is hard to read mid-cycle. */
+@keyframes nm-breathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="neon-magenta"] * {
+    animation-name: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Neon green                                                           */
+/* ------------------------------------------------------------------ */
+
+/* data-theme="flat-green-neon": the magenta swapped for the neon green palette (#ccff55, #aaff55,
+   #6cc25f, #609f7c, #ddffbb). It is a flat theme underneath, so every fill carries dark text and
+   stays readable; the neon is light added around the discount, never through the letters of
+   small text. The two mid greens are too light for text on white or under white text, so those
+   two jobs use deeper tones of the same hue. */
+html[data-theme="flat-green-neon"] {
+  --cm-fill: #aaff55;
+  --cm-fill-2: #ccff55;
+  --cm-fill-text: #10240a;
+  --cm-icon: brightness(0);
+  --cm-accent: #ccff55;
+  /* #609f7c, deepened until it clears 4.5:1 on white and under white text */
+  --cm-on-light: #2e6b4b;
+  --cm-deep: #2e7a50;
+  --cm-tint: #f1ffe0;
+  --cm-tint-border: #c8f29c;
+  --cm-img: hue-rotate(-190deg) saturate(1.3) brightness(1.15);
+}
+
+/* The discount on black: lime letters in a green glow. */
+html[data-theme="flat-green-neon"] [class~="text-[#fcb5dd]"] {
+  text-shadow:
+    0 0 10px rgba(170, 255, 85, 0.75),
+    0 0 30px rgba(170, 255, 85, 0.4),
+    0 0 60px rgba(108, 194, 95, 0.35);
+}
+/* The main button: the solid green bar, with light spilling out around it. */
+html[data-theme="flat-green-neon"]
+  :is(
+    [class*="linear-gradient(#950054,#950054)"],
+    [class*="linear-gradient(#b80068,#b80068)"],
+    [style*="#950054 0%, #950054 100%"],
+    [style*="rgb(149, 0, 84) 0%, rgb(149, 0, 84) 100%"],
+    [style*="100%), #b80068"],
+    [style*="100%), rgb(184, 0, 104)"]
+  ) {
+  box-shadow:
+    0 0 16px rgba(170, 255, 85, 0.55),
+    0 0 44px rgba(170, 255, 85, 0.22);
+}
+/* Tags and chips: a thin halo, nothing on the letters. */
+html[data-theme="flat-green-neon"]
+  :is(
+    [class~="from-[#950054]"],
+    [class~="from-[#b80068]"],
+    [class~="bg-[#950054]"],
+    [class~="bg-[#b80068]"],
+    [class~="bg-[#ee0086]"]
+  ):not([class~="bg-clip-text"]) {
+  box-shadow: 0 0 8px rgba(170, 255, 85, 0.45);
+  text-shadow: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma green                                                          */
+/* ------------------------------------------------------------------ */
+
+/* data-theme="flat-forest": the dark green Cyber Monday variant from the Figma campaign page
+   (frames 60701:25279 and 60701:27005). On light screens the deal colour is the deep green
+   #022e0a (button, tag, card border) on a mint card #eafff4, with the headline running #022e0a to
+   #069420. On black that green would vanish, so there the Figma flips it: tags are mint #d3fde6
+   with dark text #022909, accent text is mint with a green glow (#56c288), and the button keeps
+   its deep green with a mint rim of light. */
+html[data-theme="flat-forest"] {
+  --cm-fill: #022e0a;
+  --cm-fill-2: #022e0a;
+  --cm-fill-text: #ffffff;
+  --cm-icon: none;
+  --cm-accent: #d3fde6;
+  /* #069420 is the Figma's bright end; small text uses a slightly deeper green to clear 4.5:1. */
+  --cm-on-light: #067d1c;
+  --cm-deep: #012d09;
+  --cm-tint: #eafff4;
+  --cm-tint-border: #b9ecd0;
+  --cm-head-1: #022e0a;
+  --cm-head-2: #069420;
+  --cm-img: hue-rotate(-190deg) saturate(1.2) brightness(1.1);
+
+  /* The pieces the shared rules below are built from */
+  --fx-glow: #56c288;
+  --fx-light: #d3fde6;
+  --fx-ink: #022909;
+  --fx-rim: #c9fee2;
+  --fx-tag: #9bf019;
+  --fx-btn: #4cd201;
+  --fx-banner: #012d09;
+  --fx-pill-border: #afe1c6;
+  --fx-photo: url("/assets/deal-cta/cyber-monday.png");
+}
+
+/* data-theme="flat-volt": the neon yellow variant of the same design (Figma frame 60713:17262 as
+   it stands now). The deal colour is the yellow #f8f828 with near-black lettering, on the same
+   near-black green card #061005; "$834" is pale yellow #ffff9f in a yellow glow (#d9d989); the
+   photo is the frame's yellow-green one. Yellow can't carry text on white, so on light screens
+   the text accent and lines use deep olive tones of it. Everything below this block is shared
+   with the green theme: the offer cards, the banner, the glow and the neon sign. */
+html[data-theme="flat-volt"] {
+  --cm-fill: #f8f828;
+  --cm-fill-2: #f8f828;
+  --cm-fill-text: #0f0f0f;
+  --cm-icon: brightness(0);
+  --cm-accent: #ffff9f;
+  --cm-on-light: #6b6600;
+  --cm-deep: #061005;
+  --cm-tint: #fefee4;
+  --cm-tint-border: #e9e98f;
+  --cm-head-1: #0f0f0f;
+  --cm-head-2: #7d7700;
+  /* Lines on white (the highlighted plan's border): a deeper yellow than the fill, to show up */
+  --cm-neon: #c4c000;
+  --cm-img: hue-rotate(110deg) saturate(1.4) brightness(1.2);
+
+  --fx-glow: #d9d989;
+  --fx-light: #f8f828;
+  --fx-ink: #0f0f0f;
+  --fx-rim: #ffffb0;
+  --fx-tag: #f8f828;
+  --fx-btn: #f8f828;
+  --fx-banner: #061005;
+  --fx-pill-border: #8f8f2c;
+  --fx-photo: url("/assets/deal-cta/cyber-monday-yellow.png");
+}
+
+/* The button: a mint rim of light, as on the Figma's dark card. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  :is(
+    [class*="linear-gradient(#950054,#950054)"],
+    [class*="linear-gradient(#b80068,#b80068)"],
+    [style*="#950054 0%, #950054 100%"],
+    [style*="rgb(149, 0, 84) 0%, rgb(149, 0, 84) 100%"],
+    [style*="100%), #b80068"],
+    [style*="100%), rgb(184, 0, 104)"]
+  ) {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fx-rim) 50%, transparent),
+    0 0 6px color-mix(in srgb, var(--fx-rim) 59%, transparent),
+    0 0 20px color-mix(in srgb, var(--fx-glow) 40%, transparent);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--fx-glow) 90%, transparent);
+}
+
+/* Accent text on black: mint, with the Figma's green glow. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [class~="text-[#fcb5dd]"] {
+  text-shadow: 0 0 9px var(--fx-glow);
+}
+
+/* On black surfaces the tags and chips flip to mint with dark text, so they stay visible. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  :is(
+    [class~="bg-[#0f0f0f]"],
+    [class~="bg-[#1b1b1b]"],
+    [class~="bg-[#111]"],
+    [class~="bg-black"],
+    .bg-ink,
+    [style*="#001d48"],
+    [style*="rgb(0, 29, 72)"]
+  )
+  :is(
+    [class~="from-[#950054]"],
+    [class~="from-[#b80068]"],
+    [class~="bg-[#950054]"],
+    [class~="bg-[#b80068]"],
+    [class~="bg-[#ee0086]"]
+  ):not([class~="bg-clip-text"]) {
+  --tw-gradient-from: var(--fx-light);
+  --tw-gradient-to: var(--fx-light);
+  background-color: var(--fx-light);
+  color: var(--fx-ink);
+}
+
+/* The dashboard's Upgrade pill: in the Figma it is a dark green pill with a pale green rim, mint
+   lettering and a mint "50% off" chip with dark text. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [class~="bg-[#fdeef6]"][class~="text-[#b80068]"] {
+  background-color: var(--fx-ink);
+  border-color: var(--fx-pill-border);
+  color: var(--fx-light);
+  text-shadow: 0 0 9px color-mix(in srgb, var(--fx-glow) 70%, transparent);
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [class~="bg-[#fdeef6]"][class~="text-[#b80068]"]
+  [class~="from-[#950054]"] {
+  --tw-gradient-from: var(--fx-light);
+  --tw-gradient-to: var(--fx-light);
+  color: var(--fx-ink);
+  text-shadow: none;
+}
+
+/* The Figma's neon: light around the lettering wherever the deal sits on its dark green or on
+   black. Every glow is the Figma's own drop shadow, #56c288 at a 9px blur. */
+
+/* The top banner: #012d09. Only two things in it are lit: the deal's name ("Cyber Monday:", the
+   first span of the message) and the hourglass. The rest of the message, the countdown and the
+   button stay plain. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"]) {
+  background-color: var(--fx-banner);
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  p
+  > span:first-child {
+  text-shadow:
+    0 0 9px var(--fx-glow),
+    0 0 20px color-mix(in srgb, var(--fx-glow) 60%, transparent);
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  :is(img.banner-hourglass, svg.lucide-hourglass) {
+  filter: drop-shadow(0 0 5px var(--fx-glow))
+    drop-shadow(0 0 9px var(--fx-glow));
+}
+
+/* Mint tags on black get the same glow behind them. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  :is(
+    [class~="bg-[#0f0f0f]"],
+    [class~="bg-[#1b1b1b]"],
+    [class~="bg-[#111]"],
+    [class~="bg-black"],
+    .bg-ink,
+    [style*="#001d48"],
+    [style*="rgb(0, 29, 72)"]
+  )
+  :is([class~="from-[#950054]"], [class~="from-[#b80068]"]):not(
+    [class~="bg-clip-text"]
+  ) {
+  box-shadow: 0 0 9px color-mix(in srgb, var(--fx-glow) 75%, transparent);
+}
+
+/* Accent text on black ("$834", "50% OFF"): mint with a fuller green halo. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [class~="text-[#fcb5dd]"] {
+  text-shadow:
+    0 0 9px var(--fx-glow),
+    0 0 26px color-mix(in srgb, var(--fx-glow) 55%, transparent);
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma green: the closing offer block                                 */
+/* ------------------------------------------------------------------ */
+
+/* The block at the foot of the page, from the Figma (frame 60713:17262): a near-black green card
+   #061005, a lime tag #9bf019, the mint "$834", a bright green button #4cd201 with dark lettering,
+   and the Figma's green glow (#56c288, 9px) on the tag, the figure and the button's label. The
+   Figma drops the "Up to 50% off on every plan" line, which makes the card shorter. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-deal-cta="card"] {
+  background-color: #061005;
+  background-image: none;
+}
+/* The landing page's block is the Figma frame's height; the dashboard's card sizes to its copy. */
+@media (min-width: 1024px) {
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="deal-cta-heading"]
+    [data-deal-cta="card"] {
+    height: 449px;
+  }
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-deal-cta="offer-line"] {
+  display: none;
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-deal-cta="tag"] {
+  /* !important: this tag sits on black, where the theme would otherwise flip it to mint. */
+  --tw-gradient-from: var(--fx-tag) !important;
+  --tw-gradient-to: var(--fx-tag) !important;
+  background-color: var(--fx-tag) !important;
+  color: var(--fx-ink) !important;
+  border-radius: 8px;
+  box-shadow: 0 0 9px var(--fx-glow) !important;
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-deal-cta="button"] {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    linear-gradient(var(--fx-btn), var(--fx-btn)) !important;
+  color: #0f0f0f !important;
+  text-shadow: 0 0 9px var(--fx-glow);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--fx-rim) 59%, transparent);
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-deal-cta="button"]
+  img {
+  filter: brightness(0) drop-shadow(0 0 5px var(--fx-glow));
+}
+
+/* The right-hand side: the Figma's photo of a figure in falling green light (exported from frame
+   60713:17263, lime glows included), in place of the Black Friday photo. It fades into the card
+   on the left on desktop, and at the top on phones where it sits under the copy. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-deal-cta="photo"] {
+  background-color: #061005;
+  background-image:
+    linear-gradient(180deg, #061005 0%, rgba(6, 16, 5, 0) 22%), var(--fx-photo);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+@media (min-width: 1024px) {
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [data-deal-cta="photo"] {
+    background-image:
+      linear-gradient(
+        90deg,
+        #061005 0%,
+        rgba(6, 16, 5, 0.55) 16%,
+        rgba(6, 16, 5, 0) 42%
+      ),
+      var(--fx-photo);
+  }
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-deal-cta="photo"]
+  > img {
+  display: none;
+}
+/* The old photo's own fades are replaced by the ones above. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-deal-cta="photo"]
+  > :is(div, span) {
+  display: none;
+}
+
+/* The dashboard's card: the same design. Its photo sits above the copy on phones, so there it
+   fades at the bottom, and beside it from 768px, where it fades on the left. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [aria-labelledby="bf-home-banner"]
+  [data-deal-cta="photo"] {
+  background-image:
+    linear-gradient(0deg, #061005 0%, rgba(6, 16, 5, 0) 24%), var(--fx-photo);
+}
+@media (min-width: 768px) {
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [data-deal-cta="photo"] {
+    background-image:
+      linear-gradient(
+        90deg,
+        #061005 0%,
+        rgba(6, 16, 5, 0.55) 16%,
+        rgba(6, 16, 5, 0) 42%
+      ),
+      var(--fx-photo);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma green: neon sign                                               */
+/* ------------------------------------------------------------------ */
+
+/* The lit pieces behave like a neon sign being switched on. When they appear they are dark, catch
+   a few times, then hold; after that they burn steadily and every few seconds the tube stutters:
+   off, on, half, on. Off means nearly dark (the unlit glass), so it reads as a sign and not as a
+   fade. Each stutter is over in a fraction of a second, and each piece runs on its own clock so
+   the banner, the tags and the figures never blink together.
+
+   Lit pieces: the deal's name and hourglass in the banner, the tags, and the accent text on black.
+   Buttons, prices and body copy stay still. */
+
+/* Switch-on: dark, a few false starts, then lit. */
+@keyframes cm-neon-on {
+  0% {
+    opacity: 0.12;
+  }
+  7% {
+    opacity: 0.95;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  16% {
+    opacity: 1;
+  }
+  19% {
+    opacity: 0.25;
+  }
+  24%,
+  43% {
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.4;
+  }
+  48%,
+  100% {
+    opacity: 1;
+  }
+}
+/* The stutter that comes back every few seconds. */
+@keyframes cm-neon-buzz {
+  0%,
+  86.9%,
+  88.3%,
+  90.2%,
+  91.2%,
+  96%,
+  97.2%,
+  100% {
+    opacity: 1;
+  }
+  87.6% {
+    opacity: 0.22;
+  }
+  89.4% {
+    opacity: 0.5;
+  }
+  96.6% {
+    opacity: 0.72;
+  }
+}
+/* A second rhythm, so neighbours don't match: one hard cut, a pause, a double. */
+@keyframes cm-neon-buzz-b {
+  0%,
+  41.9%,
+  43.1%,
+  71.9%,
+  73%,
+  74.4%,
+  75.4%,
+  100% {
+    opacity: 1;
+  }
+  42.5% {
+    opacity: 0.2;
+  }
+  72.5% {
+    opacity: 0.35;
+  }
+  74.9% {
+    opacity: 0.6;
+  }
+}
+
+/* Only for people who haven't asked for reduced motion; everyone else gets the steady glow. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The banner: the deal's name, then the hourglass a beat later. */
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+    p
+    > span:first-child {
+    animation:
+      cm-neon-on 1.5s linear 0.5s both,
+      cm-neon-buzz 5.8s linear 2.6s infinite;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+    svg.lucide-hourglass {
+    animation:
+      cm-neon-on 1.3s linear 0.9s both,
+      cm-neon-buzz-b 7.1s linear 3.4s infinite;
+  }
+  /* The dashboard's hourglass already turns over every few seconds: keep that too. */
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [class~="drop-in"][class~="bg-[#b80068]"]
+    img.banner-hourglass {
+    animation:
+      banner-flip 6s cubic-bezier(0.65, 0, 0.35, 1) infinite,
+      cm-neon-on 1.3s linear 0.9s both,
+      cm-neon-buzz-b 7.1s linear 3.4s infinite;
+  }
+
+  /* The accent text on black ("$834", "Up to 50% off"). */
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [class~="text-[#fcb5dd]"] {
+    animation:
+      cm-neon-on 1.6s linear 0.3s both,
+      cm-neon-buzz-b 6.3s linear 4.2s infinite;
+  }
+
+  /* The tags: the offer blocks' lime tag, and the mint tags on black. */
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [data-deal-cta="tag"] {
+    animation:
+      cm-neon-on 1.4s linear 0.1s both,
+      cm-neon-buzz 4.9s linear 2s infinite;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    :is(
+      [class~="bg-[#0f0f0f]"],
+      [class~="bg-[#1b1b1b]"],
+      [class~="bg-[#111]"],
+      [class~="bg-black"],
+      .bg-ink,
+      [style*="#001d48"],
+      [style*="rgb(0, 29, 72)"]
+    )
+    :is([class~="from-[#950054]"], [class~="from-[#b80068]"]):not(
+      [class~="bg-clip-text"],
+      [data-deal-cta="tag"]
+    ) {
+    animation:
+      cm-neon-on 1.4s linear 0.2s both,
+      cm-neon-buzz 5.3s linear 2.8s infinite;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma green: the dashboard's offer card at full width                */
+/* ------------------------------------------------------------------ */
+
+/* On narrower screens the dashboard's card stays compact. Once there is room (1280px and up, where
+   the card is about 1200px wide) it opens out to the Figma frame (60713:17262): 449px tall, a
+   545px copy column with 28px padding and 28px between its groups, the larger type, countdown
+   boxes and button from the frame, and the photo filling everything to the right. */
+@media (min-width: 1280px) {
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"] {
+    height: 449px;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    > div:first-child {
+    width: 545px;
+    max-width: none;
+    padding: 28px;
+    gap: 28px;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [data-deal-cta="tag"] {
+    padding: 4px 6px;
+    font-size: 14px;
+    line-height: 17px;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    h2 {
+    font-size: 32px;
+    line-height: 48px;
+  }
+  /* The "12 social channels" pill */
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [class~="h-8"] {
+    height: 37px;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [class~="size-8"] {
+    width: 36px;
+    height: 36px;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [class~="size-8"]
+    img {
+    width: 24px;
+    height: 24px;
+  }
+  /* Small print: the pill's text and the line under the button (14px in the frame) */
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    :is(span, p)[class~="text-[12px]"]:not([data-deal-cta="tag"]) {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* "Offer ends in:" and the countdown */
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    p[class~="text-[14px]"] {
+    font-size: 16px;
+    line-height: 19px;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [class~="rounded-2xl"][class~="flex-1"] {
+    /* At least the frame's 83px; never shorter than its contents, so the digits can't spill out */
+    min-height: 83px;
+    padding: 12px 8px;
+    gap: 4px;
+    justify-content: center;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [class~="rounded-2xl"][class~="flex-1"]
+    > span:first-child {
+    font-size: 42px;
+    /* 37px, the digits' height in the frame: 12 + 37 + 4 + 18 + 12 = the box's 83px */
+    line-height: 37px;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [class~="rounded-2xl"][class~="flex-1"]
+    > span:last-child {
+    font-size: 14px;
+    line-height: 18px;
+  }
+  /* The button */
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [data-deal-cta="button"] {
+    height: 56px;
+    gap: 12px;
+    font-size: 20px;
+  }
+  html:is(
+      [data-theme="flat-forest"],
+      [data-theme="flat-volt"],
+      [data-theme="flat-lime"]
+    )
+    [aria-labelledby="bf-home-banner"]
+    [data-deal-cta="button"]
+    img {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The highlighted plan's price                                         */
+/* ------------------------------------------------------------------ */
+
+/* The Agency Unlimited price in the plans modal ("$70") is plain: no glow behind it and no
+   flicker. A neon glow on black digits over a pale card read as a smudge. */
+
+/* ------------------------------------------------------------------ */
+/* Figma green: the first-session modal                                 */
+/* ------------------------------------------------------------------ */
+
+/* The Cyber Monday first-session modal (Figma 60729:17265; its words and photo are in
+   DealModal.tsx). From the frame: a lime tag (#81ba12 to #b2d534, dark lettering, the green glow)
+   and a lime button (#87bd17 to #b0d432 under the usual sheen, near-black lettering, a mint rim).
+   The neon stays as everywhere else in this theme: the tag and the "50% off" switch on and
+   stutter like a sign, and the "50% off" keeps its mint glow. */
+html:is([data-theme="flat-forest"], [data-theme="flat-lime"])
+  [data-deal-modal="tag"] {
+  /* !important: on black, the theme would otherwise flip this tag to mint. */
+  --tw-gradient-from: #81ba12 !important;
+  --tw-gradient-to: #b2d534 !important;
+  background-color: #81ba12 !important;
+  color: #022909 !important;
+  border-radius: 8px;
+  padding: 4px 6px;
+  font-size: 14px;
+  line-height: 17px;
+  box-shadow: 0 0 9px var(--fx-glow) !important;
+}
+html:is([data-theme="flat-forest"], [data-theme="flat-lime"])
+  [data-deal-modal="button"] {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    linear-gradient(90deg, #87bd17 0%, #b0d432 100%) !important;
+  color: #0f0f0f !important;
+  text-shadow: none;
+  box-shadow: 0 0 4px color-mix(in srgb, var(--fx-rim) 59%, transparent);
+}
+html:is([data-theme="flat-forest"], [data-theme="flat-lime"])
+  [data-deal-modal="button"]
+  img {
+  filter: brightness(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:is([data-theme="flat-forest"], [data-theme="flat-lime"])
+    [data-deal-modal="tag"] {
+    animation:
+      cm-neon-on 1.4s linear 0.35s both,
+      cm-neon-buzz 5.1s linear 2.4s infinite;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The coupon banner's symbol field (SymbolField.tsx)                   */
+/* ------------------------------------------------------------------ */
+/* Off in the other themes. In green and yellow it is a faint texture in the theme's tag colour,
+   fading out toward the top and the left so the headline stays on clean black. */
+[data-cyber-pattern] {
+  display: none;
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [data-cyber-pattern] {
+  display: block;
+  color: var(--fx-tag);
+  opacity: 0.1;
+  -webkit-mask-image: linear-gradient(
+    to top left,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+  mask-image: linear-gradient(
+    to top left,
+    #000 0%,
+    rgba(0, 0, 0, 0.55) 45%,
+    rgba(0, 0, 0, 0.25) 100%
+  );
+}
+
+/* The coupon banner itself, as in Figma 60740:21305: the magenta at its foot and in the countdown
+   boxes becomes the theme's dark banner colour. */
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [aria-labelledby="unlocked-title"] {
+  background-image: linear-gradient(
+    180deg,
+    rgb(15, 15, 15) 0.97%,
+    rgb(17, 17, 17) 18.91%,
+    rgb(4, 8, 3) 47%,
+    color-mix(in srgb, var(--fx-tag) 16%, #0a0f06) 96%
+  ) !important;
+}
+html:is(
+    [data-theme="flat-forest"],
+    [data-theme="flat-volt"],
+    [data-theme="flat-lime"]
+  )
+  [aria-labelledby="unlocked-title"]
+  [aria-label="Time left in the offer"]
+  > div {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.6) 0%,
+      color-mix(in srgb, var(--fx-tag) 22%, transparent) 100%
+    ),
+    linear-gradient(90deg, #2a2d24 0%, #2a2d24 100%) !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma lime                                                           */
+/* ------------------------------------------------------------------ */
+
+/* data-theme="flat-lime": the lime variant of the green design (Figma frames 60740:17389,
+   60729:17265, 60740:18844 and 60740:19407). It shares every rule of the green theme above; this
+   block is its palette and the few places where the Figma differs:
+   - the deal colour is lime (#add034, running to #b2d534) with dark lettering #022909;
+   - the top banner is a lime bar (#68ac01 to #e8f359) with black lettering and no glow;
+   - on black, accents are pale lime #e2fb9a; tags are the lime gradient #81ba12 to #b2d534;
+   - on white, the highlighted plan is #f8ffe0 with a #93c41f border, and its button is flat
+     lime with an olive hairline (#95af39) in place of the glow. */
+html[data-theme="flat-lime"] {
+  --cm-fill: #add034;
+  --cm-fill-2: #b2d534;
+  --cm-fill-text: #022909;
+  --cm-icon: brightness(0);
+  --cm-accent: #e2fb9a;
+  --cm-on-light: #4d6c05;
+  --cm-deep: #141e00;
+  --cm-tint: #f8ffe0;
+  --cm-tint-border: #d6e9a0;
+  --cm-head-1: #022e0a;
+  --cm-head-2: #069420;
+  --cm-neon: #93c41f;
+  --cm-img: hue-rotate(110deg) saturate(1.2) brightness(1.15);
+
+  --fx-glow: #56c288;
+  --fx-light: #e2fb9a;
+  --fx-ink: #022909;
+  --fx-rim: #c9fee2;
+  --fx-tag: #9bcc22;
+  --fx-btn: #9bcc22;
+  --fx-banner: #8cc21a;
+  --fx-pill-border: #afe1c6;
+  --fx-photo: url("/assets/deal-cta/cyber-monday.png");
+}
+
+/* The button on light screens: flat lime with an olive hairline, no glow (the dark cards and the
+   modal set their own rim further down). */
+html[data-theme="flat-lime"]
+  :is(
+    [class*="linear-gradient(#950054,#950054)"],
+    [class*="linear-gradient(#b80068,#b80068)"],
+    [style*="#950054 0%, #950054 100%"],
+    [style*="rgb(149, 0, 84) 0%, rgb(149, 0, 84) 100%"],
+    [style*="100%), #b80068"],
+    [style*="100%), rgb(184, 0, 104)"]
+  ) {
+  box-shadow: 0 0 0 1px #95af39;
+  text-shadow: none;
+}
+
+/* The top banner: a lime bar, black lettering, nothing lit. The countdown keeps its dark chip and
+   the button its white pill. */
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"]) {
+  background-color: #8cc21a;
+  background-image: linear-gradient(90deg, #68ac01 0%, #e8f359 100%) !important;
+  color: #0f0f0f;
+}
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  p,
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  p
+  > span:first-child {
+  color: #0f0f0f;
+  text-shadow: none;
+  animation: none;
+}
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  :is(img.banner-hourglass, svg.lucide-hourglass) {
+  filter: brightness(0);
+}
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  [aria-label="Close banner"] {
+  color: #0f0f0f;
+}
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  :is(.banner-glow-left, .banner-glow-right) {
+  display: none;
+}
+
+/* The Upgrade pill's lettering glows lime (#a6c74a in the Figma), not mint. */
+html[data-theme="flat-lime"] [class~="bg-[#fdeef6]"][class~="text-[#b80068]"] {
+  text-shadow: 0 0 9px #a6c74a;
+}
+
+/* The dark offer cards: the lime gradient tag and button from the Figma. */
+html[data-theme="flat-lime"] [data-deal-cta="tag"] {
+  --tw-gradient-from: #81ba12 !important;
+  --tw-gradient-to: #b2d534 !important;
+  background-color: #81ba12 !important;
+  background-image: linear-gradient(90deg, #81ba12, #b2d534) !important;
+}
+html[data-theme="flat-lime"] [data-deal-cta="button"] {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    linear-gradient(90deg, #87bd17 0%, #b0d432 100%) !important;
+  text-shadow: none;
+}
+html[data-theme="flat-lime"] [data-deal-cta="button"] img {
+  filter: brightness(0);
+}
+
+/* The coupon banner: the Figma's olive foot (#141e00) and countdown boxes (black to #2f4700). */
+html[data-theme="flat-lime"] [aria-labelledby="unlocked-title"] {
+  background-image: linear-gradient(
+    180deg,
+    rgb(15, 15, 15) 0.97%,
+    rgb(17, 17, 17) 18.91%,
+    rgb(0, 5, 9) 47%,
+    #141e00 96%
+  ) !important;
+}
+html[data-theme="flat-lime"]
+  [aria-labelledby="unlocked-title"]
+  [aria-label="Time left in the offer"]
+  > div {
+  background-image:
+    linear-gradient(180deg, #000 0%, #2f4700 100%),
+    linear-gradient(90deg, #3e3e3e 0%, #3e3e3e 100%) !important;
+}
+/* The banner's countdown is the one lit thing in the bar, in the Upgrade pill's style: a dark green
+   plate with a pale rim, pale lime digits in a lime glow, and the same switch-on and stutter. The
+   digits take the plate's colour, so they flicker with it; the d/h/m/s letters are dimmer. */
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  [role="timer"] {
+  background-color: #022909;
+  box-shadow: 0 0 0 1px rgba(175, 225, 198, 0.55);
+  color: #e2fb9a;
+  text-shadow:
+    0 0 7px #a6c74a,
+    0 0 16px rgba(166, 199, 74, 0.55);
+}
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  [role="timer"]
+  [class~="text-white"] {
+  color: inherit !important;
+  text-shadow: inherit;
+}
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  [role="timer"]
+  [class~="text-[#b3b1b1]"] {
+  color: inherit;
+  opacity: 0.6;
+}
+html[data-theme="flat-lime"]
+  :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+  [role="timer"]
+  [class~="bg-[#3e3e3e]"] {
+  background-color: rgba(175, 225, 198, 0.28);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="flat-lime"]
+    :is([class~="drop-in"][class~="bg-[#b80068]"], [class*="via-brand-pink"])
+    [role="timer"] {
+    animation:
+      cm-badge-on 1.4s linear 0.7s both,
+      cm-badge-buzz 5.8s linear 3.6s infinite;
+  }
+}
+
+/* The upgrade modals with a comparison table ("What you unlock"): the offer card and the table's
+   highlighted plan column stay light blue, as in last year's Black Friday modal, so the lime is
+   left to the tag, the chips and the button. */
+html[data-theme="flat-lime"] :is(th, td)[class~="bg-[#fdeaf4]"] {
+  background-color: #eef5fe;
+}
+html[data-theme="flat-lime"]
+  [role="dialog"]:has(table)
+  [class~="bg-[#fff6fb]"][class~="border-[#f3d3e5]"] {
+  background-color: #f3f8fe;
+  border-color: #b9d4f5;
+}
+html[data-theme="flat-lime"]
+  [role="dialog"]:has(table)
+  [class~="bg-[#fff6fb]"][class~="border-[#f3d3e5]"]
+  [class~="border-[#f3d3e5]"] {
+  border-color: #d3e3f7;
+}
+/* The note strip inside that card was blue; on a blue card it takes the reference's soft green. */
+html[data-theme="flat-lime"]
+  [role="dialog"]:has(table)
+  [class~="bg-[#fff6fb]"][class~="border-[#f3d3e5]"]
+  [class~="bg-[#d5e6fa]"] {
+  background-color: #cfe9d9;
+  color: #1d5c3c;
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma lime: badges                                                   */
+/* ------------------------------------------------------------------ */
+
+/* Badges on light screens ("-50%", "Best value · Our lowest price ever", "Cyber Monday offer")
+   are small lit signs: a near-black green plate with pale lime lettering in a lime glow. The
+   lettering switches on and stutters like the other neon; the plate itself never blinks, so the
+   badge stays readable. Tags on the black cards and the Upgrade pill's chip keep their own look
+   (those rules are more specific, and are taken out of the flicker below). */
+html[data-theme="flat-lime"]
+  :is(
+    [class~="from-[#950054]"],
+    [class~="from-[#b80068]"],
+    [class~="bg-[#950054]"][class*="rounded"][class*="italic"],
+    [class~="bg-[#b80068]"][class*="rounded"][class*="italic"]
+  ):not([class~="bg-clip-text"]) {
+  --tw-gradient-from: #0b2407;
+  --tw-gradient-to: #1a3410;
+  background-color: #0b2407;
+  color: #e2fb9a;
+  text-shadow:
+    0 0 7px #a6c74a,
+    0 0 16px rgba(166, 199, 74, 0.55);
+}
+@keyframes cm-badge-on {
+  0%,
+  10%,
+  19% {
+    color: #56633a;
+    text-shadow: none;
+  }
+  7%,
+  16%,
+  24%,
+  43%,
+  48%,
+  100% {
+    color: #e2fb9a;
+    text-shadow:
+      0 0 7px #a6c74a,
+      0 0 16px rgba(166, 199, 74, 0.55);
+  }
+  45% {
+    color: #94a85e;
+    text-shadow: 0 0 4px rgba(166, 199, 74, 0.4);
+  }
+}
+@keyframes cm-badge-buzz {
+  0%,
+  86.9%,
+  88.3%,
+  90.2%,
+  91.2%,
+  96%,
+  97.2%,
+  100% {
+    color: #e2fb9a;
+    text-shadow:
+      0 0 7px #a6c74a,
+      0 0 16px rgba(166, 199, 74, 0.55);
+  }
+  87.6% {
+    color: #56633a;
+    text-shadow: none;
+  }
+  89.4% {
+    color: #94a85e;
+    text-shadow: 0 0 4px rgba(166, 199, 74, 0.4);
+  }
+  96.6% {
+    color: #c3d985;
+    text-shadow: 0 0 6px rgba(166, 199, 74, 0.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="flat-lime"]
+    :is(
+      [class~="from-[#950054]"],
+      [class~="from-[#b80068]"],
+      [class~="bg-[#950054]"][class*="rounded"][class*="italic"],
+      [class~="bg-[#b80068]"][class*="rounded"][class*="italic"]
+    ):not([class~="bg-clip-text"], [data-deal-cta], [data-deal-modal]) {
+    animation:
+      cm-badge-on 1.4s linear 0.3s both,
+      cm-badge-buzz 5.3s linear 2.6s infinite;
+  }
+  /* Not on black surfaces or in the Upgrade pill, where the badge is a pale chip with dark text. */
+  html[data-theme="flat-lime"]
+    :is(
+      [class~="bg-[#0f0f0f]"],
+      [class~="bg-[#1b1b1b]"],
+      [class~="bg-[#111]"],
+      [class~="bg-black"],
+      .bg-ink,
+      [style*="#001d48"],
+      [style*="rgb(0, 29, 72)"],
+      [class~="bg-[#fdeef6]"][class~="text-[#b80068]"]
+    )
+    :is(
+      [class~="from-[#950054]"],
+      [class~="from-[#b80068]"],
+      [class~="bg-[#950054]"],
+      [class~="bg-[#b80068]"]
+    ) {
+    animation: none;
+  }
+}
+
+/* Where the badge sits on black, or inside the dark Upgrade pill, a dark plate would disappear:
+   there it stays the pale lime chip with dark lettering, unlit and steady. (The doubled attribute
+   only lifts this above the badge rule.) */
+html[data-theme="flat-lime"][data-theme]
+  :is(
+    [class~="bg-[#0f0f0f]"],
+    [class~="bg-[#1b1b1b]"],
+    [class~="bg-[#111]"],
+    [class~="bg-black"],
+    .bg-ink,
+    [style*="#001d48"],
+    [style*="rgb(0, 29, 72)"],
+    [class~="bg-[#fdeef6]"][class~="text-[#b80068]"]
+  )
+  :is(
+    [class~="from-[#950054]"],
+    [class~="from-[#b80068]"],
+    [class~="bg-[#950054]"],
+    [class~="bg-[#b80068]"]
+  ):not([class~="bg-clip-text"], [data-deal-cta], [data-deal-modal]) {
+  --tw-gradient-from: var(--fx-light);
+  --tw-gradient-to: var(--fx-light);
+  background-color: var(--fx-light);
+  color: var(--fx-ink);
+  text-shadow: none;
+  animation: none;
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma lime: the "You've been upgraded" screen                        */
+/* ------------------------------------------------------------------ */
+
+/* No magenta left: the badge is a near-black green disc in a lime rim with a neon lime tick, the
+   rays, rings and sparkles are lime, the backdrop is a pale lime wash and the second line of the
+   heading runs through greens only. The tick is the lit part: it glows, and once it has drawn
+   itself it stutters like the rest of the neon. */
+html[data-theme="flat-lime"] [data-upgraded="hero"] {
+  background-image: radial-gradient(
+    120% 90% at 50% 100%,
+    #e9f8c4 0%,
+    #f3fae6 45%,
+    #eef5ff 100%
+  );
+}
+html[data-theme="flat-lime"] [data-upgraded="rays"] {
+  background-image: repeating-conic-gradient(
+    from 0deg,
+    rgba(123, 176, 14, 0.16) 0deg 8deg,
+    transparent 8deg 22deg
+  );
+}
+html[data-theme="flat-lime"] [data-upgraded="ring"] {
+  border-color: #9bcc22;
+}
+html[data-theme="flat-lime"] [data-upgraded="sparkle"] {
+  fill: #8cc21a;
+  filter: drop-shadow(0 0 4px rgba(166, 199, 74, 0.9));
+}
+html[data-theme="flat-lime"] [data-upgraded="badge"] {
+  background-image: conic-gradient(
+    from 200deg,
+    #68ac01,
+    #b2d534,
+    #e8f359,
+    #9bcc22,
+    #68ac01
+  );
+  box-shadow:
+    0 18px 40px rgba(104, 172, 1, 0.35),
+    0 0 22px rgba(178, 213, 52, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+html[data-theme="flat-lime"] [data-upgraded="core"] {
+  background-image: radial-gradient(circle at 35% 30%, #1c3f10 0%, #061a04 70%);
+}
+html[data-theme="flat-lime"] [data-upgraded="tick"] {
+  color: #d9ff6b;
+  filter: drop-shadow(0 0 4px #b2d534) drop-shadow(0 0 10px #9bcc22);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="flat-lime"] [data-upgraded="tick"] {
+    animation:
+      cm-neon-on 1.2s linear 0.9s backwards,
+      cm-neon-buzz 4.4s linear 2.6s infinite;
+  }
+}
+/* The heading's second line: the middle stop was magenta. */
+html[data-theme^="flat"] [class~="via-[#cb0976]"][class~="bg-clip-text"] {
+  --tw-gradient-via: color-mix(
+    in srgb,
+    var(--cm-head-1, var(--cm-fill)),
+    var(--cm-head-2, var(--cm-fill-2))
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma lime: the price flash                                          */
+/* ------------------------------------------------------------------ */
+
+/* When a price changes it lifts and flashes the deal colour while it counts. Bright lime is too
+   pale to notice on a white or light blue card, so here the flash is a dark lime. */
+@keyframes cm-price-pop-lime {
+  25% {
+    transform: scale(1.06);
+    color: #4f7f00;
+  }
+  60% {
+    color: #4f7f00;
+  }
+}
+html[data-theme="flat-lime"] .price-pop {
+  animation-name: cm-price-pop-lime;
+}
+
+/* The Upgrade pill is a neon sign too: its crown and "Upgrade" switch on and stutter. The pill
+   and its "50% off" chip stay steady, so it never stops looking like a button. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="flat-lime"]
+    [class~="bg-[#fdeef6]"][class~="text-[#b80068]"] {
+    animation:
+      cm-badge-on 1.4s linear 0.5s both,
+      cm-badge-buzz 6.1s linear 3.2s infinite;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Figma lime: the landing page's hero and its Claim button             */
+/* ------------------------------------------------------------------ */
+
+/* The hero takes the coupon banner's look: near-black falling to a barely-there olive (#0c1202) where
+   it was navy, and the same symbol field heaped in the bottom-right
+   corner. Only this theme shows the hero's symbol field. */
+html[data-theme="flat-lime"] [data-hero] {
+  background-image: linear-gradient(
+    180deg,
+    #0f0f0f 0.97%,
+    #111111 18.91%,
+    #060806 55%,
+    #0c1202 100%
+  ) !important;
+}
+html[data-theme]:not([data-theme="flat-lime"]) [data-cyber-pattern="hero"],
+html:not([data-theme]) [data-cyber-pattern="hero"] {
+  display: none;
+}
+/* It runs along the hero's bottom edge and fades out upward. */
+html[data-theme="flat-lime"] [data-cyber-pattern="hero"] {
+  opacity: 0.1;
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    rgba(0, 0, 0, 0.6) 45%,
+    transparent 100%
+  );
+}
+
+/* Buttons that wear a hanging "50% OFF" badge (the navbar's "Claim my deal", the "Get started"
+   under the first-post tabs): blue, so they stand apart from the lime buttons, with the lit badge
+   (dark green plate, glowing lime lettering that flickers). */
+html[data-theme="flat-lime"][data-theme] [data-claim="button"] {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(255, 255, 255, 0) 100%
+    ),
+    #1d6fdf !important;
+  color: #fff !important;
+  box-shadow: none;
+  text-shadow: none;
+}
+html[data-theme="flat-lime"][data-theme]
+  [data-claim="button"]
+  > [data-claim="badge"] {
+  --tw-gradient-from: #0b2407;
+  --tw-gradient-to: #1a3410;
+  background-color: #0b2407;
+  color: #e2fb9a;
+  text-shadow:
+    0 0 7px #a6c74a,
+    0 0 16px rgba(166, 199, 74, 0.55);
+  box-shadow: 0 0 0 1px rgba(178, 213, 52, 0.35);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-theme="flat-lime"][data-theme]
+    [data-claim="button"]
+    > [data-claim="badge"] {
+    animation:
+      cm-badge-on 1.4s linear 0.6s both,
+      cm-badge-buzz 5.6s linear 2.9s infinite;
+  }
+}
+
+/* The coupon banner drops two of its decorations in this theme: the floating price tag and the
+   ribbon on the corner. The sparkles and the gift stay. */
+html[data-theme="flat-lime"]
+  [aria-labelledby="unlocked-title"]
+  img:is([src*="deco-tag"], [src*="ribbon"]) {
+  display: none;
+}

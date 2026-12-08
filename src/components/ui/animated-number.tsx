@@ -3,7 +3,7 @@
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
-import { cn } from "@/lib/utils";
+import { cents, cn } from "@/lib/utils";
 
 /**
  * A number that counts to its new value instead of jumping. When the value drops
@@ -38,7 +38,11 @@ export function AnimatedNumber({
     const controls = animate(start, value, {
       duration,
       ease: [0.16, 1, 0.3, 1],
-      onUpdate: (v) => setShown(Math.round(v)),
+      // Counts in whole dollars to a whole price, in cents to one with cents.
+      onUpdate: (v) =>
+        setShown(
+          Number.isInteger(value) ? Math.round(v) : Math.round(v * 100) / 100,
+        ),
     });
     return () => controls.stop();
   }, [value, duration, reduce]);
@@ -48,11 +52,15 @@ export function AnimatedNumber({
       {/* Screen readers get the final value once, not every frame. */}
       <span className="sr-only">
         {prefix}
-        {value}
+        {cents(value)}
       </span>
-      <span aria-hidden key={pop} className={cn("inline-block", pop > 0 && "price-pop")}>
+      <span
+        aria-hidden
+        key={pop}
+        className={cn("inline-block", pop > 0 && "price-pop")}
+      >
         {prefix}
-        {shown}
+        {cents(shown)}
       </span>
     </span>
   );

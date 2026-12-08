@@ -9,9 +9,42 @@ import { useSyncExternalStore } from "react";
 
 export type CheckoutPlan = "standard" | "advanced" | "agency" | "api";
 export type CheckoutPeriod = "monthly" | "quarterly" | "yearly";
-export type CheckoutRequest = { plan: CheckoutPlan; period: CheckoutPeriod };
+/** `addOn`: a feature add-on bought with the plan (the plan + add-on modal). */
+export type PlanCheckoutRequest = {
+  plan: CheckoutPlan;
+  period: CheckoutPeriod;
+  /** `line`: what the success modal says about it, in place of "<name> is on too." */
+  /** `discounted`: the plan's Black Friday discount covers it too (`monthly` is the regular price). */
+  addOn?: {
+    name: string;
+    monthly: number;
+    line?: string;
+    discounted?: boolean;
+  };
+  /** A paused subscription picked up as it was: their usual price, no Black Friday saving. */
+  resume?: boolean;
+};
 
-type PeriodPrice = { perMonth: number; due: number; discount?: string };
+/** A basket of recurring add-ons with no plan change (Lifetime Deal members). Yearly takes each
+ * line's Black Friday discount for the first year; monthly is the regular price. */
+export type CheckoutLine = { label: string; monthly: number; pct: number };
+export type AddOnsCheckoutRequest = {
+  title: string;
+  period: "monthly" | "yearly";
+  lines: CheckoutLine[];
+};
+export type CheckoutRequest = PlanCheckoutRequest | AddOnsCheckoutRequest;
+export const isAddOnsCheckout = (
+  r: CheckoutRequest,
+): r is AddOnsCheckoutRequest => "lines" in r;
+
+/** `renewal`: what the period costs after the Black Friday one, where that is not the full price. */
+type PeriodPrice = {
+  perMonth: number;
+  due: number;
+  discount?: string;
+  renewal?: number;
+};
 
 export const CHECKOUT_PLANS: Record<
   CheckoutPlan,
@@ -32,7 +65,7 @@ export const CHECKOUT_PLANS: Record<
     prices: {
       monthly: { perMonth: 69, due: 69 },
       quarterly: { perMonth: 48.3, due: 144.9, discount: "30%" },
-      yearly: { perMonth: 41.4, due: 496.8, discount: "40%" },
+      yearly: { perMonth: 41.4, due: 496.8, discount: "40%", renewal: 588 },
     },
   },
   agency: {
@@ -41,7 +74,7 @@ export const CHECKOUT_PLANS: Record<
     prices: {
       monthly: { perMonth: 139, due: 139 },
       quarterly: { perMonth: 90.35, due: 271.05, discount: "35%" },
-      yearly: { perMonth: 69.5, due: 834, discount: "50%" },
+      yearly: { perMonth: 69.5, due: 834, discount: "50%", renewal: 1188 },
     },
   },
   api: {
@@ -55,7 +88,11 @@ export const CHECKOUT_PLANS: Record<
   },
 };
 
-export const PERIOD_MONTHS: Record<CheckoutPeriod, number> = { monthly: 1, quarterly: 3, yearly: 12 };
+export const PERIOD_MONTHS: Record<CheckoutPeriod, number> = {
+  monthly: 1,
+  quarterly: 3,
+  yearly: 12,
+};
 
 /** Plan ids used elsewhere ("agency-unlimited", "Agency Unlimited", "trial-agency") → checkout ids. */
 export function toCheckoutPlan(id: string): CheckoutPlan {

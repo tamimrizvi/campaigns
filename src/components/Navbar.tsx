@@ -3,7 +3,11 @@
 import Logo from "@/components/Logo";
 import { useCountdown } from "@/lib/deal";
 
-export default function Navbar({ variant = "deal" }: { variant?: "deal" | "waitlist" }) {
+export default function Navbar({
+  variant = "deal",
+}: {
+  variant?: "deal" | "waitlist";
+}) {
   const { days, hours, minutes, seconds } = useCountdown();
   const units = [
     { value: days, label: "d" },
@@ -23,11 +27,14 @@ export default function Navbar({ variant = "deal" }: { variant?: "deal" | "waitl
           <p className="text-center text-base leading-5 font-medium whitespace-nowrap text-white">
             {variant === "waitlist" ? (
               <>
-                Black Friday · Up to <strong className="font-bold">50% off on all plans</strong> · Offer starts in
+                Cyber Monday · Up to{" "}
+                <strong className="font-bold">50% off on all plans</strong> ·
+                Offer starts in
               </>
             ) : (
               <>
-                Black Friday · Don&apos;t miss it · Up to <strong className="font-bold">50% off on all plans</strong>
+                Cyber Monday · Don&apos;t miss it · Up to{" "}
+                <strong className="font-bold">50% off on all plans</strong>
               </>
             )}
           </p>
@@ -40,10 +47,14 @@ export default function Navbar({ variant = "deal" }: { variant?: "deal" | "waitl
           </div>
           <a
             href="#pricing"
+            data-claim="button"
             className="relative inline-flex h-10 shrink-0 items-center rounded-full bg-brand-pink bg-[linear-gradient(180deg,rgba(255,255,255,0.24)_0%,rgba(255,255,255,0)_100%)] px-4 text-sm leading-[14px] font-medium tracking-[0.15px] text-white transition hover:brightness-110 md:h-[46px] md:px-5"
           >
             Claim my deal
-            <span className="absolute top-[30px] left-1/2 hidden -translate-x-1/2 rounded-[10px] bg-gradient-to-r from-brand-blue to-brand-blue-dark px-2 py-1.5 text-xs leading-none font-semibold whitespace-nowrap text-white italic md:top-[34px] md:block">
+            <span
+              data-claim="badge"
+              className="absolute top-[30px] left-1/2 hidden -translate-x-1/2 rounded-[10px] bg-gradient-to-r from-brand-blue to-brand-blue-dark px-2 py-1.5 text-xs leading-none font-semibold whitespace-nowrap text-white italic md:top-[34px] md:block"
+            >
               50% OFF
             </span>
           </a>
@@ -61,16 +72,25 @@ function Timer({
   compact?: boolean;
 }) {
   return (
-    <div className="flex items-center gap-1 px-0.5 font-medium" aria-label="Time left in the deal">
+    <div
+      className="flex items-center gap-1 px-0.5 font-medium"
+      aria-label="Time left in the deal"
+    >
       {units.map((u) => (
         <div
           key={u.label}
           className={`flex items-end justify-center gap-1 rounded-[10px] bg-black/60 ${compact ? "px-1.5 py-1.5" : "px-2 py-2.5"}`}
         >
-          <span className={`tracking-[0.03em] text-white tabular-nums ${compact ? "text-base" : "text-xl"}`}>
+          <span
+            className={`tracking-[0.03em] text-white tabular-nums ${compact ? "text-base" : "text-xl"}`}
+          >
             {u.value}
           </span>
-          <span className={`tracking-[0.03em] text-[#b3b1b1] ${compact ? "text-sm" : "text-xl"}`}>{u.label}</span>
+          <span
+            className={`tracking-[0.03em] text-[#b3b1b1] ${compact ? "text-sm" : "text-xl"}`}
+          >
+            {u.label}
+          </span>
         </div>
       ))}
     </div>

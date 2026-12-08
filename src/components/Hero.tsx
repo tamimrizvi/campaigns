@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import SymbolField from "@/components/dashboard/SymbolField";
 import type { CSSProperties } from "react";
 import HeroBackdrop from "@/components/HeroBackdrop";
 import WaitlistForm from "@/components/WaitlistForm";
@@ -56,9 +57,14 @@ const decorations = [
   { src: "sparkle-bottom-right.png", w: 67, h: 56, top: 776, left: "84.38%" },
 ];
 
-export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlist" }) {
+export default function Hero({
+  variant = "deal",
+}: {
+  variant?: "deal" | "waitlist";
+}) {
   return (
     <section
+      data-hero
       className="relative flex min-h-svh flex-col overflow-hidden font-display text-white"
       style={{
         backgroundImage:
@@ -83,13 +89,18 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
         ))}
       </div>
 
+      <SymbolField where="hero" />
+
       <HeroBackdrop>
         <div className="relative mx-auto flex w-full max-w-[1312px] flex-1 flex-col items-center justify-center gap-8 px-4 pt-[104px] pb-8 md:gap-10 md:px-8 md:pt-[120px] lg:gap-[clamp(24px,6vh,80px)] lg:pt-[clamp(104px,16vh,164px)] lg:pb-[clamp(24px,5vh,63px)]">
           <div className="flex flex-col items-center gap-10 lg:gap-[clamp(24px,4vh,48px)]">
             <div className="flex w-full max-w-[896px] flex-col items-center gap-4">
               {/* Platforms badge */}
               <div className="rise-in flex max-w-full items-center gap-2 rounded-full bg-[#212121] py-0 pr-3 min-h-[37px]">
-                <ul className="flex shrink-0 items-center" aria-label="Supported platforms">
+                <ul
+                  className="flex shrink-0 items-center"
+                  aria-label="Supported platforms"
+                >
                   {socialIcons.map((icon, i) => (
                     <li
                       key={icon.name}
@@ -98,7 +109,13 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
                       }`}
                       style={{ zIndex: i + 1 }}
                     >
-                      <img src={icon.src} alt={icon.name} width={24} height={24} className="size-6" />
+                      <img
+                        src={icon.src}
+                        alt={icon.name}
+                        width={24}
+                        height={24}
+                        className="size-6"
+                      />
                     </li>
                   ))}
                 </ul>
@@ -109,12 +126,22 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
 
               {/* Heading + discount */}
               <div className="flex flex-col items-center gap-4 px-4 pt-2">
-                <h1 style={{ "--rise-delay": "90ms" } as CSSProperties} className="rise-in text-center text-[44px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-6xl md:text-7xl lg:text-[96px] lg:leading-[119px] lg:whitespace-nowrap">
+                <h1
+                  style={{ "--rise-delay": "90ms" } as CSSProperties}
+                  className="rise-in text-center text-[44px] font-bold leading-[1.05] tracking-[-0.02em] sm:text-6xl md:text-7xl lg:text-[96px] lg:leading-[119px] lg:whitespace-nowrap"
+                >
                   Our lowest price ever
                 </h1>
 
-                <p className="rise-in flex items-end gap-3 sm:gap-4" aria-label="up to 50% OFF on all plans" style={{ "--rise-delay": "180ms" } as CSSProperties}>
-                  <span className="flex flex-col items-start gap-3" aria-hidden="true">
+                <p
+                  className="rise-in flex items-end gap-3 sm:gap-4"
+                  aria-label="up to 50% OFF on all plans"
+                  style={{ "--rise-delay": "180ms" } as CSSProperties}
+                >
+                  <span
+                    className="flex flex-col items-start gap-3"
+                    aria-hidden="true"
+                  >
                     <span className="pl-3 text-lg font-bold leading-none tracking-[-1px] sm:pl-4 sm:text-2xl">
                       up to
                     </span>
@@ -123,7 +150,9 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
                         50
                       </span>
                       <span className="ml-3 flex flex-col items-center gap-2 lg:gap-[11px]">
-                        <span className="text-[56px] leading-[0.75] sm:text-[70px] lg:text-[83px]">%</span>
+                        <span className="text-[56px] leading-[0.75] sm:text-[70px] lg:text-[83px]">
+                          %
+                        </span>
                         <span className="text-[25px] leading-[0.75] tracking-[-1.1px] sm:text-[31px] lg:text-[37px]">
                           OFF
                         </span>
@@ -147,11 +176,17 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
 
             {/* CTA: deal button, or the email waitlist field */}
             {variant === "waitlist" ? (
-              <div className="rise-in flex w-full flex-col items-center" style={{ "--rise-delay": "280ms" } as CSSProperties}>
+              <div
+                className="rise-in flex w-full flex-col items-center"
+                style={{ "--rise-delay": "280ms" } as CSSProperties}
+              >
                 <WaitlistForm />
               </div>
             ) : (
-              <div className="rise-in flex w-full flex-col items-center gap-4" style={{ "--rise-delay": "280ms" } as CSSProperties}>
+              <div
+                className="rise-in flex w-full flex-col items-center gap-4"
+                style={{ "--rise-delay": "280ms" } as CSSProperties}
+              >
                 <a
                   href={cta.href}
                   className="flex w-full max-w-[464px] items-center justify-center gap-3 rounded-full px-8 py-4 font-sans text-lg font-medium tracking-[0.15px] text-white transition hover:brightness-110 sm:text-xl"
@@ -160,20 +195,34 @@ export default function Hero({ variant = "deal" }: { variant?: "deal" | "waitlis
                       "linear-gradient(180deg, rgba(255,255,255,0.24) 0%, rgba(255,255,255,0) 100%), linear-gradient(90deg, #950054 0%, #950054 100%)",
                   }}
                 >
-                  <img src={`${ASSET}/gift.svg`} alt="" width={28} height={28} className="size-7" />
+                  <img
+                    src={`${ASSET}/gift.svg`}
+                    alt=""
+                    width={28}
+                    height={28}
+                    className="size-7"
+                  />
                   {cta.label}
                 </a>
-                <p className="font-sans text-base font-medium text-[#e3e3e3]">{cta.note}</p>
+                <p className="font-sans text-base font-medium text-[#e3e3e3]">
+                  {cta.note}
+                </p>
               </div>
             )}
           </div>
 
           {/* Ratings row */}
-          <ul style={{ "--rise-delay": "380ms" } as CSSProperties} className="rise-in flex flex-wrap items-center justify-center gap-x-8 gap-y-6 py-4 font-sans sm:gap-x-0 lg:py-[clamp(0px,1vh,16px)]">
+          <ul
+            style={{ "--rise-delay": "380ms" } as CSSProperties}
+            className="rise-in flex flex-wrap items-center justify-center gap-x-8 gap-y-6 py-4 font-sans sm:gap-x-0 lg:py-[clamp(0px,1vh,16px)]"
+          >
             {ratings.map((r, i) => (
               <li key={r.title} className="flex items-center">
                 {i > 0 && (
-                  <span aria-hidden="true" className="mx-8 hidden h-[79px] w-px bg-white/20 sm:block" />
+                  <span
+                    aria-hidden="true"
+                    className="mx-8 hidden h-[79px] w-px bg-white/20 sm:block"
+                  />
                 )}
                 <div className="flex min-w-[110px] flex-col items-center gap-3 text-center">
                   <div className="flex items-center gap-1">

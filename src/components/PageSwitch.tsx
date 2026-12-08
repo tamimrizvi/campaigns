@@ -28,7 +28,9 @@ export default function PageSwitch() {
             aria-current={current ? "page" : undefined}
             className={cn(
               "rounded-full px-4 py-1.5 text-[13px] font-medium whitespace-nowrap transition",
-              current ? "bg-white text-[#1b1b1b]" : "text-white/70 hover:text-white",
+              current
+                ? "bg-white text-[#1b1b1b]"
+                : "text-white/70 hover:text-white",
             )}
           >
             {o.label}

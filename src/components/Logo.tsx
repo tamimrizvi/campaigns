@@ -3,9 +3,18 @@
 // ContentStudio logo, assembled from the three Figma vectors (mark, glyph, wordmark).
 // Each piece is positioned in % of the 194x38 frame, so the logo scales with its width.
 const pieces = [
-  { src: "/assets/navbar/logo-mark.svg", inset: "inset-[1.21%_81.39%_1.74%_0]" },
-  { src: "/assets/navbar/logo-mark-glyph.svg", inset: "inset-[29.9%_84.55%_30.66%_3.51%]" },
-  { src: "/assets/navbar/logo-wordmark.svg", inset: "inset-[28.95%_3.95%_28.95%_23.2%]" },
+  {
+    src: "/assets/navbar/logo-mark.svg",
+    inset: "inset-[1.21%_81.39%_1.74%_0]",
+  },
+  {
+    src: "/assets/navbar/logo-mark-glyph.svg",
+    inset: "inset-[29.9%_84.55%_30.66%_3.51%]",
+  },
+  {
+    src: "/assets/navbar/logo-wordmark.svg",
+    inset: "inset-[28.95%_3.95%_28.95%_23.2%]",
+  },
 ];
 
 export default function Logo({ className = "" }: { className?: string }) {

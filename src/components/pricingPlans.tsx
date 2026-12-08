@@ -12,7 +12,12 @@ const A = "/assets/pricing";
 
 export type Period = "monthly" | "quarterly" | "yearly";
 
-export const PERIODS: { id: Period; label: string; badge?: string; badgeClass?: string }[] = [
+export const PERIODS: {
+  id: Period;
+  label: string;
+  badge?: string;
+  badgeClass?: string;
+}[] = [
   { id: "monthly", label: "Monthly" },
   {
     id: "quarterly",
@@ -38,7 +43,7 @@ export type PeriodPrice = {
   price: number;
   /** Button label for this period, overriding the plan's `cta`. */
   cta?: string;
-  /** Line under the price, e.g. "$228 billed annually". */
+  /** Line under the price, e.g. "$228 for your first year" (discounts cover the first term only). */
   billed: string;
   /** Green line under the CTA, e.g. "$834 saved" (omit to hide). */
   saved?: string;
@@ -47,11 +52,26 @@ export type PeriodPrice = {
 };
 
 export type Quota =
-  | { kind: "text"; icon: string; strong?: string; text: string; info?: boolean }
-  | { kind: "stepper"; icon: string; text: string; initial: number; info?: boolean };
+  | {
+      kind: "text";
+      icon: string;
+      strong?: string;
+      text: string;
+      info?: boolean;
+    }
+  | {
+      kind: "stepper";
+      icon: string;
+      text: string;
+      initial: number;
+      info?: boolean;
+    };
 
 /** A feature line; `icons` renders a small overlapping row of network logos after it. */
-export type Feature = string | { text: string; icons: { src: string; name: string }[] } | { text: string; logo: string };
+export type Feature =
+  | string
+  | { text: string; icons: { src: string; name: string }[] }
+  | { text: string; logo: string };
 
 export type AddOn = { icon: string; name: string; info?: boolean };
 
@@ -72,8 +92,10 @@ export type Plan = {
   addOns: AddOn[];
 };
 
-
-const SOCIAL_LISTENING: AddOn = { icon: `${A}/rss.svg`, name: "Social listening" };
+const SOCIAL_LISTENING: AddOn = {
+  icon: `${A}/rss.svg`,
+  name: "Social listening",
+};
 const ADD_ONS: AddOn[] = [
   { ...SOCIAL_LISTENING, info: true },
   { icon: `${A}/palette.svg`, name: "White-label", info: true },
@@ -92,7 +114,7 @@ export const PLANS: Plan[] = [
       quarterly: {
         oldPrice: 29,
         price: 22,
-        billed: "$66 billed quarterly",
+        billed: "$66 for your first quarter",
         saved: "save $21",
         discount: "-25%",
         cta: "Get 25% off",
@@ -100,7 +122,7 @@ export const PLANS: Plan[] = [
       yearly: {
         oldPrice: 29,
         price: 19,
-        billed: "$228 billed annually",
+        billed: "$228 for your first year",
         saved: "save $120",
         discount: "-34%",
         cta: "Get 34% off",
@@ -112,7 +134,11 @@ export const PLANS: Plan[] = [
       { kind: "text", icon: `${A}/infinity.svg`, text: "Unlimited posting" },
       { kind: "text", icon: `${A}/workspace.svg`, text: "1 workspace" },
       { kind: "text", icon: `${A}/users.svg`, text: "1 user" },
-      { kind: "text", icon: `${A}/workspace.svg`, text: "1500 API requests / month" },
+      {
+        kind: "text",
+        icon: `${A}/workspace.svg`,
+        text: "1500 API requests / month",
+      },
     ],
     features: [
       "Multi-view content planner",
@@ -135,16 +161,16 @@ export const PLANS: Plan[] = [
       monthly: { price: 69, billed: "$69 billed monthly" },
       quarterly: {
         oldPrice: 69,
-        price: 48, // $48.30
-        billed: "$144.90 billed quarterly",
+        price: 49, // $48.30, rounded up
+        billed: "$144.90 for your first quarter",
         saved: "save $62",
         discount: "-30%",
         cta: "Get 30% off",
       },
       yearly: {
         oldPrice: 69,
-        price: 41, // $41.40
-        billed: "$496 billed annually",
+        price: 42, // $41.40, rounded up
+        billed: "$496 for your first year",
         saved: "save $331",
         discount: "-40%",
         cta: "Get 40% off",
@@ -156,7 +182,11 @@ export const PLANS: Plan[] = [
       { kind: "text", icon: `${A}/infinity.svg`, text: "Unlimited posting" },
       { kind: "text", icon: `${A}/workspace.svg`, text: "2 workspaces" },
       { kind: "text", icon: `${A}/users.svg`, text: "2 users" },
-      { kind: "text", icon: `${A}/workspace.svg`, text: "3000 API requests / month" },
+      {
+        kind: "text",
+        icon: `${A}/workspace.svg`,
+        text: "3000 API requests / month",
+      },
     ],
     featuresHeading: "Everything in Standard, plus:",
     features: [
@@ -180,16 +210,16 @@ export const PLANS: Plan[] = [
       monthly: { price: 139, billed: "$139 billed monthly" },
       quarterly: {
         oldPrice: 139,
-        price: 90, // $90.35
-        billed: "$271.05 billed quarterly",
+        price: 91, // $90.35, rounded up
+        billed: "$271.05 for your first quarter",
         saved: "save $145",
         discount: "-35%",
         cta: "Get 35% off",
       },
       yearly: {
         oldPrice: 139,
-        price: 69, // $69.50
-        billed: "$834 billed annually",
+        price: 70, // $69.50, rounded up
+        billed: "$834 for your first year",
         saved: "save $834",
         discount: "-50%",
         cta: "Get 50% off",
@@ -197,11 +227,36 @@ export const PLANS: Plan[] = [
     },
     credits: "126,375",
     quotas: [
-      { kind: "stepper", icon: `${A}/at-sign.svg`, text: "social accounts", initial: 25, info: true },
-      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited posting", text: "" },
-      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited workspaces", text: "" },
-      { kind: "text", icon: `${A}/infinity.svg`, strong: "Unlimited users", text: "" },
-      { kind: "text", icon: `${A}/workspace.svg`, text: "7500 API requests / month" },
+      {
+        kind: "stepper",
+        icon: `${A}/at-sign.svg`,
+        text: "social accounts",
+        initial: 25,
+        info: true,
+      },
+      {
+        kind: "text",
+        icon: `${A}/infinity.svg`,
+        strong: "Unlimited posting",
+        text: "",
+      },
+      {
+        kind: "text",
+        icon: `${A}/infinity.svg`,
+        strong: "Unlimited workspaces",
+        text: "",
+      },
+      {
+        kind: "text",
+        icon: `${A}/infinity.svg`,
+        strong: "Unlimited users",
+        text: "",
+      },
+      {
+        kind: "text",
+        icon: `${A}/workspace.svg`,
+        text: "7500 API requests / month",
+      },
     ],
     featuresHeading: "Everything in ‘Advanced’, plus:",
     features: ["EasyConnect", "Live training", "Priority support"],
@@ -215,16 +270,35 @@ export function AccountStepper({
   label,
   compact,
   dark,
+  value,
+  onChange,
+  min = 1,
+  max = 999,
 }: {
   initial: number;
   label: string;
   compact?: boolean;
   dark?: boolean;
+  /** Driven from outside (the card prices the accounts picked); it keeps its own count otherwise. */
+  value?: number;
+  onChange?: (n: number) => void;
+  min?: number;
+  max?: number;
 }) {
-  const [count, setCount] = useState(initial);
-  const clamp = (n: number) => Math.min(999, Math.max(1, n));
+  const [own, setOwn] = useState(initial);
+  const count = value ?? own;
+  const clamp = (n: number) => Math.min(max, Math.max(min, n));
+  const setCount = (next: number | ((c: number) => number)) => {
+    const n = typeof next === "function" ? next(count) : next;
+    setOwn(n);
+    onChange?.(n);
+  };
+  // What's in the box while they type, so a number below the minimum can be typed through.
+  const [draft, setDraft] = useState<string | null>(null);
   const box = compact ? "h-7" : "h-8";
-  const edge = dark ? "border-white/20 hover:bg-white/10" : "border-[#ced4da] hover:bg-white";
+  const edge = dark
+    ? "border-white/20 hover:bg-white/10"
+    : "border-[#ced4da] hover:bg-white";
   const icon = compact ? "size-2.5" : "size-3";
   return (
     <div className="flex items-center gap-0.5">
@@ -232,32 +306,66 @@ export function AccountStepper({
         type="button"
         aria-label={`Fewer ${label}`}
         onClick={() => setCount((c) => clamp(c - 1))}
-        className={cn("flex cursor-pointer items-center justify-center rounded-l-[10px] border", box, compact ? "w-7" : "w-8", edge)}
+        className={cn(
+          "flex cursor-pointer items-center justify-center rounded-l-[10px] border",
+          box,
+          compact ? "w-7" : "w-8",
+          edge,
+        )}
       >
-        {dark ? <Minus className={cn(icon, "text-white")} strokeWidth={3} /> : <img src={`${A}/minus.svg`} alt="" aria-hidden className={icon} />}
+        {dark ? (
+          <Minus className={cn(icon, "text-white")} strokeWidth={3} />
+        ) : (
+          <img src={`${A}/minus.svg`} alt="" aria-hidden className={icon} />
+        )}
       </button>
       <input
         type="number"
         inputMode="numeric"
-        min={1}
-        max={999}
+        min={min}
+        max={max}
         aria-label={`Number of ${label}`}
-        value={count}
-        onChange={(e) => setCount(clamp(Number(e.target.value) || 1))}
+        value={draft ?? count}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const n = Number(e.target.value);
+          if (n >= min && n <= max) setCount(n);
+        }}
+        onBlur={() => {
+          if (draft !== null) setCount(clamp(Number(draft) || min));
+          setDraft(null);
+        }}
         className={cn(
           "[appearance:textfield] border text-center font-semibold outline-none focus:border-[#950054] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
           box,
-          compact ? "w-9 text-[13px]" : "w-10 text-[14px]",
-          dark ? "border-white/20 bg-white/5 text-white" : "border-[#ced4da] bg-white text-black",
+          compact
+            ? max > 999
+              ? "w-12 text-[13px]"
+              : "w-9 text-[13px]"
+            : max > 999
+              ? "w-14 text-[14px]"
+              : "w-10 text-[14px]",
+          dark
+            ? "border-white/20 bg-white/5 text-white"
+            : "border-[#ced4da] bg-white text-black",
         )}
       />
       <button
         type="button"
         aria-label={`More ${label}`}
         onClick={() => setCount((c) => clamp(c + 1))}
-        className={cn("flex cursor-pointer items-center justify-center rounded-r-[10px] border", box, compact ? "w-7" : "w-8", edge)}
+        className={cn(
+          "flex cursor-pointer items-center justify-center rounded-r-[10px] border",
+          box,
+          compact ? "w-7" : "w-8",
+          edge,
+        )}
       >
-        {dark ? <Plus className={cn(icon, "text-white")} strokeWidth={3} /> : <img src={`${A}/plus.svg`} alt="" aria-hidden className={icon} />}
+        {dark ? (
+          <Plus className={cn(icon, "text-white")} strokeWidth={3} />
+        ) : (
+          <img src={`${A}/plus.svg`} alt="" aria-hidden className={icon} />
+        )}
       </button>
     </div>
   );

@@ -87,8 +87,13 @@ export default function WaitlistForm() {
       ) : (
         field
       )}
-      <p className="text-center font-sans text-base font-medium text-[#e3e3e3]" aria-live="polite">
-        {joined ? "Thanks! We’ll email you before the deal opens." : "Get early access to the discount before it runs out"}
+      <p
+        className="text-center font-sans text-base font-medium text-[#e3e3e3]"
+        aria-live="polite"
+      >
+        {joined
+          ? "Thanks! We’ll email you before the deal opens."
+          : "Get early access to the discount before it runs out"}
       </p>
     </div>
   );

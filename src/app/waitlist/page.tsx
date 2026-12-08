@@ -12,7 +12,7 @@ import Footer from "@/components/Footer";
 import PageSwitch from "@/components/PageSwitch";
 
 export const metadata: Metadata = {
-  title: "Join the waitlist · ContentStudio Black Friday",
+  title: "Join the waitlist · ContentStudio Cyber Monday",
 };
 
 export default function Waitlist() {

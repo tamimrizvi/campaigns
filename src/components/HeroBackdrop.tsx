@@ -5,7 +5,11 @@ import { useVariant } from "@/lib/variants";
 
 // Wraps the hero content. With the "Hero stars" variation on, the content sits on a
 // drifting star field (the hero's own gradient still shows through behind it).
-export default function HeroBackdrop({ children }: { children: React.ReactNode }) {
+export default function HeroBackdrop({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const stars = useVariant("heroStars");
   const layout = "flex w-full flex-1 flex-col";
 

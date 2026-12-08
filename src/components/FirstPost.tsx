@@ -36,14 +36,29 @@ const TABS: Tab[] = [
     title: "Create branded posts with AI in mins",
     description:
       "AI learns your brand, turns ideas into images and videos, and schedules them on your social channels.",
-    primaryCta: { label: "Get started", href: "#pricing", variant: "pink", badge: "50% OFF" },
+    primaryCta: {
+      label: "Get started",
+      href: "#pricing",
+      variant: "pink",
+      badge: "50% OFF",
+    },
     bullets: [
-      { icon: "/assets/first-post/bullet-1.svg", text: "Access to premium AI models to generate images and videos" },
-      { icon: "/assets/first-post/bullet-6.svg", text: "Schedule your months’ post with 1 prompt" },
-      { icon: "/assets/first-post/bullet-3.svg", text: "Generate multi-lingual posts ready for global campaigns across every market you serve." },
+      {
+        icon: "/assets/first-post/bullet-1.svg",
+        text: "Access to premium AI models to generate images and videos",
+      },
+      {
+        icon: "/assets/first-post/bullet-6.svg",
+        text: "Schedule your months’ post with 1 prompt",
+      },
+      {
+        icon: "/assets/first-post/bullet-3.svg",
+        text: "Generate multi-lingual posts ready for global campaigns across every market you serve.",
+      },
     ],
     image: IMAGE,
-    imageAlt: "ContentStudio AI Writing Assistant generating captions and hashtags",
+    imageAlt:
+      "ContentStudio AI Writing Assistant generating captions and hashtags",
     imageBg: "#b1d8fd",
   },
   {
@@ -54,12 +69,25 @@ const TABS: Tab[] = [
     title: "Unified content calendar for your social media management",
     description:
       "Simplify your social media campaigns with built-in scheduling, team approvals, and multi-channel publishing all in one place.",
-    primaryCta: { label: "Start free trial", href: "#pricing", variant: "blue" },
+    primaryCta: {
+      label: "Start free trial",
+      href: "#pricing",
+      variant: "blue",
+    },
     secondaryCta: { label: "Learn more", href: "#pricing" },
     bullets: [
-      { icon: "/assets/first-post/bullet-4.svg", text: "List, feed, and grid view of the content calendar" },
-      { icon: "/assets/first-post/bullet-5.svg", text: "Store, organize, and share your marketing assets" },
-      { icon: "/assets/first-post/bullet-6.svg", text: "Instantly share your calendar with external users & approvers" },
+      {
+        icon: "/assets/first-post/bullet-4.svg",
+        text: "List, feed, and grid view of the content calendar",
+      },
+      {
+        icon: "/assets/first-post/bullet-5.svg",
+        text: "Store, organize, and share your marketing assets",
+      },
+      {
+        icon: "/assets/first-post/bullet-6.svg",
+        text: "Instantly share your calendar with external users & approvers",
+      },
     ],
     image: IMAGE,
     imageAlt: "ContentStudio content calendar",
@@ -73,12 +101,25 @@ const TABS: Tab[] = [
     title: "Start growing by tracking your performance & your competitors",
     description:
       "Pinpoint what drives your success on every platform, track your KPIs, and monitor the competition in one place. Effortlessly showcase your progress to your team and client with automated, presentation-ready reports.",
-    primaryCta: { label: "Start free trial", href: "#pricing", variant: "blue" },
+    primaryCta: {
+      label: "Start free trial",
+      href: "#pricing",
+      variant: "blue",
+    },
     secondaryCta: { label: "Learn more", href: "#pricing" },
     bullets: [
-      { icon: "/assets/first-post/bullet-7.svg", text: "Analyze campaign and label performance" },
-      { icon: "/assets/first-post/bullet-8.svg", text: "Track competitor trends on Facebook & Instagram" },
-      { icon: "/assets/first-post/bullet-9.svg", text: "Get AI-driven insights to see what’s working and what’s not" },
+      {
+        icon: "/assets/first-post/bullet-7.svg",
+        text: "Analyze campaign and label performance",
+      },
+      {
+        icon: "/assets/first-post/bullet-8.svg",
+        text: "Track competitor trends on Facebook & Instagram",
+      },
+      {
+        icon: "/assets/first-post/bullet-9.svg",
+        text: "Get AI-driven insights to see what’s working and what’s not",
+      },
     ],
     image: IMAGE,
     imageAlt: "ContentStudio analytics dashboard",
@@ -92,12 +133,25 @@ const TABS: Tab[] = [
     title: "Never miss a Direct Message (DM) or comment again",
     description:
       "Stop switching between platforms. Effortlessly manage and reply to all incoming messages, post comments, and mentions from every connected social account in a single, streamlined view.",
-    primaryCta: { label: "Start free trial", href: "#pricing", variant: "blue" },
+    primaryCta: {
+      label: "Start free trial",
+      href: "#pricing",
+      variant: "blue",
+    },
     secondaryCta: { label: "Learn more", href: "#pricing" },
     bullets: [
-      { icon: "/assets/first-post/bullet-9.svg", text: "Manage all comments and DMs in one single place" },
-      { icon: "/assets/first-post/bullet-10.svg", text: "Team notes for consistent and collaborative replies" },
-      { icon: "/assets/first-post/bullet-11.svg", text: "On-the-go message management with mobile apps" },
+      {
+        icon: "/assets/first-post/bullet-9.svg",
+        text: "Manage all comments and DMs in one single place",
+      },
+      {
+        icon: "/assets/first-post/bullet-10.svg",
+        text: "Team notes for consistent and collaborative replies",
+      },
+      {
+        icon: "/assets/first-post/bullet-11.svg",
+        text: "On-the-go message management with mobile apps",
+      },
     ],
     image: IMAGE,
     imageAlt: "ContentStudio social inbox",
@@ -133,7 +187,10 @@ export default function FirstPost() {
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.3 });
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.3 },
+    );
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -144,7 +201,10 @@ export default function FirstPost() {
     const list = tablistRef.current;
     const el = tabRefs.current[active];
     if (!list || !el) return;
-    list.scrollTo({ left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
+    list.scrollTo({
+      left: el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2,
+      behavior: "smooth",
+    });
   }, [active]);
 
   const advance = () => setActive((i) => (i + 1) % TABS.length);
@@ -219,7 +279,9 @@ export default function FirstPost() {
                 />
                 <span
                   className={`whitespace-nowrap text-[16px] font-medium leading-[21.6px] transition-colors md:text-[18px] ${
-                    selected ? "text-[#1c1e20]" : "text-[#868686] group-hover:text-[#1c1e20]"
+                    selected
+                      ? "text-[#1c1e20]"
+                      : "text-[#868686] group-hover:text-[#1c1e20]"
                   }`}
                 >
                   {t.label}
@@ -259,17 +321,26 @@ export default function FirstPost() {
           <h3 className="text-[22px] font-bold leading-[1.2] tracking-[-0.14px] text-[#1c1e20] md:text-[26px] md:leading-[31.2px] lg:max-w-[449px]">
             {tab.title}
           </h3>
-          <p className="mt-4 text-[16px] leading-[27.2px] text-[#1c1e20] lg:max-w-[449px]">{tab.description}</p>
+          <p className="mt-4 text-[16px] leading-[27.2px] text-[#1c1e20] lg:max-w-[449px]">
+            {tab.description}
+          </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <a
               href={tab.primaryCta.href}
+              data-claim={tab.primaryCta.badge ? "button" : undefined}
               className="relative inline-flex h-[46px] items-center justify-center rounded-full px-[25px] text-[14px] font-medium leading-[14px] tracking-[0.15px] text-white transition-[filter] hover:brightness-110"
-              style={{ background: CTA_BG[tab.primaryCta.variant], filter: CTA_SHADOW }}
+              style={{
+                background: CTA_BG[tab.primaryCta.variant],
+                filter: CTA_SHADOW,
+              }}
             >
               {tab.primaryCta.label}
               {tab.primaryCta.badge && (
-                <span className="absolute left-1/2 top-[32px] -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-gradient-to-r from-[#0099ff] to-[#086eb1] px-2 py-[6px] text-[12px] font-semibold italic leading-none text-white">
+                <span
+                  data-claim="badge"
+                  className="absolute left-1/2 top-[32px] -translate-x-1/2 whitespace-nowrap rounded-[10px] bg-gradient-to-r from-[#0099ff] to-[#086eb1] px-2 py-[6px] text-[12px] font-semibold italic leading-none text-white"
+                >
                   {tab.primaryCta.badge}
                 </span>
               )}
@@ -288,10 +359,21 @@ export default function FirstPost() {
             )}
           </div>
 
-          <ul className={`flex flex-col gap-[18px] ${tab.primaryCta.badge ? "mt-12" : "mt-10"}`}>
+          <ul
+            className={`flex flex-col gap-[18px] ${tab.primaryCta.badge ? "mt-12" : "mt-10"}`}
+          >
             {tab.bullets.map((b) => (
-              <li key={b.text} className="flex items-start gap-2 text-[16px] leading-[24px] text-[#1c1e20]">
-                <img src={b.icon} alt="" width={24} height={24} className="size-6 shrink-0" />
+              <li
+                key={b.text}
+                className="flex items-start gap-2 text-[16px] leading-[24px] text-[#1c1e20]"
+              >
+                <img
+                  src={b.icon}
+                  alt=""
+                  width={24}
+                  height={24}
+                  className="size-6 shrink-0"
+                />
                 <span>{b.text}</span>
               </li>
             ))}
